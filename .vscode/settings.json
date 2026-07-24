@@ -13,5 +13,8 @@
   "typescript.tsdk": "node_modules/typescript/lib",
   "typescript.enablePromptUseWorkspaceTsdk": true,
   "prettier.requireConfig": true,
-  "prettier.useEditorConfig": true
+  "prettier.useEditorConfig": true,
+  "[plaintext]": {
+    "editor.defaultFormatter": "log-formatter.log-formatter"
+  }
 }

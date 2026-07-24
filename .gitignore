@@ -35,7 +35,9 @@ yarn-error.log*
 bun-debug.log*
 
 # env files
-.env*
+.env
+.env.local
+.env.*
 !.env.example
 
 # vercel
