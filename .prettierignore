@@ -1,0 +1,13 @@
+.next
+node_modules
+coverage
+dist
+build
+out
+
+package-lock.json
+
+*.log
+.env
+.env.*
+!.env.example
