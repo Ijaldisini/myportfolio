@@ -347,15 +347,15 @@ This structure keeps each feature isolated and easier to maintain.
 
 | Route               | Description            |
 | ------------------- | ---------------------- |
-| /admin/login        | Login                  |
-| /admin              | Dashboard              |
-| /admin/hero         | Hero Management        |
-| /admin/about        | About Management       |
-| /admin/experience   | Experience Management  |
-| /admin/projects     | Project Management     |
-| /admin/certificates | Certificate Management |
-| /admin/skills       | Skills Management      |
-| /admin/settings     | Settings               |
+| /myadmin/login        | Login                  |
+| /myadmin              | Dashboard              |
+| /myadmin/hero         | Hero Management        |
+| /myadmin/about        | About Management       |
+| /myadmin/experience   | Experience Management  |
+| /myadmin/projects     | Project Management     |
+| /myadmin/certificates | Certificate Management |
+| /myadmin/skills       | Skills Management      |
+| /myadmin/settings     | Settings               |
 
 ---
 
@@ -469,20 +469,20 @@ Admin Dashboard
 ## Protected Routes
 
 ```text
-/admin
-/admin/hero
-/admin/about
-/admin/experience
-/admin/projects
-/admin/certificates
-/admin/skills
-/admin/settings
+/myadmin
+/myadmin/hero
+/myadmin/about
+/myadmin/experience
+/myadmin/projects
+/myadmin/certificates
+/myadmin/skills
+/myadmin/settings
 ```
 
 Unauthenticated users are redirected to:
 
 ```text
-/admin/login
+/myadmin/login
 ```
 
 ---

@@ -1,0 +1,35 @@
+import { z } from 'zod';
+
+export const projectSchema = z.object({
+  categoryId: z.string().uuid(),
+
+  title: z.string().trim().min(3).max(100),
+
+  slug: z.string().trim().min(3).max(100),
+
+  shortDescription: z.string().trim().min(10).max(255),
+
+  fullDescription: z.string().trim().min(20),
+
+  thumbnailUrl: z.string().url(),
+
+  githubUrl: z.string().url().nullable().optional(),
+
+  demoUrl: z.string().url().nullable().optional(),
+
+  architecture: z.string().trim().min(3),
+
+  role: z.string().trim().min(3),
+
+  status: z.enum(['COMPLETED', 'IN_PROGRESS', 'ON_HOLD']),
+
+  lessonsLearned: z.string().trim().min(10),
+
+  startDate: z.string(),
+
+  endDate: z.string().nullable().optional(),
+
+  isFeatured: z.boolean(),
+
+  displayOrder: z.number(),
+});
