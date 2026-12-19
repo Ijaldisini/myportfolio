@@ -8,20 +8,21 @@
 | ------------ | ---------------- |
 | Project Name | MyPortfolio      |
 | Document ID  | MP-PRD-001       |
-| Version      | 1.0.0            |
-| Status       | Approved         |
+| Version      | 1.1.0            |
+| Status       | Draft for Review          |
 | Author       | Raditya Fahrizal |
 | Created Date | July 2026        |
-| Last Updated | July 2026        |
+| Last Updated | December 2026             |
 
 ---
 
 # Revision History
 
-| Version | Date      | Description        | Author           |
-| ------- | --------- | ------------------ | ---------------- |
-| 0.1.0   | July 2026 | Initial Draft      | Raditya Fahrizal |
-| 1.0.0   | July 2026 | Final PRD Approved | Raditya Fahrizal |
+| Version | Date          | Description                                      | Author           |
+| ------- | ------------- | ------------------------------------------------ | ---------------- |
+| 0.1.0   | July 2026     | Initial Draft                                    | Raditya Fahrizal |
+| 1.0.0   | July 2026     | Final PRD Approved                               | Raditya Fahrizal |
+| 1.1.0   | December 2026 | Aligned public-page requirements with supplied Figma references | Raditya Fahrizal |
 
 ---
 
@@ -162,9 +163,10 @@ The project will include:
 - About Me
 - Experience
 - Skills & Tech Stack
-- Projects
+- Current Projects (up to six featured cards)
+- Projects Listing Page (category filters and pagination)
 - Project Detail
-- Contact
+- Contact section with contact methods and visual-only form (no submission backend in Version 1.0)
 - Footer
 - Responsive Layout
 - SEO Optimization
@@ -202,10 +204,10 @@ The project will include:
 
 The following features are intentionally excluded from Version 1.0:
 
+- Contact Form Backend (the Figma form is a visual UI only; message delivery/storage is not included)
 - Blog CMS
 - Multi-user Administration
 - Visitor Analytics Dashboard
-- Contact Form Backend
 - Comment System
 - Notification System
 - Multi-language Support
@@ -327,17 +329,18 @@ The modular approach ensures better maintainability, scalability, and future ext
 
 The following modules are accessible by all visitors without authentication.
 
-| Module              | Description                                                                                                                                                             |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hero                | Displays the user's introduction, headline, CTA buttons, and social media links.                                                                                        |
-| About Me            | Displays personal information, biography, education, and short introduction.                                                                                            |
-| Experience          | Displays professional, organizational, freelance, internship, and academic experiences in a timeline format.                                                            |
-| Projects            | Displays all published projects.                                                                                                                                        |
-| Project Detail      | Displays detailed information for each project including gallery, architecture, tech stack, timeline, lessons learned, GitHub repository, and live demo (if available). |
-| Certificates        | Displays seminar, workshop, bootcamp, competition, and certification achievements.                                                                                      |
-| Skills & Tech Stack | Displays categorized technical skills with icons.                                                                                                                       |
-| Contact             | Displays social media links, email, and downloadable CV.                                                                                                                |
-| Footer              | Displays navigation links, copyright, and social media shortcuts.                                                                                                       |
+| Module              | Description |
+| ------------------- | ----------- |
+| Hero                | Displays the greeting/name, role, short introduction, two CTA buttons, social shortcuts, and profile frame. |
+| About Me            | Displays the owner's name, professional summary/biography, and portrait frame with an availability badge. |
+| Experience          | Displays experience entries beside a vertical timeline. |
+| Skills & Tech Stack | Displays skill categories as icon-grid cards and an All Skills & Tech icon row. |
+| Current Projects    | Displays up to six featured project cards on the homepage and links to the Projects listing page. |
+| Projects Listing    | Displays project cards with category filters and pagination. |
+| Project Detail      | Displays the project summary, Live Demo/View Code actions, hero image, description, tech-stack panel, project-information panel, and screenshot gallery. |
+| Certificates        | Displays certificate artwork cards with concise supporting information. |
+| Contact             | Displays Email, WhatsApp, Instagram, LinkedIn, and GitHub contact methods plus a visual contact form. |
+| Footer              | Displays brand/tagline, email, navigation links, social connections, and copyright. |
 
 ---
 
@@ -355,9 +358,9 @@ The following modules require administrator authentication.
 | Project Management      | Manage portfolio projects and project galleries.                              |
 | Certificate Management  | Manage certificates and achievements.                                         |
 | Skills Management       | Manage categorized technical skills.                                          |
-| Social Links Management | Manage GitHub, LinkedIn, Instagram, Email, and other future social platforms. |
+| Social Links Management | Manage GitHub, LinkedIn, Instagram, and optional WhatsApp contact URL. Email is managed as About contact information. |
 | Media Library           | Upload and manage images, CV files, and project assets.                       |
-| Settings                | Manage general website configuration.                                         |
+| Settings                | Manage general website configuration, footer brand/tagline, and optional WhatsApp URL. |
 
 ---
 
@@ -525,6 +528,7 @@ This identifier will be referenced by Architecture, Database Design, and API Spe
 | FR-HERO-002 | The administrator shall be able to edit Hero content.               |
 | FR-HERO-003 | The system shall display two CTA buttons.                           |
 | FR-HERO-004 | The system shall display GitHub, LinkedIn, and Instagram shortcuts. |
+| FR-HERO-005 | The primary `Download CV` CTA shall link to the active CV file when one is available. |
 
 ---
 
@@ -534,7 +538,7 @@ This identifier will be referenced by Architecture, Database Design, and API Spe
 | ------------ | ------------------------------------------------------------------------ |
 | FR-ABOUT-001 | The system shall display About Me information.                           |
 | FR-ABOUT-002 | The administrator shall be able to edit About Me content.                |
-| FR-ABOUT-003 | The system shall display education information within the About section. |
+| FR-ABOUT-003 | The system shall display the owner's professional summary and biography in readable paragraphs; education may be included within the biography. |
 | FR-ABOUT-004 | The administrator shall be able to upload a CV.                          |
 
 ---
@@ -555,15 +559,19 @@ This identifier will be referenced by Architecture, Database Design, and API Spe
 
 | ID             | Requirement                                                              |
 | -------------- | ------------------------------------------------------------------------ |
-| FR-PROJECT-001 | The system shall display all published projects.                         |
+| FR-PROJECT-001 | The system shall display the portfolio projects stored in the system.    |
 | FR-PROJECT-002 | The administrator shall be able to perform CRUD operations for projects. |
 | FR-PROJECT-003 | Every project shall have its own detail page.                            |
 | FR-PROJECT-004 | Every project shall support multiple screenshots.                        |
-| FR-PROJECT-005 | Every project shall display categorized tech stacks.                     |
-| FR-PROJECT-006 | Every project shall display architecture information.                    |
-| FR-PROJECT-007 | Every project shall display lessons learned.                             |
-| FR-PROJECT-008 | The Live Demo button shall only appear when a valid demo URL exists.     |
-| FR-PROJECT-009 | The GitHub repository button shall be optional.                          |
+| FR-PROJECT-005 | The Project Detail page shall display the technologies associated with the project in its Tech Stack panel. |
+| FR-PROJECT-006 | The project record shall retain architecture information; the current Figma does not show a dedicated Architecture panel. |
+| FR-PROJECT-007 | The project record shall retain lessons-learned information; the current Figma does not show a dedicated Lessons Learned panel. |
+| FR-PROJECT-008 | The Live Demo button shall only appear when a valid demo URL exists. |
+| FR-PROJECT-009 | The GitHub repository action shall only appear when a valid GitHub URL exists. |
+| FR-PROJECT-010 | The Projects listing shall support filtering by project category. |
+| FR-PROJECT-011 | The Projects listing shall support pagination. |
+| FR-PROJECT-012 | The homepage Current Projects section shall display up to six featured projects. |
+| FR-PROJECT-013 | The project detail page shall display the project's associated tech stack and project category/date information. |
 
 ---
 
@@ -574,7 +582,7 @@ This identifier will be referenced by Architecture, Database Design, and API Spe
 | FR-CERT-001 | The system shall display certificates.                                       |
 | FR-CERT-002 | The administrator shall be able to perform CRUD operations for certificates. |
 | FR-CERT-003 | Every certificate shall support an image thumbnail.                          |
-| FR-CERT-004 | Certificate files may be attached optionally.                                |
+| FR-CERT-004 | A credential verification URL may be stored optionally; the Figma card does not show a separate credential action. |
 
 ---
 
@@ -585,17 +593,22 @@ This identifier will be referenced by Architecture, Database Design, and API Spe
 | FR-SKILL-001 | Skills shall be grouped into categories.                               |
 | FR-SKILL-002 | Every skill shall display an icon.                                     |
 | FR-SKILL-003 | The administrator shall be able to perform CRUD operations for skills. |
+| FR-SKILL-004 | The homepage shall display an All Skills & Tech row containing technology icons. |
+| FR-SKILL-005 | Skill categories may include a short description displayed below the category title. |
 
 ---
 
 ## Contact Module
 
-| ID             | Requirement                         |
-| -------------- | ----------------------------------- |
-| FR-CONTACT-001 | The system shall display GitHub.    |
-| FR-CONTACT-002 | The system shall display LinkedIn.  |
+| ID             | Requirement |
+| -------------- | ----------- |
+| FR-CONTACT-001 | The system shall display GitHub. |
+| FR-CONTACT-002 | The system shall display LinkedIn. |
 | FR-CONTACT-003 | The system shall display Instagram. |
-| FR-CONTACT-004 | The system shall display Email.     |
+| FR-CONTACT-004 | The system shall display Email. |
+| FR-CONTACT-005 | The system shall display a WhatsApp contact method when a WhatsApp URL is configured. |
+| FR-CONTACT-006 | The system shall render the Figma contact form UI with Name, Email, Message, and Send Message controls. |
+| FR-CONTACT-007 | The contact form shall not submit, store, or send messages in Version 1.0 because Contact Form Backend remains out of scope. |
 
 ---
 
@@ -624,12 +637,15 @@ Home
 ├── Hero
 ├── About
 ├── Experience
-├── Projects
-│     └── Project Detail
-├── Certificates
 ├── Skills & Tech Stack
+├── Current Projects
+├── Certificates
 ├── Contact
 └── Footer
+
+Separate routes:
+├── /projects (Projects Listing: category filters and pagination)
+└── /projects/[slug] (Project Detail)
 
 --------------------------------------------------
 
@@ -685,19 +701,19 @@ It introduces the portfolio owner, highlights their professional identity, and e
 
 ## Data Fields
 
-| Field             | Required |
-| ----------------- | -------- |
-| Full Name         | ✅       |
-| Headline          | ✅       |
-| Short Description | ✅       |
-| Profile Image     | ✅       |
-| CTA Button 1 Text | ✅       |
-| CTA Button 1 URL  | ✅       |
-| CTA Button 2 Text | ✅       |
-| CTA Button 2 URL  | ✅       |
-| GitHub URL        | ✅       |
-| LinkedIn URL      | ✅       |
-| Instagram URL     | ✅       |
+| Field             | Required | Database Field |
+| ----------------- | -------- | -------------- |
+| Greeting / Name Title | ✅ | `title` |
+| Role Subtitle | ✅ | `subtitle` |
+| Short Introduction | ✅ | `description` |
+| Hero Profile Image | ✅ | `hero_image_url` |
+| Primary CTA Text (`Download CV`) | ✅ | `primary_cta` |
+| Primary CTA URL | ✅ | CV URL |
+| Secondary CTA Text (`Projects`) | ✅ | `secondary_cta` |
+| Secondary CTA URL | ✅ | `/projects` |
+| GitHub URL | ✅ | `github_url` |
+| LinkedIn URL | ✅ | `linkedin_url` |
+| Instagram URL | ✅ | `instagram_url` |
 
 ---
 
@@ -713,24 +729,25 @@ It introduces the portfolio owner, highlights their professional identity, and e
 
 ## Validation Rules
 
-- Full Name cannot be empty.
-- Headline cannot be empty.
-- Profile image must be an image file.
+- Title, subtitle, and description cannot be empty.
+- Hero image must be an image file.
+- CTA destinations must resolve to a valid internal path or an available external URL. The Download CV destination resolves to the active CV file.
 - Social links must use valid URLs.
 
 ---
 
 ## Display Rules
 
-Display order:
+Desktop display order and composition:
 
-1. Greeting
-2. Full Name
-3. Headline
-4. Short Description
-5. CTA Buttons
-6. Social Media Icons
-7. Profile Image
+1. Left column: greeting/name (for example, `Hi, I'm Raditya`).
+2. Role subtitle (for example, `Software Developer`).
+3. Short introduction paragraph.
+4. CTA row: `Download CV` as the primary action and `Projects` as the secondary action.
+5. Compact LinkedIn, GitHub, and Instagram icon links below the CTA row when URLs exist.
+6. Right column: a simple rounded glass profile frame containing the Hero image.
+
+The Hero image frame must not be filled with unrelated widgets or statistics.
 
 ---
 
@@ -748,15 +765,16 @@ Display order:
 
 The About section introduces the portfolio owner in greater detail.
 
-This section combines biography, education, interests, and downloadable CV into a single area.
+This section presents the owner's name, professional headline, and biography beside a portrait frame. The biography may mention education or interests as prose; the Figma does not define separate education or CV controls in this section.
 
 ---
 
 ## Business Rules
 
 - Only one About section exists.
-- Education is included within the About section.
-- CV is optional but recommended.
+- The biography supports multiple paragraphs.
+- The profile portrait and availability badge are displayed in the media column. In Version 1.0, the badge text is static presentation copy and is not an editable About field because the approved About schema has no availability field.
+- CV download is provided by the Hero CTA, not by a separate About-section button.
 
 ---
 
@@ -764,42 +782,43 @@ This section combines biography, education, interests, and downloadable CV into 
 
 | Field         | Required |
 | ------------- | -------- |
-| Profile Photo | ✅       |
+| Full Name     | ✅       |
+| Headline      | ✅       |
 | Biography     | ✅       |
-| Education     | ✅       |
-| Location      | ✅       |
+| Profile Photo | ✅       |
+| Location      | Optional |
 | Email         | ✅       |
-| CV File       | Optional |
 
 ---
 
 ## Admin Actions
 
-- Update biography
+- Update full name, headline, and biography
 - Upload profile photo
-- Upload CV
-- Edit education
-- Update location
+- Update location and email
+- Upload CV through the CV management capability
 
 ---
 
 ## Validation Rules
 
-- Biography cannot be empty.
+- Full name, headline, biography, and profile photo are required.
 - Email must be valid.
-- CV must be PDF format.
+- CV file validation belongs to the CV management module.
 
 ---
 
 ## Display Rules
 
-Display order:
+Display order and composition:
 
-1. Photo
-2. Biography
-3. Education
-4. Location
-5. Download CV Button
+1. Centered `About Me` heading.
+2. Two-column content area.
+3. Text column: owner's name, professional summary/headline, and biography. The biography may contain multiple paragraphs.
+4. Media column: rounded portrait frame.
+5. Optional availability badge near the lower edge of the portrait frame.
+
+The supplied Figma does not show a separate Education row, Location row, or Download CV button inside this section. Education may be mentioned in the biography. CV download is presented in the Hero section.
 
 ---
 
@@ -829,28 +848,16 @@ Experiences are displayed in descending chronological order.
 
 ---
 
-## Supported Categories
-
-- Academic Project
-- Organization
-- Internship
-- Freelance
-- Professional
-
----
-
 ## Data Fields
 
 | Field        | Required |
 | ------------ | -------- |
-| Organization | ✅       |
-| Position     | ✅       |
-| Category     | ✅       |
-| Start Month  | ✅       |
-| End Month    | Optional |
-| Description  | ✅       |
-| Tech Stack   | Optional |
-| Logo         | Optional |
+| Position / Title | ✅       |
+| Organization     | ✅       |
+| Category         | ✅       |
+| Start Date       | ✅       |
+| End Date         | Optional |
+| Description      | ✅       |
 
 ---
 
@@ -872,9 +879,7 @@ Experiences are displayed in descending chronological order.
 
 ## Display Rules
 
-Display as vertical timeline.
-
-Newest experience appears first.
+Display as a vertical timeline with a thin vertical line and glass cards aligned beside it. Each card shows the position/title, organization, category/employment type, date range, and a concise description. Newest experience appears first.
 
 ---
 
@@ -904,9 +909,9 @@ Projects can contain multiple screenshots.
 
 Projects may or may not have a live demo.
 
-Projects should always display technologies used.
+Each project retains its associated technologies, displayed in the Project Detail Tech Stack panel. The homepage and Projects listing cards do not display technology badges in the supplied Figma.
 
-Lessons Learned are recommended.
+Status is maintained as project metadata but is not displayed as a badge on the supplied Figma Project Cards.
 
 ---
 
@@ -918,6 +923,7 @@ Lessons Learned are recommended.
 | Slug              | ✅          |
 | Short Description | ✅          |
 | Full Description  | ✅          |
+| Category          | ✅          |
 | Thumbnail         | ✅          |
 | Gallery           | Optional    |
 | Tech Stack        | ✅          |
@@ -927,7 +933,9 @@ Lessons Learned are recommended.
 | GitHub URL        | Optional    |
 | Live Demo URL     | Optional    |
 | Lessons Learned   | Recommended |
+| Status            | ✅          |
 | Featured          | Optional    |
+| Display Order     | Optional    |
 
 ---
 
@@ -938,6 +946,8 @@ Lessons Learned are recommended.
 - Delete Project
 - Upload Gallery
 - Change Featured Status
+- Assign project category
+- Assign and reorder associated tech stacks
 
 ---
 
@@ -952,26 +962,38 @@ Lessons Learned are recommended.
 
 ## Display Rules
 
+Homepage Current Projects displays up to six featured projects in a compact card grid and a centered `View All Projects` action.
+
 Project Card displays:
 
-- Thumbnail
+- 16:9 thumbnail with a subtle dark gradient near its lower edge
 - Title
-- Short Description
-- Tech Stack
-- View Detail Button
+- Short description
+- Separated bottom action row with `View Details` and a right arrow
+- GitHub/code and Live Demo/globe icon links when their URLs exist
+
+Do not display prominent technology or status badges on the Project Card; the supplied Figma card does not show them.
+
+Projects Listing page displays:
+
+- Centered `Project Gallery` title and short subtitle
+- Category filter pills, including `All` and the configured project categories (the supplied reference shows Console, Desktop Application, and Mobile Application)
+- Three-column card grid on desktop
+- Centered pagination below the grid
 
 Project Detail displays:
 
-- Hero
-- Gallery
-- Description
-- Architecture
-- Timeline
-- Role
-- Tech Stack
-- Lessons Learned
-- GitHub
-- Live Demo (if available)
+- `Back to Projects` link
+- Large project title and short summary
+- `Live Demo` and `View Code` actions when their URLs exist
+- Large project hero image
+- `About This Project` description in the main column
+- `Tech Stack` panel in the side column
+- `Project Information` panel containing project date/timeline and category
+- `Screenshots` gallery in a two-column desktop grid
+- Gallery images linked to the project's gallery records
+
+Architecture, role, and lessons learned remain project data fields, but the supplied Project Detail Figma does not show dedicated panels for them. They must not be inserted into the visible layout unless the design is revised.
 
 ---
 
@@ -1000,21 +1022,7 @@ Certificates complement projects by providing evidence of ongoing self-developme
 
 - Certificates are displayed in descending order by issue date.
 - Certificate image is required.
-- Certificate PDF is optional.
 - Credential URL is optional.
-- Categories can be reused across multiple certificates.
-
----
-
-## Supported Categories
-
-- Seminar
-- Workshop
-- Bootcamp
-- Competition
-- Online Course
-- Certification
-- Other
 
 ---
 
@@ -1023,13 +1031,9 @@ Certificates complement projects by providing evidence of ongoing self-developme
 | Field            | Required |
 | ---------------- | -------- |
 | Title            | ✅       |
-| Organizer        | ✅       |
-| Category         | ✅       |
-| Issue Month      | ✅       |
-| Issue Year       | ✅       |
-| Description      | Optional |
-| Thumbnail        | ✅       |
-| Certificate File | Optional |
+| Issuer           | ✅       |
+| Issue Date       | ✅       |
+| Certificate Image | ✅      |
 | Credential URL   | Optional |
 
 ---
@@ -1039,30 +1043,21 @@ Certificates complement projects by providing evidence of ongoing self-developme
 - Create Certificate
 - Update Certificate
 - Delete Certificate
-- Upload Thumbnail
-- Upload Certificate File
+- Upload Certificate Image
 
 ---
 
 ## Validation Rules
 
 - Title cannot be empty.
-- Thumbnail must be an image.
-- Certificate file must be PDF.
+- Certificate image must be an image file.
 - Credential URL must be a valid URL.
 
 ---
 
 ## Display Rules
 
-Each certificate card displays:
-
-- Thumbnail
-- Title
-- Organizer
-- Category
-- Issue Date
-- View Detail / View Certificate
+Each certificate card uses the certificate artwork as its main visual element. Supporting information is limited to concise title, issuer, and/or issue-date text when available. The supplied Figma does not show a category chip or a separate prominent action button on the card. The issue date may be formatted as a concise month/year label.
 
 ---
 
@@ -1094,8 +1089,8 @@ Skills are categorized to improve readability.
 
 ## Categories
 
-- Frontend
-- Backend
+- Front-End
+- Back-End
 - Mobile
 - Database
 - DevOps & Cloud
@@ -1110,6 +1105,7 @@ Skills are categorized to improve readability.
 | --------------- | -------- |
 | Technology Name | ✅       |
 | Category        | ✅       |
+| Category Description | Optional |
 | Icon            | ✅       |
 | Display Order   | ✅       |
 
@@ -1133,21 +1129,7 @@ Skills are categorized to improve readability.
 
 ## Display Rules
 
-Display grouped by category.
-
-Example:
-
-Frontend
-
-HTML CSS JavaScript TypeScript React Next.js
-
-Backend
-
-Laravel PHP Python FastAPI
-
-Database
-
-PostgreSQL Supabase MySQL
+Display grouped by category using compact glass category cards. The supplied homepage reference shows Front-End, Back-End, and Mobile cards, each with a short category description and a grid of technology icons. Below the category cards, display an `All Skills & Tech` row of compact technology icon tiles. Additional categories may exist in the database; the UI should preserve the configured category order and responsive layout.
 
 ---
 
@@ -1172,7 +1154,9 @@ Provide multiple communication channels for visitors, recruiters, and collaborat
 - Contact information is globally managed.
 - Social links appear in Hero and Footer.
 - Email address is clickable.
-- CV download is optional.
+- The Hero Download CV CTA is shown when an active CV is available.
+- WhatsApp is shown in Contact when a URL is configured.
+- The footer brand name and tagline are managed through Site Settings.
 
 ---
 
@@ -1181,6 +1165,7 @@ Provide multiple communication channels for visitors, recruiters, and collaborat
 - GitHub
 - LinkedIn
 - Instagram
+- WhatsApp
 - Email
 
 ---
@@ -1192,15 +1177,17 @@ Provide multiple communication channels for visitors, recruiters, and collaborat
 | GitHub URL    | ✅       |
 | LinkedIn URL  | ✅       |
 | Instagram URL | ✅       |
+| WhatsApp URL  | Optional |
 | Email         | ✅       |
-| CV File       | Optional |
+
 
 ---
 
 ## Admin Actions
 
-- Update Social Links
-- Upload CV
+- Update social URLs stored with Hero content
+- Update contact email through About management
+- Update the optional WhatsApp URL through Site Settings
 
 ---
 
@@ -1215,29 +1202,26 @@ Provide multiple communication channels for visitors, recruiters, and collaborat
 
 Hero
 
-GitHub
+- LinkedIn, GitHub, and Instagram compact icon links below the CTA buttons.
 
-LinkedIn
+Contact
 
-Instagram
+- Centered `Contact Me` heading.
+- A short invitation such as `Let's work together` and supporting sentence.
+- Two columns: stacked contact methods on the left (Email, WhatsApp, Instagram, LinkedIn, GitHub) and a glass form panel on the right (Name, Email, Message, Send Message).
+- Contact methods are links; hide an optional method when its URL is not configured.
 
 Footer
 
-GitHub
+- Three columns: portfolio brand/tagline/email; navigation links; Instagram, LinkedIn, and GitHub connections.
+- Divider and copyright row below the columns.
 
-LinkedIn
-
-Instagram
-
-Email
-
-Download CV
+The contact form is visual-only in Version 1.0. There is no message submission endpoint, database persistence, or email-delivery integration. Do not add those behaviors without a separate scope approval.
 
 ---
 
 ## Future Enhancements
 
-- WhatsApp
 - Discord
 - Calendly
 
@@ -1345,29 +1329,27 @@ Manage global application configuration.
 
 ## Configurations
 
-Website Title
+Footer Brand Name
 
-Website Description
+Footer Tagline
 
-Favicon
-
-Open Graph Image
+WhatsApp Contact URL (optional)
 
 ---
 
 ## Admin Actions
 
-Update Settings
+Update Footer brand name and tagline
+
+Update optional WhatsApp contact URL
 
 Save Changes
-
-Reset Settings
 
 ---
 
 ## Validation Rules
 
-Website title cannot be empty.
+Footer brand name and tagline cannot be empty. WhatsApp URL must be valid when provided.
 
 ---
 
@@ -1443,6 +1425,8 @@ The application should follow basic accessibility practices.
 
 # 18. Design Philosophy
 
+The supplied Figma frames and `05_UI_GUIDELINE.md` are the visual reference for the public website. The PRD defines functional scope and content behavior; it does not replace the detailed visual tokens in the UI Guideline and Design System.
+
 The overall product follows three principles.
 
 ## Professional
@@ -1500,7 +1484,6 @@ The project will be considered successful if:
 - Blog Module
 - Search Projects
 - Search Certificates
-- Project Categories
 
 ---
 

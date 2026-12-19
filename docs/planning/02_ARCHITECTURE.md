@@ -8,20 +8,21 @@
 | ------------ | -------------------------- |
 | Project Name | MyPortfolio                |
 | Document ID  | MP-ARC-001                 |
-| Version      | 1.0.0                      |
-| Status       | Approved                   |
+| Version      | 1.1.0                      |
+| Status       | Draft for Review          |
 | Author       | Raditya Fahrizal & ChatGPT |
 | Created Date | July 2026                  |
-| Last Updated | July 2026                  |
+| Last Updated | December 2026             |
 
 ---
 
 # Revision History
 
-| Version | Date      | Description                          | Author                     |
-| ------- | --------- | ------------------------------------ | -------------------------- |
-| 0.1.0   | July 2026 | Initial Software Architecture        | Raditya Fahrizal & ChatGPT |
-| 0.1.0   | July 2026 | Final Software Architecture Approved | Raditya Fahrizal & ChatGPT |
+| Version | Date          | Description                                                | Author                     |
+| ------- | ------------- | ---------------------------------------------------------- | -------------------------- |
+| 0.1.0   | July 2026     | Initial Software Architecture                             | Raditya Fahrizal & ChatGPT |
+| 1.0.0   | July 2026     | Final Software Architecture Approved                      | Raditya Fahrizal & ChatGPT |
+| 1.1.0   | December 2026 | Aligned public rendering and API access paths with project and Figma | Raditya Fahrizal & ChatGPT |
 
 ---
 
@@ -123,9 +124,14 @@ UI, business logic, and data access should remain independent.
 
 ---
 
-## API-First
+## Separate Public and Admin Data Access
 
-All data communication should occur through internal API routes instead of direct database access from UI components.
+The application uses two access paths according to the rendering context:
+
+- Public pages use Next.js Server Components and feature query functions. They call the Controller → Service → Repository layers on the server without making an HTTP request to the application's own `/api` routes.
+- Admin CMS interactions that originate in the browser use Next.js Route Handlers (`/api/*`). Route Handlers delegate to Controller → Service → Repository. Mutating endpoints require administrator authentication.
+
+UI components must never access Prisma or Supabase directly.
 
 ---
 
@@ -157,39 +163,39 @@ No portfolio content should be hardcoded.
 
 # 4. High-Level Architecture
 
-The application follows a modular layered architecture.
+The application follows a modular layered architecture with separate data-access paths for the public website and the Admin CMS.
 
 ```text
-                        Browser
-                           │
-                           ▼
-                  Next.js App Router
-                           │
-          ┌────────────────┴────────────────┐
-          ▼                                 ▼
-     Public Website                    Admin CMS
-          │                                 │
-          └────────────────┬────────────────┘
-                           ▼
-                      API Routes
-                           │
-                           ▼
-                      Controllers
-                           │
-                           ▼
-                        Services
-                           │
-                           ▼
-                     Repositories
-                           │
-                           ▼
-                 Supabase PostgreSQL
-                           │
-                           ▼
-                   Supabase Storage
+                                  Browser
+                                     │
+                                     ▼
+                            Next.js App Router
+                         ┌───────────┴───────────┐
+                         ▼                       ▼
+                 Public Website              Admin CMS
+                (Server Components)       (Client Components)
+                         │                       │
+                  Feature Queries          API Route Handlers
+                         │                    (/api/*)
+                         │                       │
+                         └───────────┬───────────┘
+                                     ▼
+                                Controllers
+                                     │
+                                     ▼
+                                  Services
+                                     │
+                                     ▼
+                                 Repositories
+                                     │
+                                     ▼
+                             PostgreSQL (Supabase)
+                                     │
+                                     ▼
+                              Supabase Storage
 ```
 
----
+Public Server Components do not call the application's own API endpoints to retrieve data. Browser-driven CMS actions use API Route Handlers.
 
 # 5. Application Layers
 
@@ -200,21 +206,27 @@ Responsible for rendering UI and handling user interaction.
 Components:
 
 - Next.js App Router
+- Public Server Components and Admin Client Components
 - React Components
 - Tailwind CSS
 - shadcn/ui
+
+Public-page data is loaded through server-side feature queries. Browser-driven CMS actions use the API Layer.
 
 ---
 
 ## API Layer
 
-Responsible for exposing internal REST API endpoints.
+Responsible for exposing internal REST API endpoints used by browser-driven Admin CMS interactions.
 
 Responsibilities:
 
-- Receive requests
-- Return responses
-- Delegate processing to controllers
+- Receive and validate HTTP method, body, and query input.
+- Apply authentication/authorization for protected mutations.
+- Delegate processing to controllers.
+- Return consistent JSON responses.
+
+Public Server Components do not call these internal endpoints merely to retrieve data for the same application; they use server-side feature queries.
 
 ---
 
@@ -285,11 +297,19 @@ myportfolio/
 │   │
 │   ├── features/
 │   │   ├── hero/
+│   │   │   └── queries/
 │   │   ├── about/
+│   │   │   └── queries/
 │   │   ├── experience/
+│   │   │   └── queries/
 │   │   ├── projects/
+│   │   │   └── queries/
 │   │   ├── certificates/
+│   │   │   └── queries/
 │   │   ├── skills/
+│   │   │   └── queries/
+│   │   ├── site-settings/
+│   │   │   └── queries/
 │   │   └── dashboard/
 │   │
 │   ├── controllers/
@@ -299,9 +319,9 @@ myportfolio/
 │   ├── hooks/
 │   ├── utils/
 │   ├── types/
-│   └── constants/
+│   ├── constants/
+│   └── proxy.ts
 │
-├── middleware.ts
 ├── package.json
 └── tsconfig.json
 ```
@@ -337,9 +357,9 @@ This structure keeps each feature isolated and easier to maintain.
 
 | Route            | Description    |
 | ---------------- | -------------- |
-| /                | Homepage       |
-| /projects        | Project List   |
-| /projects/[slug] | Project Detail |
+| /                | Homepage with anchored sections: Home, About, Experience, Skills, Current Projects, Certificates, Contact |
+| /projects        | Project Gallery with category filters and pagination |
+| /projects/[slug] | Project Detail with project summary, actions, hero image, information panels, and screenshot gallery |
 
 ---
 
@@ -367,62 +387,73 @@ This structure keeps each feature isolated and easier to maintain.
 ├── auth
 ├── hero
 ├── about
-├── experience
+├── experiences
+├── project-categories
 ├── projects
 ├── certificates
+├── skill-categories
 ├── skills
+├── cv
 ├── settings
+├── dashboard
 └── upload
 ```
 
-Each API route communicates with its corresponding controller.
+API routes use resource-based paths such as `/api/hero`, `/api/projects`, `/api/skills`, and `/api/settings`. Public GET operations and administrator-only mutations may share the same resource path; mutations must validate the administrator session. Public Server Components use feature queries instead of self-fetching these API routes.
 
 ---
 
 # 9. Request Lifecycle
 
-Every request follows the same processing flow.
+The request path depends on whether data is rendered by the public website or requested by the Admin CMS.
+
+### Public Website — Server Read
 
 ```text
-Browser
-    │
-    ▼
-React Component
-    │
-    ▼
-API Route
-    │
-    ▼
-Controller
-    │
-    ▼
-Service
-    │
-    ▼
-Repository
-    │
-    ▼
-Supabase
-    │
-    ▼
-Response
-    │
-    ▼
-React UI
+Next.js Server Component
+        │
+        ▼
+Feature Query
+        │
+        ▼
+Controller → Service → Repository
+        │
+        ▼
+Prisma / Supabase
+        │
+        ▼
+Server-rendered page
 ```
 
-## Responsibilities
+### Admin CMS — Browser Request
 
-| Layer      | Responsibility      |
-| ---------- | ------------------- |
-| React      | Display data        |
-| API Route  | Receive request     |
-| Controller | Validate request    |
-| Service    | Business logic      |
-| Repository | Database operations |
-| Supabase   | Data storage        |
+```text
+Admin Client Component
+        │
+        ▼
+API Route Handler (/api/*)
+        │
+        ▼
+Controller → Service → Repository
+        │
+        ▼
+Prisma / Supabase
+        │
+        ▼
+JSON Response → Admin UI
+```
 
----
+### Responsibilities
+
+| Layer | Public website | Admin CMS |
+|---|---|---|
+| Presentation | Server Components render sections and pages | Client Components handle forms and interactions |
+| Feature Query | Calls server-side controllers for reads | Not required for browser mutations |
+| API Route | Not used for same-app server reads | Receives browser requests and returns JSON |
+| Controller | Coordinates public read requests | Validates and coordinates API requests |
+| Service | Business logic | Business logic |
+| Repository | Database operations | Database operations |
+| Data/Storage | PostgreSQL and Supabase Storage | PostgreSQL and Supabase Storage |
 
 # 10. Authentication Flow
 
@@ -457,7 +488,7 @@ Access Token
 
 ▼
 
-Middleware Validation
+Proxy Validation
 
 │
 
@@ -489,30 +520,11 @@ Unauthenticated users are redirected to:
 
 # 11. Database Flow
 
-The application never accesses Supabase directly from the UI.
+The UI never accesses Prisma or Supabase directly. Both public and admin paths reuse the same Controller, Service, and Repository layers:
 
 ```text
-React UI
-
-↓
-
-API Route
-
-↓
-
-Controller
-
-↓
-
-Service
-
-↓
-
-Repository
-
-↓
-
-Supabase
+Public: Server Component → Feature Query → Controller → Service → Repository → Database
+Admin:  Client Component → API Route → Controller → Service → Repository → Database
 ```
 
 Benefits:
@@ -521,8 +533,6 @@ Benefits:
 - Easier testing
 - Cleaner architecture
 - Centralized business logic
-
----
 
 # 12. File Storage
 
@@ -580,14 +590,16 @@ useState()
 
 ## Server State
 
-Use TanStack Query.
+For browser-driven Admin CMS screens, use TanStack Query when client-side API caching/refetching is required.
 
 Responsibilities:
 
-- Fetch API
-- Cache API
-- Refetch
-- Mutation
+- Fetch admin API data
+- Cache API responses
+- Refetch after mutations
+- Manage mutation states
+
+Public Server Components use server-side feature query functions and do not need to call the same application's API routes for page reads.
 
 ---
 
@@ -671,7 +683,7 @@ Security is implemented at multiple layers.
 - Supabase Authentication
 - Session-based authentication
 - Protected admin routes
-- Middleware validation
+- Proxy validation
 
 ---
 

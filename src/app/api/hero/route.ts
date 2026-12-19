@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getHero, updateHeroController } from '@/controllers/hero.controller';
+import {
+  getHeroController,
+  updateHeroController,
+} from '@/controllers/hero.controller';
 import { heroSchema } from '@/validations/hero.validation';
 
 export async function GET() {
-  const hero = await getHero();
+  const hero = await getHeroController();
 
   return NextResponse.json(hero);
 }

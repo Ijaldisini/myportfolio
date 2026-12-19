@@ -1,14 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
-
 import {
-  getAbout,
+  getAboutController,
   updateAboutController,
 } from '@/controllers/about.controller';
 
 import { aboutSchema } from '@/validations/about.validation';
 
 export async function GET() {
-  const about = await getAbout();
+  const about = await getAboutController();
 
   return NextResponse.json(about);
 }

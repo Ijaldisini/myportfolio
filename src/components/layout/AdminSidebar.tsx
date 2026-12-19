@@ -1,5 +1,7 @@
 import Link from 'next/link';
 
+import { LogoutButton } from '@/features/auth/components/LogoutButton';
+
 const menus = [
   {
     title: 'Dashboard',
@@ -41,22 +43,26 @@ const menus = [
 
 export function AdminSidebar() {
   return (
-    <aside className="w-72 border-r border-white/10">
+    <aside className="flex h-screen w-72 flex-col border-r border-white/10">
       <div className="p-8">
-        <h2 className="font-bold text-xl">MyPortfolio</h2>
+        <h2 className="text-xl font-bold">MyPortfolio</h2>
       </div>
 
-      <nav className="space-y-1 px-4">
+      <nav className="flex-1 space-y-1 px-4">
         {menus.map((menu) => (
           <Link
             key={menu.href}
             href={menu.href}
-            className="block rounded-xl px-4 py-3 hover:bg-white/10 transition"
+            className="block rounded-xl px-4 py-3 transition hover:bg-white/10"
           >
             {menu.title}
           </Link>
         ))}
       </nav>
+
+      <div className="border-t border-white/10 p-4">
+        <LogoutButton />
+      </div>
     </aside>
   );
 }

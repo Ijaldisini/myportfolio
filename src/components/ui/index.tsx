@@ -3,3 +3,6 @@ export * from './Input';
 export * from './Textarea';
 export * from './Label';
 export * from './Card';
+export * from './Container';
+export * from './Section';
+export * from './Heading';

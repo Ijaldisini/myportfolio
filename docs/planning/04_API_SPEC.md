@@ -8,20 +8,21 @@
 | ------------ | -------------------------- |
 | Project Name | MyPortfolio                |
 | Document ID  | MP-API-001                 |
-| Version      | 1.0.0                      |
-| Status       | Approved                   |
+| Version      | 1.1.0                      |
+| Status       | Draft for Review          |
 | Author       | Raditya Fahrizal & ChatGPT |
 | Created Date | July 2026                  |
-| Last Updated | July 2026                  |
+| Last Updated | December 2026             |
 
 ---
 
 # Revision History
 
-| Version | Date      | Description                 | Author                     |
-| ------- | --------- | --------------------------- | -------------------------- |
-| 0.1.0   | July 2026 | Initial API Specification   | Raditya Fahrizal & ChatGPT |
-| 1.0.0   | July 2026 | Approveed API Specification | Raditya Fahrizal & ChatGPT |
+| Version | Date          | Description                                                       | Author                     |
+| ------- | ------------- | ----------------------------------------------------------------- | -------------------------- |
+| 0.1.0   | July 2026     | Initial API Specification                                         | Raditya Fahrizal & ChatGPT |
+| 1.0.0   | July 2026     | Approved API Specification                                        | Raditya Fahrizal & ChatGPT |
+| 1.1.0   | December 2026 | Added Figma-required project, pagination, and site-settings data | Raditya Fahrizal & ChatGPT |
 
 ---
 
@@ -119,7 +120,7 @@ Example:
 
 ```text
 GET    /api/projects
-GET    /api/projects/[id]
+GET    /api/projects/by-slug/[slug]
 
 POST   /api/projects
 
@@ -260,7 +261,14 @@ Public
 {
   "success": true,
   "message": "About retrieved successfully.",
-  "data": {}
+  "data": {
+    "full_name": "",
+    "headline": "",
+    "bio": "",
+    "profile_image_url": "",
+    "location": null,
+    "email": ""
+  }
 }
 ```
 
@@ -277,6 +285,19 @@ PUT /api/about
 ### Authentication
 
 Admin
+
+### Request Body
+
+```json
+{
+  "full_name": "",
+  "headline": "",
+  "bio": "",
+  "profile_image_url": "",
+  "location": null,
+  "email": ""
+}
+```
 
 ### Success Response (200)
 
@@ -392,10 +413,10 @@ Delete the active CV.
 | Method | Endpoint               | Auth   | Description        |
 | ------ | ---------------------- | ------ | ------------------ |
 | GET    | `/api/projects`        | Public | Get all projects   |
-| GET    | `/api/projects/[slug]` | Public | Get project detail |
+| GET    | `/api/projects/by-slug/[slug]` | Public | Get project detail by slug |
 | POST   | `/api/projects`        | Admin  | Create project     |
-| PUT    | `/api/projects/[id]`   | Admin  | Update project     |
-| DELETE | `/api/projects/[id]`   | Admin  | Delete project     |
+| PUT    | `/api/projects/[id]` | Admin  | Update project by UUID |
+| DELETE | `/api/projects/[id]` | Admin  | Delete project by UUID |
 
 ---
 
@@ -403,8 +424,8 @@ Delete the active CV.
 
 | Method | Endpoint                       | Auth  | Description      |
 | ------ | ------------------------------ | ----- | ---------------- |
-| POST   | `/api/projects/[id]/thumbnail` | Admin | Upload thumbnail |
-| DELETE | `/api/projects/[id]/thumbnail` | Admin | Delete thumbnail |
+| POST   | `/api/projects/[id]/thumbnail` | Admin | Upload thumbnail (UUID) |
+| DELETE | `/api/projects/[id]/thumbnail` | Admin | Delete thumbnail (UUID) |
 
 ---
 
@@ -412,27 +433,48 @@ Delete the active CV.
 
 | Method | Endpoint                              | Auth   | Description          |
 | ------ | ------------------------------------- | ------ | -------------------- |
-| GET    | `/api/projects/[slug]/images`         | Public | Get project gallery  |
-| POST   | `/api/projects/[id]/images`           | Admin  | Upload gallery image |
-| DELETE | `/api/projects/[id]/images/[imageId]` | Admin  | Delete gallery image |
+| GET    | `/api/projects/by-slug/[slug]/images` | Public | Get gallery by project slug |
+| POST   | `/api/projects/[id]/images` | Admin  | Upload gallery image (UUID) |
+| DELETE | `/api/projects/[id]/images/[imageId]` | Admin | Delete gallery image (UUID) |
 
 ---
 
 ## Query Parameters
 
-| Parameter | Type   | Description             |
-| --------- | ------ | ----------------------- |
-| limit     | Number | Limit returned projects |
-| search    | String | Search project title    |
-| category  | UUID   | Filter by category      |
+| Parameter | Type | Description |
+|---|---|---|
+| page | Number | Page number; defaults to `1` |
+| limit | Number | Number of projects per page; defaults to `6` for the Figma listing layout |
+| category | UUID | Optional project-category filter |
 
-Example:
+Examples:
 
-GET /api/projects?limit=6
+```http
+GET /api/projects?page=1&limit=6
+GET /api/projects?category=<category_id>&page=1&limit=6
+```
 
-GET /api/projects?search=portfolio
+### Paginated List Response
 
-GET /api/projects?category=<category_id>
+The `GET /api/projects` list endpoint returns project items and pagination metadata:
+
+```json
+{
+  "success": true,
+  "message": "Projects retrieved successfully.",
+  "data": {
+    "items": [],
+    "pagination": {
+      "page": 1,
+      "limit": 6,
+      "totalItems": 0,
+      "totalPages": 0
+    }
+  }
+}
+```
+
+The Projects page renders category filters and pagination from this response. The supplied Figma does not show a search control, so search is not included in the Version 1.0 listing requirements. The homepage featured-project section uses the existing `is_featured` field and displays a maximum of six items through the public server-side feature query.
 
 ---
 
@@ -445,6 +487,17 @@ GET /api/projects?category=<category_id>
     "id": "uuid",
     "name": "Web Development"
   },
+  "tech_stack": [
+    {
+      "id": "uuid",
+      "name": "Next.js",
+      "icon_name": "siNextdotjs",
+      "category": {
+        "id": "uuid",
+        "name": "Front-End"
+      }
+    }
+  ],
   "title": "MyPortfolio",
   "slug": "myportfolio",
   "short_description": "",
@@ -458,13 +511,40 @@ GET /api/projects?category=<category_id>
   "lessons_learned": "",
   "start_date": "",
   "end_date": "",
-  "is_featured": false
+  "is_featured": false,
+  "display_order": 0
 }
 ```
+
+### Create / Update Project Payload
+
+The administrator assigns a project category and technologies to a project using IDs of existing records. The association order is stored in `project_skills.display_order`. The following payload excerpt highlights the fields used for these relationships; the other project content fields are defined in the Project Object above.
+
+```json
+{
+  "title": "MyPortfolio",
+  "category_id": "uuid",
+  "skill_ids": ["uuid", "uuid"]
+}
+```
+
+`skill_ids` is persisted through the `project_skills` relationship table. The public project-detail response returns associated technologies as `tech_stack`, ordered by the relationship's `display_order`. The Projects listing response may omit `tech_stack` because the Figma Project Card does not display technology chips. Public project detail and gallery reads use the explicit `/by-slug/[slug]` route. Administrator project mutations and media uploads use the `/[id]` route with a project UUID. These routes use separate static/dynamic path shapes, avoiding conflicting dynamic folder names in Next.js.
 
 ---
 
 # Project Categories Module
+
+## Category Object
+
+```json
+{
+  "id": "uuid",
+  "name": "Desktop Application",
+  "display_order": 1
+}
+```
+
+The `GET /api/project-categories` endpoint returns categories ordered by `display_order`. The `All` filter pill is a UI option and does not correspond to a stored category.
 
 ## Endpoint Summary
 
@@ -526,7 +606,7 @@ GET /api/projects?category=<category_id>
 
 | Method | Endpoint                     | Auth   | Description              |
 | ------ | ---------------------------- | ------ | ------------------------ |
-| GET    | `/api/skill-categories`      | Public | Get all skill categories |
+| GET    | `/api/skill-categories`      | Public | Get all skill categories, including descriptions and display order |
 | POST   | `/api/skill-categories`      | Admin  | Create skill category    |
 | PUT    | `/api/skill-categories/[id]` | Admin  | Update skill category    |
 | DELETE | `/api/skill-categories/[id]` | Admin  | Delete skill category    |
@@ -534,6 +614,19 @@ GET /api/projects?category=<category_id>
 ---
 
 # Skills Module
+
+## Skill Category Object
+
+```json
+{
+  "id": "uuid",
+  "name": "Front-End",
+  "description": "Building responsive user interfaces.",
+  "display_order": 1
+}
+```
+
+The `description` is optional. The homepage displays configured categories as category cards and displays all skills in the `All Skills & Tech` icon row.
 
 ## Endpoint Summary
 
@@ -553,10 +646,12 @@ GET /api/projects?category=<category_id>
   "id": "uuid",
   "category": {
     "id": "uuid",
-    "name": "Frontend"
+    "name": "Front-End",
+    "description": "Building responsive user interfaces."
   },
   "name": "Next.js",
-  "icon_name": "siNextdotjs"
+  "icon_name": "siNextdotjs",
+  "display_order": 1
 }
 ```
 
@@ -569,7 +664,7 @@ GET /api/projects?category=<category_id>
 | Method | Endpoint         | Auth   | Description       |
 | ------ | ---------------- | ------ | ----------------- |
 | GET    | `/api/cv`        | Public | Get active CV     |
-| POST   | `/api/cv/upload` | Admin  | Upload new CV     |
+| POST   | `/api/cv`        | Admin  | Upload new CV     |
 | DELETE | `/api/cv`        | Admin  | Delete current CV |
 
 ---
@@ -587,6 +682,45 @@ GET /api/projects?category=<category_id>
 
 ---
 
+# Site Settings Module
+
+## Endpoint Summary
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| GET | `/api/settings` | Public | Retrieve public site settings used by the Footer and Contact section |
+| PUT | `/api/settings` | Admin | Update footer brand/tagline and optional WhatsApp URL |
+
+## Site Settings Object
+
+```json
+{
+  "brand_name": "Rdtyazall.",
+  "footer_tagline": "Selalu belajar untuk menjadi lebih baik lagi.",
+  "whatsapp_url": ""
+}
+```
+
+The `PUT /api/settings` request body uses the same fields:
+
+```json
+{
+  "brand_name": "Rdtyazall.",
+  "footer_tagline": "Selalu belajar untuk menjadi lebih baik lagi.",
+  "whatsapp_url": ""
+}
+```
+
+Only public presentation fields are returned by the GET endpoint. The WhatsApp contact item is omitted from the Contact section when `whatsapp_url` is empty or null. Contact email is retrieved from `/api/about`; GitHub, LinkedIn, and Instagram URLs are retrieved from `/api/hero`.
+
+---
+
+# Contact Form Scope
+
+The Figma includes a visual form with `name`, `email`, and `message` fields and a `Send Message` button. Contact Form Backend remains out of scope for Version 1.0; therefore this API specification defines no contact submission endpoint, message table, email-delivery action, or message persistence.
+
+---
+
 # End of Part 4
 
 # Part 5 — Authentication, Upload Flow & API Convention
@@ -597,21 +731,12 @@ GET /api/projects?category=<category_id>
 
 Authentication is handled using **Supabase Auth**.
 
-Only authenticated administrators are allowed to access endpoints under:
+The API uses resource-based paths such as `/api/hero`, `/api/projects`, `/api/skills`, and `/api/settings` rather than separate `/api/public/*` and `/api/myadmin/*` namespaces.
 
-```text
-/api/myadmin/*
-```
+- Public read operations (normally `GET`) do not require authentication.
+- Administrator mutations (`POST`, `PUT`, and `DELETE`) require an authenticated administrator session.
+- Authorization is enforced at the Route Handler/controller boundary; the browser must not be treated as a trusted client.
 
-Public endpoints:
-
-```text
-/api/public/*
-```
-
-do not require authentication.
-
----
 
 # Authorization
 
@@ -648,17 +773,17 @@ Every upload is handled through a dedicated endpoint.
 Examples:
 
 ```http
-POST /api/myadmin/hero/image
+POST /api/hero/image
 
-POST /api/myadmin/about/profile-image
+POST /api/about/profile-image
 
-POST /api/myadmin/projects/[id]/thumbnail
+POST /api/projects/[id]/thumbnail
 
-POST /api/myadmin/projects/[id]/images
+POST /api/projects/[id]/images
 
-POST /api/myadmin/certificates/[id]/image
+POST /api/certificates/[id]/image
 
-POST /api/myadmin/cv/upload
+POST /api/cv
 ```
 
 Text data and file uploads are always separated.
@@ -668,31 +793,37 @@ Text data and file uploads are always separated.
 # API Folder Structure
 
 ```text
-app/
-└── api/
-    ├── public/
-    │   ├── hero/
-    │   ├── about/
-    │   ├── experiences/
-    │   ├── project-categories/
-    │   ├── projects/
-    │   ├── certificates/
-    │   ├── skills/
-    │   └── cv/
-    │
-    └── myadmin/
-        ├── hero/
-        ├── about/
-        ├── experiences/
-        ├── project-categories/
-        ├── projects/
-        ├── certificates/
-        ├── skill-categories/
-        ├── skills/
-        └── cv/
+src/app/api/
+├── auth/
+├── hero/
+├── about/
+├── experiences/
+├── project-categories/
+├── projects/
+│   ├── route.ts
+│   ├── [id]/
+│   │   ├── route.ts
+│   │   ├── thumbnail/
+│   │   │   └── route.ts
+│   │   └── images/
+│   │       ├── route.ts
+│   │       └── [imageId]/
+│   │           └── route.ts
+│   └── by-slug/
+│       └── [slug]/
+│           ├── route.ts
+│           └── images/
+│               └── route.ts
+├── certificates/
+├── skill-categories/
+├── skills/
+├── cv/
+├── settings/
+├── dashboard/
+└── upload/
 ```
 
----
+Public read and admin mutation methods may share the same resource Route Handler. Admin mutations must be protected by Supabase Auth. There is no contact form submission route in Version 1.0 because the Figma contact form is visual-only and its backend is out of scope.
 
 # Naming Convention
 
@@ -797,9 +928,8 @@ CertificateCard.tsx
 - Resource-based endpoints
 - Consistent response format
 - Separate upload endpoints
-- Public and Admin API are separated
-- Slug for public routes
-- UUID for admin routes
+- Public reads and administrator mutations share resource-based paths with method-level authorization
+- Slug for public project-detail reads; UUID for administrator project mutations
 - Secure authentication using Supabase Auth
 
 ---

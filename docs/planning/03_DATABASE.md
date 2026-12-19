@@ -8,20 +8,21 @@
 | ------------ | -------------------------- |
 | Project Name | MyPortfolio                |
 | Document ID  | MP-DB-001                  |
-| Version      | 1.0.0                      |
-| Status       | Approved                   |
+| Version      | 1.1.0                      |
+| Status       | Draft for Review          |
 | Author       | Raditya Fahrizal & ChatGPT |
 | Created Date | July 2026                  |
-| Last Updated | July 2026                  |
+| Last Updated | December 2026             |
 
 ---
 
 # Revision History
 
-| Version | Date      | Description              | Author                     |
-| ------- | --------- | ------------------------ | -------------------------- |
-| 0.1.0   | July 2026 | Initial Database Design  | Raditya Fahrizal & ChatGPT |
-| 1.0.0   | July 2026 | Approved Database Design | Raditya Fahrizal & ChatGPT |
+| Version | Date          | Description                                                       | Author                     |
+| ------- | ------------- | ----------------------------------------------------------------- | -------------------------- |
+| 0.1.0   | July 2026     | Initial Database Design                                           | Raditya Fahrizal & ChatGPT |
+| 1.0.0   | July 2026     | Approved Database Design                                          | Raditya Fahrizal & ChatGPT |
+| 1.1.0   | December 2026 | Added Figma-backed project tech stack and site presentation data | Raditya Fahrizal & ChatGPT |
 
 ---
 
@@ -101,18 +102,21 @@ The database stores only the file metadata (URL, filename, size, etc.).
 
 The application consists of the following entities.
 
-| Entity           | Purpose                              |
-| ---------------- | ------------------------------------ |
-| Hero             | Homepage hero section                |
-| About            | Personal profile information         |
-| Experience       | Experience timeline                  |
-| Projects         | Portfolio projects                   |
-| Project Images   | Gallery for each project             |
-| Certificates     | Seminar and achievement certificates |
-| Skill Categories | Grouping of technologies             |
-| Skills           | Technologies and tools               |
-| CV               | Curriculum Vitae (PDF)               |
-| Admin Users      | Administrator information            |
+| Entity             | Purpose |
+| ------------------ | ------- |
+| Hero               | Homepage hero section and hero social links |
+| About              | Personal profile information and contact email |
+| Experience         | Experience timeline |
+| Project Categories | Categories used by the Projects listing filters |
+| Projects           | Portfolio projects and project detail content |
+| Project Images     | Screenshot gallery for each project |
+| Project Skills     | Many-to-many association between projects and skills used in the Tech Stack panel |
+| Certificates       | Seminar and achievement certificates |
+| Skill Categories   | Grouping and descriptions of technologies |
+| Skills             | Technologies and tools with icon identifiers |
+| CV                 | Curriculum Vitae (PDF) |
+| Site Settings      | Footer brand name/tagline and optional WhatsApp contact URL |
+| Admin Users        | Administrator information |
 
 ---
 
@@ -169,12 +173,24 @@ Stores work, organization, internship, freelance, and academic project experienc
 
 ---
 
-## Projects
+## Project Categories
 
-Stores portfolio projects.
+Stores the categories used by the Projects listing filters. `All` is a UI filter option and is not stored as a database category.
 
 ### Main Fields
 
+- name
+- display_order
+
+---
+
+## Projects
+
+Stores portfolio projects, their listing category, and the metadata used by the Project Detail page.
+
+### Main Fields
+
+- category_id
 - title
 - slug
 - short_description
@@ -182,6 +198,7 @@ Stores portfolio projects.
 - thumbnail_url
 - github_url
 - demo_url
+- status
 - architecture
 - role
 - lessons_learned
@@ -213,7 +230,7 @@ Relationship:
 
 ## Certificates
 
-Stores certificates.
+Stores certificates and their public display metadata.
 
 ### Main Fields
 
@@ -222,18 +239,18 @@ Stores certificates.
 - issue_date
 - credential_url
 - certificate_image_url
-- display_order
 
 ---
 
 ## Skill Categories
 
-Groups technologies into categories.
+Groups technologies into categories and stores the short description shown on each homepage category card.
 
 Example:
 
-- Frontend
-- Backend
+- Front-End
+- Back-End
+- Mobile
 - Database
 - Tools
 - Languages
@@ -241,6 +258,7 @@ Example:
 ### Main Fields
 
 - name
+- description (optional)
 - display_order
 
 ---
@@ -253,12 +271,40 @@ Stores technologies used.
 
 - category_id
 - name
-- icon_url
+- icon_name
 - display_order
 
 Relationship:
 
 - One Skill Category → Many Skills
+
+---
+
+## Project Skills
+
+Associates projects with the skills/technologies displayed in the Project Detail `Tech Stack` panel.
+
+### Main Fields
+
+- project_id
+- skill_id
+- display_order
+
+Relationship: Projects and Skills have a Many-to-Many relationship through this table.
+
+---
+
+## Site Settings
+
+Stores global presentation settings used by the Footer and Contact section.
+
+### Main Fields
+
+- brand_name
+- footer_tagline
+- whatsapp_url (optional)
+
+The application uses one active settings record.
 
 ---
 
@@ -299,73 +345,52 @@ Authentication is handled by Supabase Auth.
 
 # 5. Entity Relationship Diagram
 
-The following diagram illustrates the relationship between all entities in MyPortfolio.
+The following diagram illustrates the relationships between the database entities used by MyPortfolio.
 
 ```text
-                    +----------------+
-                    | admin_users    |
-                    +----------------+
+project_categories 1 ─────── N projects
+projects           1 ─────── N project_images
+projects           1 ─────── N project_skills N ─────── 1 skills
+skill_categories   1 ─────── N skills
 
-+------------+
-| hero       |
-+------------+
-
-+------------+
-| about      |
-+------------+
-
-+------------+
-| cv         |
-+------------+
-
-+---------------+
-| experience    |
-+---------------+
-
-+--------------------+
-| skill_categories   |
-+--------------------+
-          │
-          │ 1
-          │
-          │
-          ▼
-      +---------+
-      | skills  |
-      +---------+
-          N
-
-+------------+
-| projects   |
-+------------+
-      │
-      │ 1
-      │
-      ▼
-+------------------+
-| project_images   |
-+------------------+
-          N
-
-+----------------+
-| certificates   |
-+----------------+
+hero
+about
+cv
+experience
+certificates
+site_settings
+admin_users
 ```
-
----
 
 # 6. Relationship Summary
 
-| Parent           | Child          | Relationship      |
-| ---------------- | -------------- | ----------------- |
-| Projects         | Project Images | One to Many (1:N) |
-| Skill Categories | Skills         | One to Many (1:N) |
+| Parent             | Child          | Relationship |
+| ------------------ | -------------- | ------------ |
+| Project Categories | Projects       | One to Many (1:N) |
+| Projects           | Project Images | One to Many (1:N) |
+| Projects           | Project Skills | One to Many (1:N) |
+| Skills             | Project Skills | One to Many (1:N) |
+| Skill Categories   | Skills         | One to Many (1:N) |
 
-The remaining entities are independent and do not require foreign key relationships in Version 1.0.
+Projects and Skills have a Many-to-Many relationship through `project_skills`.
+
+Hero, About, Experience, Certificates, CV, Site Settings, and Admin Users are independent entities in Version 1.0 and do not require foreign key relationships.
 
 ---
 
 # 7. Relationship Details
+
+## Project Categories → Projects
+
+One project category may be assigned to multiple projects. Each project belongs to one category. A category cannot be deleted while projects still reference it.
+
+Foreign key:
+
+```text
+projects.category_id → project_categories.id
+```
+
+---
 
 ## Projects → Project Images
 
@@ -402,7 +427,7 @@ One category can contain multiple skills.
 Example
 
 ```text
-Frontend
+Front-End
 
 ├── HTML
 
@@ -429,13 +454,28 @@ skill_categories.id
 
 ---
 
+## Projects ↔ Skills through Project Skills
+
+A project may use multiple skills, and a skill may be used by multiple projects. The `project_skills` table stores the association and its display order for the Tech Stack panel on the Project Detail page.
+
+Foreign keys:
+
+```text
+project_skills.project_id → projects.id
+project_skills.skill_id   → skills.id
+```
+
+A project-skill pair must be unique. Deleting a project or skill removes its association records.
+
+---
+
 # 8. Relationship Rules
 
 ## Cascade Delete
 
 ### Projects
 
-Deleting a project will also delete its image records.
+Deleting a project will also delete its project image records and its `project_skills` association records.
 
 ```text
 Projects
@@ -453,7 +493,7 @@ Storage files should also be removed from Supabase Storage.
 
 A category cannot be deleted if it still contains skills.
 
-The administrator must move or delete all related skills first.
+The administrator must move or delete all related skills first. The same restriction applies to project categories that are still assigned to projects.
 
 ---
 
@@ -543,6 +583,7 @@ This section defines the database schema for each table, including columns, data
 | end_date        | DATE      | NULL          | End date                                  |
 | is_current      | BOOLEAN   | DEFAULT FALSE | Current experience                        |
 | description     | TEXT      | NOT NULL      | Experience description                    |
+| display_order   | INTEGER   | DEFAULT 0     | Manual display order when needed          |
 | created_at      | TIMESTAMP | DEFAULT NOW() | Created time                              |
 | updated_at      | TIMESTAMP | DEFAULT NOW() | Updated time                              |
 
@@ -557,8 +598,9 @@ This section defines the database schema for each table, including columns, data
 | Column     | Type      | Constraint       | Description   |
 | ---------- | --------- | ---------------- | ------------- |
 | id         | UUID      | PK               | Primary key   |
-| name       | TEXT      | UNIQUE, NOT NULL | Category name |
-| created_at | TIMESTAMP | DEFAULT NOW()    | Created time  |
+| name          | TEXT      | UNIQUE, NOT NULL | Category name |
+| display_order | INTEGER   | DEFAULT 0        | Filter-pill order |
+| created_at    | TIMESTAMP | DEFAULT NOW()    | Created time  |
 | updated_at | TIMESTAMP | DEFAULT NOW()    | Updated time  |
 
 Relationship:
@@ -572,7 +614,7 @@ Relationship:
 | Column            | Type           | Constraint                 | Description                  |
 | ----------------- | -------------- | -------------------------- | ---------------------------- |
 | id                | UUID           | PK                         | Primary key                  |
-| category_id       | UUID           | FK → project_categories.id | Project category             |
+| category_id       | UUID           | FK → project_categories.id (RESTRICT) | Project category             |
 | title             | TEXT           | NOT NULL                   | Project title                |
 | slug              | TEXT           | UNIQUE, NOT NULL           | URL slug                     |
 | short_description | TEXT           | NOT NULL                   | Short project description    |
@@ -587,6 +629,7 @@ Relationship:
 | start_date        | DATE           | NOT NULL                   | Project start date           |
 | end_date          | DATE           | NULL                       | Project end date             |
 | is_featured       | BOOLEAN        | DEFAULT FALSE              | Featured project             |
+| display_order     | INTEGER        | DEFAULT 0                  | Order in homepage/listing results |
 | created_at        | TIMESTAMP      | DEFAULT NOW()              | Created time                 |
 | updated_at        | TIMESTAMP      | DEFAULT NOW()              | Updated time                 |
 
@@ -605,7 +648,7 @@ Relationship:
 | Column        | Type      | Constraint       | Description     |
 | ------------- | --------- | ---------------- | --------------- |
 | id            | UUID      | PK               | Primary key     |
-| project_id    | UUID      | FK → projects.id | Related project |
+| project_id    | UUID      | FK → projects.id (CASCADE) | Related project |
 | image_url     | TEXT      | NOT NULL         | Image URL       |
 | caption       | TEXT      | NULL             | Image caption   |
 | display_order | INTEGER   | NOT NULL         | Image order     |
@@ -618,7 +661,7 @@ Relationship:
 
 ---
 
-# 10.7 Certificates
+# 10.8 Certificates
 
 | Column                | Type      | Constraint    | Description        |
 | --------------------- | --------- | ------------- | ------------------ |
@@ -637,14 +680,16 @@ Relationship:
 
 ---
 
-# 10.8 Skill Categories
+# 10.9 Skill Categories
 
-| Column     | Type      | Constraint       | Description   |
-| ---------- | --------- | ---------------- | ------------- |
-| id         | UUID      | PK               | Primary key   |
-| name       | TEXT      | UNIQUE, NOT NULL | Category name |
-| created_at | TIMESTAMP | DEFAULT NOW()    | Created time  |
-| updated_at | TIMESTAMP | DEFAULT NOW()    | Updated time  |
+| Column        | Type      | Constraint       | Description |
+| ------------- | --------- | ---------------- | ----------- |
+| id            | UUID      | PK               | Primary key |
+| name          | TEXT      | UNIQUE, NOT NULL | Category name |
+| description   | TEXT      | NULL             | Short category description shown below the category title |
+| display_order | INTEGER   | DEFAULT 0        | Category card order |
+| created_at    | TIMESTAMP | DEFAULT NOW()    | Created time |
+| updated_at    | TIMESTAMP | DEFAULT NOW()    | Updated time |
 
 Relationship:
 
@@ -652,20 +697,51 @@ Relationship:
 
 ---
 
-# 10.9 Skills
+# 10.10 Skills
 
 | Column      | Type      | Constraint               | Description             |
 | ----------- | --------- | ------------------------ | ----------------------- |
 | id          | UUID      | PK                       | Primary key             |
-| category_id | UUID      | FK → skill_categories.id | Skill category          |
+| category_id | UUID      | FK → skill_categories.id (RESTRICT) | Skill category          |
 | name        | TEXT      | NOT NULL                 | Skill name              |
-| icon_name   | TEXT      | NOT NULL                 | Simple Icons identifier |
-| created_at  | TIMESTAMP | DEFAULT NOW()            | Created time            |
+| icon_name     | TEXT      | NOT NULL                 | Simple Icons identifier |
+| display_order | INTEGER   | DEFAULT 0                | Order within category and All Skills & Tech row |
+| created_at    | TIMESTAMP | DEFAULT NOW()            | Created time            |
 | updated_at  | TIMESTAMP | DEFAULT NOW()            | Updated time            |
 
 ---
 
-# 10.10 Admin Users
+# 10.11 Project Skills
+
+| Column        | Type      | Constraint         | Description |
+| ------------- | --------- | ------------------ | ----------- |
+| id            | UUID      | PK                 | Primary key |
+| project_id    | UUID      | FK → projects.id (CASCADE) | Related project |
+| skill_id      | UUID      | FK → skills.id (CASCADE) | Related skill/technology |
+| display_order | INTEGER   | DEFAULT 0          | Order in the Project Detail Tech Stack panel |
+| created_at    | TIMESTAMP | DEFAULT NOW()      | Created time |
+| updated_at    | TIMESTAMP | DEFAULT NOW()      | Updated time |
+
+Constraint: `UNIQUE(project_id, skill_id)` prevents duplicate skill assignments for the same project.
+
+---
+
+# 10.12 Site Settings
+
+| Column         | Type      | Constraint | Description |
+| -------------- | --------- | ---------- | ----------- |
+| id             | UUID      | PK         | Primary key |
+| brand_name     | TEXT      | NOT NULL   | Brand/wordmark shown in the Footer |
+| footer_tagline | TEXT      | NOT NULL   | Short statement shown below the brand name |
+| whatsapp_url   | TEXT      | NULL       | Optional WhatsApp contact link shown in Contact |
+| created_at     | TIMESTAMP | DEFAULT NOW() | Created time |
+| updated_at     | TIMESTAMP | DEFAULT NOW() | Updated time |
+
+The application uses one active `site_settings` record. The `whatsapp_url` is optional; when absent, the WhatsApp contact item is hidden.
+
+---
+
+# 10.13 Admin Users
 
 | Column           | Type      | Constraint       | Description                |
 | ---------------- | --------- | ---------------- | -------------------------- |
@@ -680,21 +756,23 @@ Relationship:
 
 # 11. Database Summary
 
-| Table              | Purpose                                    |
-| ------------------ | ------------------------------------------ |
-| hero               | Homepage hero section                      |
-| about              | Personal profile information               |
+| Table              | Purpose |
+| ------------------ | ------- |
+| hero               | Homepage hero section and social links |
+| about              | Personal profile information and email |
 | experience         | Work, organization, and project experience |
-| project_categories | Project categories                         |
-| projects           | Portfolio projects                         |
-| project_images     | Project gallery                            |
-| certificates       | Seminar and achievement certificates       |
-| skill_categories   | Skill grouping                             |
-| skills             | Technologies and tools                     |
-| cv                 | Curriculum Vitae metadata                  |
-| admin_users        | Administrator information                  |
+| project_categories | Project categories used by listing filters |
+| projects           | Portfolio project content |
+| project_images     | Project screenshot gallery |
+| project_skills     | Project-to-skill associations for detail-page Tech Stack |
+| certificates       | Seminar and achievement certificates |
+| skill_categories   | Skill groups, descriptions, and category order |
+| skills             | Technologies and tools with icon identifiers |
+| cv                 | Curriculum Vitae metadata |
+| site_settings      | Footer brand/tagline and optional WhatsApp link |
+| admin_users        | Administrator information |
 
-Total Tables: **11**
+Total Tables: **13**
 
 ---
 

@@ -1,11 +1,11 @@
 import { prisma } from '@/lib/prisma/client';
-import type { About } from '@/lib/generated/prisma/client';
+import { AboutRequest } from '@/types/about';
 
 export async function getAbout() {
   return prisma.about.findFirst();
 }
 
-export async function updateAbout(data: Partial<About>) {
+export async function updateAbout(data: AboutRequest) {
   const about = await prisma.about.findFirst();
 
   if (!about) {
@@ -16,6 +16,13 @@ export async function updateAbout(data: Partial<About>) {
     where: {
       id: about.id,
     },
-    data,
+    data: {
+      fullName: data.fullName,
+      headline: data.headline,
+      bio: data.bio,
+      profileImageUrl: data.profileImageUrl,
+      location: data.location ?? null,
+      email: data.email,
+    },
   });
 }

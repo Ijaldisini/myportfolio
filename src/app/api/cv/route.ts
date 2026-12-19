@@ -10,7 +10,14 @@ import { cvSchema } from '@/validations/cv.validation';
 export async function GET() {
   const cv = await getCvController();
 
-  return NextResponse.json(cv);
+  if (!cv) {
+    return NextResponse.json(null);
+  }
+
+  return NextResponse.json({
+    ...cv,
+    fileSize: Number(cv.fileSize),
+  });
 }
 
 export async function POST(request: Request) {
@@ -27,7 +34,10 @@ export async function POST(request: Request) {
     return NextResponse.json({
       success: true,
       message: 'CV uploaded successfully.',
-      data: result,
+      data: {
+        ...result,
+        fileSize: Number(result.fileSize),
+      },
     });
   } catch (error: any) {
     return NextResponse.json(
