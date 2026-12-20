@@ -1,3 +1,4 @@
+import { FloatingNavbar } from '@/components/navigation/FloatingNavbar';
 import { HeroSection } from '@/features/hero/components/HeroSection';
 import { AboutSection } from '@/features/about/components/AboutSection';
 import { ExperienceSection } from '@/features/experience/components/ExperienceSection';
@@ -30,14 +31,29 @@ export default async function HomePage() {
   }
 
   return (
-    <>
-      <HeroSection initialData={heroData} />
-      <AboutSection />
-      <ExperienceSection />
-      <ProjectSection />
-      <CertificateSection />
-      <SkillSection />
-      <ContactSection />
-    </>
+    <div className="relative min-h-screen bg-[#091A2F] text-[#F8FAFC]">
+      <FloatingNavbar />
+      <div id="home">
+        <HeroSection initialData={heroData} />
+      </div>
+      <div id="about">
+        <AboutSection />
+      </div>
+      <div id="experience">
+        <ExperienceSection />
+      </div>
+      <div id="skills">
+        <SkillSection />
+      </div>
+      <div id="projects">
+        <ProjectSection />
+      </div>
+      <div id="certificates">
+        <CertificateSection />
+      </div>
+      <div id="contact">
+        <ContactSection />
+      </div>
+    </div>
   );
 }
