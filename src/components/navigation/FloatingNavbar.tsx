@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 interface NavItem {
   label: string;
@@ -9,28 +10,78 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { label: 'Home', href: '#home' },
+  { label: 'Home', href: '/' },
   { label: 'About', href: '#about' },
   { label: 'Experience', href: '#experience' },
   { label: 'Skills', href: '#skills' },
-  { label: 'Projects', href: '#projects' },
+  { label: 'Projects', href: '/projects' },
   { label: 'Certificates', href: '#certificates' },
   { label: 'Contact', href: '#contact' },
 ];
 
 export function FloatingNavbar() {
-  const [activeSection, setActiveSection] = useState('#home');
+  const pathname = usePathname();
+  const isProjectsPage = pathname.startsWith('/projects');
+
+  const [activeSection, setActiveSection] = useState(() => (isProjectsPage ? '/projects' : '/'));
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const navRef = useRef<HTMLElement | null>(null);
 
-  // Detect active section while scrolling.
+  // Keep activeSection in sync if pathname changes.
+  const prevPathnameRef = useRef(pathname);
   useEffect(() => {
+    if (prevPathnameRef.current !== pathname) {
+      prevPathnameRef.current = pathname;
+      setActiveSection(pathname.startsWith('/projects') ? '/projects' : '/');
+    }
+  }, [pathname]);
+
+  // Cross-page anchor scroll handler on homepage after navigation from /projects or other routes
+  useEffect(() => {
+    if (pathname !== '/') {
+      return;
+    }
+
+    const hash = window.location.hash;
+    if (!hash) {
+      return;
+    }
+
+    const sectionId = hash.substring(1);
+    const timer = setTimeout(() => {
+      setActiveSection(hash);
+      const element = document.getElementById(sectionId);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 50);
+
+    return () => clearTimeout(timer);
+  }, [pathname]);
+
+  // Scroll spy for active section tracking
+  useEffect(() => {
+    // Scroll spy only runs when pathname is '/'
+    if (pathname !== '/') {
+      return;
+    }
+
     const updateActiveSection = () => {
       const activationLine = 200;
-      let currentSection = '#home';
+      let currentSection = '/';
 
       for (const item of navItems) {
+        if (item.href === '/') {
+          if (window.scrollY < 200) {
+            currentSection = '/';
+          }
+          continue;
+        }
+        if (item.href.startsWith('/')) {
+          continue; // skip absolute routes like /projects in scroll spy
+        }
+
         const sectionId = item.href.substring(1);
         const element = document.getElementById(sectionId);
 
@@ -62,7 +113,7 @@ export function FloatingNavbar() {
     return () => {
       window.removeEventListener('scroll', updateActiveSection);
     };
-  }, []);
+  }, [pathname]);
 
   // Close menu when clicking outside or pressing Escape.
   useEffect(() => {
@@ -109,8 +160,36 @@ export function FloatingNavbar() {
     };
   }, []);
 
+  const getResolvedHref = (href: string) => {
+    if (href === '/projects') {
+      return '/projects';
+    }
+    if (href === '/') {
+      return '/';
+    }
+    // If href is an anchor like #about
+    if (pathname === '/') {
+      return href;
+    }
+    return `/${href}`;
+  };
+
   const handleNavigation = (href: string) => {
-    setActiveSection(href);
+    if (href === '/projects') {
+      setActiveSection('/projects');
+    } else if (href === '/') {
+      setActiveSection('/');
+    } else if (pathname === '/') {
+      setActiveSection(href);
+      const sectionId = href.substring(1);
+      const element = document.getElementById(sectionId);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    } else {
+      // Navigating from /projects to homepage anchor
+      setActiveSection(href);
+    }
     setIsMenuOpen(false);
   };
 
@@ -170,11 +249,12 @@ export function FloatingNavbar() {
           <div className="flex flex-col gap-1">
             {navItems.map((item) => {
               const isActive = activeSection === item.href;
+              const resolvedHref = getResolvedHref(item.href);
 
               return (
                 <Link
                   key={item.label}
-                  href={item.href}
+                  href={resolvedHref}
                   tabIndex={isMenuOpen ? 0 : -1}
                   aria-current={isActive ? 'location' : undefined}
                   onClick={() => handleNavigation(item.href)}
@@ -199,11 +279,12 @@ export function FloatingNavbar() {
         <div className="hidden md:flex items-center gap-1 sm:gap-2 rounded-full border border-[rgba(203,213,225,0.30)] bg-[rgba(255,255,255,0.08)] px-3 py-2 shadow-[0_8px_32px_rgba(0,0,0,0.37)] backdrop-blur-xl">
           {navItems.map((item) => {
             const isActive = activeSection === item.href;
+            const resolvedHref = getResolvedHref(item.href);
 
             return (
               <Link
                 key={item.label}
-                href={item.href}
+                href={resolvedHref}
                 aria-current={isActive ? 'location' : undefined}
                 onClick={() => handleNavigation(item.href)}
                 className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-all duration-200 lg:text-sm ${
