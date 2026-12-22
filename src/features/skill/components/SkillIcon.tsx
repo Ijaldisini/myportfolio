@@ -12,16 +12,15 @@ interface SkillIconProps {
 export function SkillIcon({ iconName, skillName, size = 24 }: SkillIconProps) {
   const [imgError, setImgError] = useState(false);
 
-  let imageUrl: string | null = null;
-  if (iconName && iconName.trim() !== '') {
+  const imageUrl: string | undefined = (() => {
+    if (!iconName || iconName.trim() === '') return undefined;
     const trimmed = iconName.trim();
     if (trimmed.startsWith('http') || trimmed.startsWith('/')) {
-      imageUrl = trimmed;
-    } else {
-      const cleanName = trimmed.toLowerCase().replace(/\.(svg|png|ico)$/i, '').trim();
-      imageUrl = `/icons/${cleanName}.svg`;
+      return trimmed;
     }
-  }
+    const cleanName = trimmed.toLowerCase().replace(/\.(svg|png|ico)$/i, '').trim();
+    return `/icons/${cleanName}.svg`;
+  })();
 
   const hasValidUrl = imageUrl && !imgError;
 
