@@ -4,6 +4,14 @@ import { CertificateRequest } from '@/types/certificate';
 
 export function getCertificates() {
   return prisma.certificate.findMany({
+    select: {
+      id: true,
+      title: true,
+      slug: true,
+      issuer: true,
+      issueDate: true,
+      certificateImageUrl: true,
+    },
     orderBy: {
       issueDate: 'desc',
     },

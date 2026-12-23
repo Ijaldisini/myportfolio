@@ -132,7 +132,6 @@ model Certificate {
   slug                String   @unique
   issuer              String
   issueDate           DateTime @map("issue_date") @db.Date
-  credentialUrl       String?  @map("credential_url")
   certificateImageUrl String   @map("certificate_image_url")
   createdAt           DateTime @default(now()) @map("created_at") @db.Timestamp(6)
   updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamp(6)

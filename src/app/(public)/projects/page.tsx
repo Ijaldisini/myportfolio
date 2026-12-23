@@ -2,6 +2,9 @@ import { getAllProjects, getProjectCategories } from '@/features/project/queries
 import { ProjectGallery } from '@/features/project/components/ProjectGallery';
 import { FloatingNavbar } from '@/components/navigation/FloatingNavbar';
 import { Metadata } from 'next';
+import { connection } from 'next/server';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Project Gallery | MyPortfolio',
@@ -9,6 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ProjectsPage() {
+  await connection();
   const [projects, categories] = await Promise.all([
     getAllProjects(),
     getProjectCategories(),

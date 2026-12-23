@@ -150,6 +150,7 @@ export function HeroSection({ initialData }: HeroSectionProps) {
                   src={data.heroImageUrl || "/images/hero.png"}
                   alt={data.title}
                   fill
+                  sizes="(max-width: 640px) 288px, (max-width: 1024px) 320px, 400px"
                   priority
                   className="object-cover rounded-3xl transition-transform duration-500 hover:scale-105"
                 />

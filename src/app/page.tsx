@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { FloatingNavbar } from '@/components/navigation/FloatingNavbar';
 import { HeroSection } from '@/features/hero/components/HeroSection';
 import { AboutSection } from '@/features/about/components/AboutSection';
@@ -6,7 +8,10 @@ import { ProjectSection } from '@/features/project/components/ProjectSection';
 import { CertificateSection } from '@/features/certificate/components/CertificateSection';
 import { SkillSection } from '@/features/skill/components/SkillSection';
 import { ContactSection } from '@/features/contact/components/ContactSection';
+import { Footer } from '@/features/footer/components/Footer';
 import { getHero } from '@/services/hero.service';
+import { getContact } from '@/features/contact/queries/getContact';
+import { getAbout } from '@/features/about/queries/getAbout';
 
 export default async function HomePage() {
   let heroData = null;
@@ -30,6 +35,9 @@ export default async function HomePage() {
     console.error('Error fetching hero data on server:', error);
   }
 
+  const contactInfo = await getContact();
+  const aboutData = await getAbout();
+
   return (
     <div className="relative min-h-screen bg-[#091A2F] text-[#F8FAFC]">
       <FloatingNavbar />
@@ -52,8 +60,9 @@ export default async function HomePage() {
         <CertificateSection />
       </div>
       <div id="contact">
-        <ContactSection />
+        <ContactSection contactInfo={contactInfo} />
       </div>
+      <Footer />
     </div>
   );
 }
