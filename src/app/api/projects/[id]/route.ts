@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma/client';
-import { projectSchema } from '@/validations/project.validation';
 
-export async function GET(
-  request: Request,
-  context: { params: Promise<{ id: string }> }
-) {
+import { deleteProjectController, updateProjectController } from '@/controllers/project.controller';
+import { verifyAdmin } from '@/lib/auth/admin';
+import { projectSchema } from '@/validations/project.validation';
+import { prisma } from '@/lib/prisma/client';
+
+export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const params = await Promise.resolve(context.params);
     const { id } = params;
@@ -28,7 +28,7 @@ export async function GET(
           success: false,
           message: 'Project not found.',
         },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -36,89 +36,85 @@ export async function GET(
       success: true,
       data: project,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
       {
         success: false,
-        message: error.message || 'Failed to fetch project.',
+        message: error instanceof Error ? error.message : 'Failed to fetch project.',
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
 
-export async function PUT(
-  request: Request,
-  context: { params: Promise<{ id: string }> }
-) {
+export async function PUT(request: Request, context: { params: Promise<{ id: string }> }) {
+  const auth = await verifyAdmin();
+  if (auth.response) return auth.response;
+
   try {
     const params = await Promise.resolve(context.params);
     const { id } = params;
-    const body = await request.json();
-    
-    const parsedData = projectSchema.parse(body);
 
-    const updatedProject = await prisma.project.update({
-      where: { id },
-      data: {
-        categoryId: parsedData.categoryId,
-        title: parsedData.title,
-        slug: parsedData.slug,
-        shortDescription: parsedData.shortDescription,
-        fullDescription: parsedData.fullDescription,
-        thumbnailUrl: parsedData.thumbnailUrl,
-        githubUrl: parsedData.githubUrl ?? null,
-        demoUrl: parsedData.demoUrl ?? null,
-        architecture: parsedData.architecture,
-        role: parsedData.role,
-        status: parsedData.status,
-        lessonsLearned: parsedData.lessonsLearned,
-        startDate: new Date(parsedData.startDate),
-        endDate: parsedData.endDate ? new Date(parsedData.endDate) : null,
-        isFeatured: parsedData.isFeatured,
-        displayOrder: parsedData.displayOrder,
-      },
-    });
+    const body = await request.json();
+
+    const result = projectSchema.safeParse(body);
+    if (!result.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Project validation failed.',
+          issues: result.error.issues.map((issue) => ({
+            path: issue.path.map(String),
+            message: issue.message,
+          })),
+        },
+        { status: 400 },
+      );
+    }
+
+    const updatedProject = await updateProjectController(id, result.data);
 
     return NextResponse.json({
       success: true,
       message: 'Project updated successfully.',
       data: updatedProject,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
       {
         success: false,
-        message: error.message || 'Failed to update project.',
+        message: error instanceof Error ? error.message : 'Failed to update project.',
       },
-      { status: 400 }
+      {
+        status: 400,
+      },
     );
   }
 }
 
-export async function DELETE(
-  request: Request,
-  context: { params: Promise<{ id: string }> }
-) {
+export async function DELETE(request: Request, context: { params: Promise<{ id: string }> }) {
+  const auth = await verifyAdmin();
+  if (auth.response) return auth.response;
+
   try {
     const params = await Promise.resolve(context.params);
     const { id } = params;
 
-    await prisma.project.delete({
-      where: { id },
-    });
+    await deleteProjectController(id);
 
     return NextResponse.json({
       success: true,
       message: 'Project deleted successfully.',
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
       {
         success: false,
-        message: error.message || 'Failed to delete project.',
+        message: error instanceof Error ? error.message : 'Failed to delete project.',
       },
-      { status: 500 }
+      {
+        status: 500,
+      },
     );
   }
 }

@@ -7911,9 +7911,9 @@ export namespace Prisma {
     displayOrder?: boolean
     createdAt?: boolean
     updatedAt?: boolean
-    category?: boolean | ProjectCategoryDefaultArgs<ExtArgs>
     images?: boolean | Project$imagesArgs<ExtArgs>
     techStacks?: boolean | Project$techStacksArgs<ExtArgs>
+    category?: boolean | ProjectCategoryDefaultArgs<ExtArgs>
     _count?: boolean | ProjectCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["project"]>
 
@@ -7987,9 +7987,9 @@ export namespace Prisma {
 
   export type ProjectOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "categoryId" | "title" | "slug" | "shortDescription" | "fullDescription" | "thumbnailUrl" | "githubUrl" | "demoUrl" | "architecture" | "role" | "status" | "lessonsLearned" | "startDate" | "endDate" | "isFeatured" | "displayOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["project"]>
   export type ProjectInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    category?: boolean | ProjectCategoryDefaultArgs<ExtArgs>
     images?: boolean | Project$imagesArgs<ExtArgs>
     techStacks?: boolean | Project$techStacksArgs<ExtArgs>
+    category?: boolean | ProjectCategoryDefaultArgs<ExtArgs>
     _count?: boolean | ProjectCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type ProjectIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -8002,9 +8002,9 @@ export namespace Prisma {
   export type $ProjectPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Project"
     objects: {
-      category: Prisma.$ProjectCategoryPayload<ExtArgs>
       images: Prisma.$ProjectImagePayload<ExtArgs>[]
       techStacks: Prisma.$ProjectTechStackPayload<ExtArgs>[]
+      category: Prisma.$ProjectCategoryPayload<ExtArgs>
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -8420,9 +8420,9 @@ export namespace Prisma {
    */
   export interface Prisma__ProjectClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
-    category<T extends ProjectCategoryDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProjectCategoryDefaultArgs<ExtArgs>>): Prisma__ProjectCategoryClient<$Result.GetResult<Prisma.$ProjectCategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     images<T extends Project$imagesArgs<ExtArgs> = {}>(args?: Subset<T, Project$imagesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProjectImagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     techStacks<T extends Project$techStacksArgs<ExtArgs> = {}>(args?: Subset<T, Project$techStacksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProjectTechStackPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    category<T extends ProjectCategoryDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProjectCategoryDefaultArgs<ExtArgs>>): Prisma__ProjectCategoryClient<$Result.GetResult<Prisma.$ProjectCategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -10077,7 +10077,6 @@ export namespace Prisma {
     slug: string | null
     issuer: string | null
     issueDate: Date | null
-    credentialUrl: string | null
     certificateImageUrl: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -10089,7 +10088,6 @@ export namespace Prisma {
     slug: string | null
     issuer: string | null
     issueDate: Date | null
-    credentialUrl: string | null
     certificateImageUrl: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -10101,7 +10099,6 @@ export namespace Prisma {
     slug: number
     issuer: number
     issueDate: number
-    credentialUrl: number
     certificateImageUrl: number
     createdAt: number
     updatedAt: number
@@ -10115,7 +10112,6 @@ export namespace Prisma {
     slug?: true
     issuer?: true
     issueDate?: true
-    credentialUrl?: true
     certificateImageUrl?: true
     createdAt?: true
     updatedAt?: true
@@ -10127,7 +10123,6 @@ export namespace Prisma {
     slug?: true
     issuer?: true
     issueDate?: true
-    credentialUrl?: true
     certificateImageUrl?: true
     createdAt?: true
     updatedAt?: true
@@ -10139,7 +10134,6 @@ export namespace Prisma {
     slug?: true
     issuer?: true
     issueDate?: true
-    credentialUrl?: true
     certificateImageUrl?: true
     createdAt?: true
     updatedAt?: true
@@ -10224,7 +10218,6 @@ export namespace Prisma {
     slug: string
     issuer: string
     issueDate: Date
-    credentialUrl: string | null
     certificateImageUrl: string
     createdAt: Date
     updatedAt: Date
@@ -10253,7 +10246,6 @@ export namespace Prisma {
     slug?: boolean
     issuer?: boolean
     issueDate?: boolean
-    credentialUrl?: boolean
     certificateImageUrl?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -10265,7 +10257,6 @@ export namespace Prisma {
     slug?: boolean
     issuer?: boolean
     issueDate?: boolean
-    credentialUrl?: boolean
     certificateImageUrl?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -10277,7 +10268,6 @@ export namespace Prisma {
     slug?: boolean
     issuer?: boolean
     issueDate?: boolean
-    credentialUrl?: boolean
     certificateImageUrl?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -10289,13 +10279,12 @@ export namespace Prisma {
     slug?: boolean
     issuer?: boolean
     issueDate?: boolean
-    credentialUrl?: boolean
     certificateImageUrl?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type CertificateOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "slug" | "issuer" | "issueDate" | "credentialUrl" | "certificateImageUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["certificate"]>
+  export type CertificateOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "slug" | "issuer" | "issueDate" | "certificateImageUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["certificate"]>
 
   export type $CertificatePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Certificate"
@@ -10306,7 +10295,6 @@ export namespace Prisma {
       slug: string
       issuer: string
       issueDate: Date
-      credentialUrl: string | null
       certificateImageUrl: string
       createdAt: Date
       updatedAt: Date
@@ -10738,7 +10726,6 @@ export namespace Prisma {
     readonly slug: FieldRef<"Certificate", 'String'>
     readonly issuer: FieldRef<"Certificate", 'String'>
     readonly issueDate: FieldRef<"Certificate", 'DateTime'>
-    readonly credentialUrl: FieldRef<"Certificate", 'String'>
     readonly certificateImageUrl: FieldRef<"Certificate", 'String'>
     readonly createdAt: FieldRef<"Certificate", 'DateTime'>
     readonly updatedAt: FieldRef<"Certificate", 'DateTime'>
@@ -14485,8 +14472,8 @@ export namespace Prisma {
     iconName?: boolean
     createdAt?: boolean
     updatedAt?: boolean
-    category?: boolean | TechStackCategoryDefaultArgs<ExtArgs>
     projects?: boolean | TechStack$projectsArgs<ExtArgs>
+    category?: boolean | TechStackCategoryDefaultArgs<ExtArgs>
     _count?: boolean | TechStackCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["techStack"]>
 
@@ -14521,8 +14508,8 @@ export namespace Prisma {
 
   export type TechStackOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "categoryId" | "name" | "iconName" | "createdAt" | "updatedAt", ExtArgs["result"]["techStack"]>
   export type TechStackInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    category?: boolean | TechStackCategoryDefaultArgs<ExtArgs>
     projects?: boolean | TechStack$projectsArgs<ExtArgs>
+    category?: boolean | TechStackCategoryDefaultArgs<ExtArgs>
     _count?: boolean | TechStackCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type TechStackIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -14535,8 +14522,8 @@ export namespace Prisma {
   export type $TechStackPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "TechStack"
     objects: {
-      category: Prisma.$TechStackCategoryPayload<ExtArgs>
       projects: Prisma.$ProjectTechStackPayload<ExtArgs>[]
+      category: Prisma.$TechStackCategoryPayload<ExtArgs>
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -14939,8 +14926,8 @@ export namespace Prisma {
    */
   export interface Prisma__TechStackClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
-    category<T extends TechStackCategoryDefaultArgs<ExtArgs> = {}>(args?: Subset<T, TechStackCategoryDefaultArgs<ExtArgs>>): Prisma__TechStackCategoryClient<$Result.GetResult<Prisma.$TechStackCategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     projects<T extends TechStack$projectsArgs<ExtArgs> = {}>(args?: Subset<T, TechStack$projectsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProjectTechStackPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    category<T extends TechStackCategoryDefaultArgs<ExtArgs> = {}>(args?: Subset<T, TechStackCategoryDefaultArgs<ExtArgs>>): Prisma__TechStackCategoryClient<$Result.GetResult<Prisma.$TechStackCategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -17595,7 +17582,6 @@ export namespace Prisma {
     slug: 'slug',
     issuer: 'issuer',
     issueDate: 'issueDate',
-    credentialUrl: 'credentialUrl',
     certificateImageUrl: 'certificateImageUrl',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -18169,9 +18155,9 @@ export namespace Prisma {
     displayOrder?: IntFilter<"Project"> | number
     createdAt?: DateTimeFilter<"Project"> | Date | string
     updatedAt?: DateTimeFilter<"Project"> | Date | string
-    category?: XOR<ProjectCategoryScalarRelationFilter, ProjectCategoryWhereInput>
     images?: ProjectImageListRelationFilter
     techStacks?: ProjectTechStackListRelationFilter
+    category?: XOR<ProjectCategoryScalarRelationFilter, ProjectCategoryWhereInput>
   }
 
   export type ProjectOrderByWithRelationInput = {
@@ -18194,9 +18180,9 @@ export namespace Prisma {
     displayOrder?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
-    category?: ProjectCategoryOrderByWithRelationInput
     images?: ProjectImageOrderByRelationAggregateInput
     techStacks?: ProjectTechStackOrderByRelationAggregateInput
+    category?: ProjectCategoryOrderByWithRelationInput
   }
 
   export type ProjectWhereUniqueInput = Prisma.AtLeast<{
@@ -18222,9 +18208,9 @@ export namespace Prisma {
     displayOrder?: IntFilter<"Project"> | number
     createdAt?: DateTimeFilter<"Project"> | Date | string
     updatedAt?: DateTimeFilter<"Project"> | Date | string
-    category?: XOR<ProjectCategoryScalarRelationFilter, ProjectCategoryWhereInput>
     images?: ProjectImageListRelationFilter
     techStacks?: ProjectTechStackListRelationFilter
+    category?: XOR<ProjectCategoryScalarRelationFilter, ProjectCategoryWhereInput>
   }, "id" | "slug">
 
   export type ProjectOrderByWithAggregationInput = {
@@ -18355,7 +18341,6 @@ export namespace Prisma {
     slug?: StringFilter<"Certificate"> | string
     issuer?: StringFilter<"Certificate"> | string
     issueDate?: DateTimeFilter<"Certificate"> | Date | string
-    credentialUrl?: StringNullableFilter<"Certificate"> | string | null
     certificateImageUrl?: StringFilter<"Certificate"> | string
     createdAt?: DateTimeFilter<"Certificate"> | Date | string
     updatedAt?: DateTimeFilter<"Certificate"> | Date | string
@@ -18367,7 +18352,6 @@ export namespace Prisma {
     slug?: SortOrder
     issuer?: SortOrder
     issueDate?: SortOrder
-    credentialUrl?: SortOrderInput | SortOrder
     certificateImageUrl?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -18382,7 +18366,6 @@ export namespace Prisma {
     title?: StringFilter<"Certificate"> | string
     issuer?: StringFilter<"Certificate"> | string
     issueDate?: DateTimeFilter<"Certificate"> | Date | string
-    credentialUrl?: StringNullableFilter<"Certificate"> | string | null
     certificateImageUrl?: StringFilter<"Certificate"> | string
     createdAt?: DateTimeFilter<"Certificate"> | Date | string
     updatedAt?: DateTimeFilter<"Certificate"> | Date | string
@@ -18394,7 +18377,6 @@ export namespace Prisma {
     slug?: SortOrder
     issuer?: SortOrder
     issueDate?: SortOrder
-    credentialUrl?: SortOrderInput | SortOrder
     certificateImageUrl?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -18412,7 +18394,6 @@ export namespace Prisma {
     slug?: StringWithAggregatesFilter<"Certificate"> | string
     issuer?: StringWithAggregatesFilter<"Certificate"> | string
     issueDate?: DateTimeWithAggregatesFilter<"Certificate"> | Date | string
-    credentialUrl?: StringNullableWithAggregatesFilter<"Certificate"> | string | null
     certificateImageUrl?: StringWithAggregatesFilter<"Certificate"> | string
     createdAt?: DateTimeWithAggregatesFilter<"Certificate"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Certificate"> | Date | string
@@ -18588,8 +18569,8 @@ export namespace Prisma {
     iconName?: StringNullableFilter<"TechStack"> | string | null
     createdAt?: DateTimeFilter<"TechStack"> | Date | string
     updatedAt?: DateTimeFilter<"TechStack"> | Date | string
-    category?: XOR<TechStackCategoryScalarRelationFilter, TechStackCategoryWhereInput>
     projects?: ProjectTechStackListRelationFilter
+    category?: XOR<TechStackCategoryScalarRelationFilter, TechStackCategoryWhereInput>
   }
 
   export type TechStackOrderByWithRelationInput = {
@@ -18599,8 +18580,8 @@ export namespace Prisma {
     iconName?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
-    category?: TechStackCategoryOrderByWithRelationInput
     projects?: ProjectTechStackOrderByRelationAggregateInput
+    category?: TechStackCategoryOrderByWithRelationInput
   }
 
   export type TechStackWhereUniqueInput = Prisma.AtLeast<{
@@ -18613,8 +18594,8 @@ export namespace Prisma {
     iconName?: StringNullableFilter<"TechStack"> | string | null
     createdAt?: DateTimeFilter<"TechStack"> | Date | string
     updatedAt?: DateTimeFilter<"TechStack"> | Date | string
-    category?: XOR<TechStackCategoryScalarRelationFilter, TechStackCategoryWhereInput>
     projects?: ProjectTechStackListRelationFilter
+    category?: XOR<TechStackCategoryScalarRelationFilter, TechStackCategoryWhereInput>
   }, "id">
 
   export type TechStackOrderByWithAggregationInput = {
@@ -19171,9 +19152,9 @@ export namespace Prisma {
     displayOrder?: number
     createdAt?: Date | string
     updatedAt?: Date | string
-    category: ProjectCategoryCreateNestedOneWithoutProjectsInput
     images?: ProjectImageCreateNestedManyWithoutProjectInput
     techStacks?: ProjectTechStackCreateNestedManyWithoutProjectInput
+    category: ProjectCategoryCreateNestedOneWithoutProjectsInput
   }
 
   export type ProjectUncheckedCreateInput = {
@@ -19219,9 +19200,9 @@ export namespace Prisma {
     displayOrder?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    category?: ProjectCategoryUpdateOneRequiredWithoutProjectsNestedInput
     images?: ProjectImageUpdateManyWithoutProjectNestedInput
     techStacks?: ProjectTechStackUpdateManyWithoutProjectNestedInput
+    category?: ProjectCategoryUpdateOneRequiredWithoutProjectsNestedInput
   }
 
   export type ProjectUncheckedUpdateInput = {
@@ -19388,7 +19369,6 @@ export namespace Prisma {
     slug: string
     issuer: string
     issueDate: Date | string
-    credentialUrl?: string | null
     certificateImageUrl: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -19400,7 +19380,6 @@ export namespace Prisma {
     slug: string
     issuer: string
     issueDate: Date | string
-    credentialUrl?: string | null
     certificateImageUrl: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -19412,7 +19391,6 @@ export namespace Prisma {
     slug?: StringFieldUpdateOperationsInput | string
     issuer?: StringFieldUpdateOperationsInput | string
     issueDate?: DateTimeFieldUpdateOperationsInput | Date | string
-    credentialUrl?: NullableStringFieldUpdateOperationsInput | string | null
     certificateImageUrl?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -19424,7 +19402,6 @@ export namespace Prisma {
     slug?: StringFieldUpdateOperationsInput | string
     issuer?: StringFieldUpdateOperationsInput | string
     issueDate?: DateTimeFieldUpdateOperationsInput | Date | string
-    credentialUrl?: NullableStringFieldUpdateOperationsInput | string | null
     certificateImageUrl?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -19436,7 +19413,6 @@ export namespace Prisma {
     slug: string
     issuer: string
     issueDate: Date | string
-    credentialUrl?: string | null
     certificateImageUrl: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -19448,7 +19424,6 @@ export namespace Prisma {
     slug?: StringFieldUpdateOperationsInput | string
     issuer?: StringFieldUpdateOperationsInput | string
     issueDate?: DateTimeFieldUpdateOperationsInput | Date | string
-    credentialUrl?: NullableStringFieldUpdateOperationsInput | string | null
     certificateImageUrl?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -19460,7 +19435,6 @@ export namespace Prisma {
     slug?: StringFieldUpdateOperationsInput | string
     issuer?: StringFieldUpdateOperationsInput | string
     issueDate?: DateTimeFieldUpdateOperationsInput | Date | string
-    credentialUrl?: NullableStringFieldUpdateOperationsInput | string | null
     certificateImageUrl?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -19640,8 +19614,8 @@ export namespace Prisma {
     iconName?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
-    category: TechStackCategoryCreateNestedOneWithoutTechStacksInput
     projects?: ProjectTechStackCreateNestedManyWithoutTechStackInput
+    category: TechStackCategoryCreateNestedOneWithoutTechStacksInput
   }
 
   export type TechStackUncheckedCreateInput = {
@@ -19660,8 +19634,8 @@ export namespace Prisma {
     iconName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    category?: TechStackCategoryUpdateOneRequiredWithoutTechStacksNestedInput
     projects?: ProjectTechStackUpdateManyWithoutTechStackNestedInput
+    category?: TechStackCategoryUpdateOneRequiredWithoutTechStacksNestedInput
   }
 
   export type TechStackUncheckedUpdateInput = {
@@ -20195,11 +20169,6 @@ export namespace Prisma {
     not?: NestedIntFilter<$PrismaModel> | number
   }
 
-  export type ProjectCategoryScalarRelationFilter = {
-    is?: ProjectCategoryWhereInput
-    isNot?: ProjectCategoryWhereInput
-  }
-
   export type ProjectImageListRelationFilter = {
     every?: ProjectImageWhereInput
     some?: ProjectImageWhereInput
@@ -20210,6 +20179,11 @@ export namespace Prisma {
     every?: ProjectTechStackWhereInput
     some?: ProjectTechStackWhereInput
     none?: ProjectTechStackWhereInput
+  }
+
+  export type ProjectCategoryScalarRelationFilter = {
+    is?: ProjectCategoryWhereInput
+    isNot?: ProjectCategoryWhereInput
   }
 
   export type ProjectImageOrderByRelationAggregateInput = {
@@ -20369,7 +20343,6 @@ export namespace Prisma {
     slug?: SortOrder
     issuer?: SortOrder
     issueDate?: SortOrder
-    credentialUrl?: SortOrder
     certificateImageUrl?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -20381,7 +20354,6 @@ export namespace Prisma {
     slug?: SortOrder
     issuer?: SortOrder
     issueDate?: SortOrder
-    credentialUrl?: SortOrder
     certificateImageUrl?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -20393,7 +20365,6 @@ export namespace Prisma {
     slug?: SortOrder
     issuer?: SortOrder
     issueDate?: SortOrder
-    credentialUrl?: SortOrder
     certificateImageUrl?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -20647,12 +20618,6 @@ export namespace Prisma {
     deleteMany?: ProjectScalarWhereInput | ProjectScalarWhereInput[]
   }
 
-  export type ProjectCategoryCreateNestedOneWithoutProjectsInput = {
-    create?: XOR<ProjectCategoryCreateWithoutProjectsInput, ProjectCategoryUncheckedCreateWithoutProjectsInput>
-    connectOrCreate?: ProjectCategoryCreateOrConnectWithoutProjectsInput
-    connect?: ProjectCategoryWhereUniqueInput
-  }
-
   export type ProjectImageCreateNestedManyWithoutProjectInput = {
     create?: XOR<ProjectImageCreateWithoutProjectInput, ProjectImageUncheckedCreateWithoutProjectInput> | ProjectImageCreateWithoutProjectInput[] | ProjectImageUncheckedCreateWithoutProjectInput[]
     connectOrCreate?: ProjectImageCreateOrConnectWithoutProjectInput | ProjectImageCreateOrConnectWithoutProjectInput[]
@@ -20665,6 +20630,12 @@ export namespace Prisma {
     connectOrCreate?: ProjectTechStackCreateOrConnectWithoutProjectInput | ProjectTechStackCreateOrConnectWithoutProjectInput[]
     createMany?: ProjectTechStackCreateManyProjectInputEnvelope
     connect?: ProjectTechStackWhereUniqueInput | ProjectTechStackWhereUniqueInput[]
+  }
+
+  export type ProjectCategoryCreateNestedOneWithoutProjectsInput = {
+    create?: XOR<ProjectCategoryCreateWithoutProjectsInput, ProjectCategoryUncheckedCreateWithoutProjectsInput>
+    connectOrCreate?: ProjectCategoryCreateOrConnectWithoutProjectsInput
+    connect?: ProjectCategoryWhereUniqueInput
   }
 
   export type ProjectImageUncheckedCreateNestedManyWithoutProjectInput = {
@@ -20693,14 +20664,6 @@ export namespace Prisma {
     divide?: number
   }
 
-  export type ProjectCategoryUpdateOneRequiredWithoutProjectsNestedInput = {
-    create?: XOR<ProjectCategoryCreateWithoutProjectsInput, ProjectCategoryUncheckedCreateWithoutProjectsInput>
-    connectOrCreate?: ProjectCategoryCreateOrConnectWithoutProjectsInput
-    upsert?: ProjectCategoryUpsertWithoutProjectsInput
-    connect?: ProjectCategoryWhereUniqueInput
-    update?: XOR<XOR<ProjectCategoryUpdateToOneWithWhereWithoutProjectsInput, ProjectCategoryUpdateWithoutProjectsInput>, ProjectCategoryUncheckedUpdateWithoutProjectsInput>
-  }
-
   export type ProjectImageUpdateManyWithoutProjectNestedInput = {
     create?: XOR<ProjectImageCreateWithoutProjectInput, ProjectImageUncheckedCreateWithoutProjectInput> | ProjectImageCreateWithoutProjectInput[] | ProjectImageUncheckedCreateWithoutProjectInput[]
     connectOrCreate?: ProjectImageCreateOrConnectWithoutProjectInput | ProjectImageCreateOrConnectWithoutProjectInput[]
@@ -20727,6 +20690,14 @@ export namespace Prisma {
     update?: ProjectTechStackUpdateWithWhereUniqueWithoutProjectInput | ProjectTechStackUpdateWithWhereUniqueWithoutProjectInput[]
     updateMany?: ProjectTechStackUpdateManyWithWhereWithoutProjectInput | ProjectTechStackUpdateManyWithWhereWithoutProjectInput[]
     deleteMany?: ProjectTechStackScalarWhereInput | ProjectTechStackScalarWhereInput[]
+  }
+
+  export type ProjectCategoryUpdateOneRequiredWithoutProjectsNestedInput = {
+    create?: XOR<ProjectCategoryCreateWithoutProjectsInput, ProjectCategoryUncheckedCreateWithoutProjectsInput>
+    connectOrCreate?: ProjectCategoryCreateOrConnectWithoutProjectsInput
+    upsert?: ProjectCategoryUpsertWithoutProjectsInput
+    connect?: ProjectCategoryWhereUniqueInput
+    update?: XOR<XOR<ProjectCategoryUpdateToOneWithWhereWithoutProjectsInput, ProjectCategoryUpdateWithoutProjectsInput>, ProjectCategoryUncheckedUpdateWithoutProjectsInput>
   }
 
   export type ProjectImageUncheckedUpdateManyWithoutProjectNestedInput = {
@@ -20869,12 +20840,6 @@ export namespace Prisma {
     deleteMany?: TechStackScalarWhereInput | TechStackScalarWhereInput[]
   }
 
-  export type TechStackCategoryCreateNestedOneWithoutTechStacksInput = {
-    create?: XOR<TechStackCategoryCreateWithoutTechStacksInput, TechStackCategoryUncheckedCreateWithoutTechStacksInput>
-    connectOrCreate?: TechStackCategoryCreateOrConnectWithoutTechStacksInput
-    connect?: TechStackCategoryWhereUniqueInput
-  }
-
   export type ProjectTechStackCreateNestedManyWithoutTechStackInput = {
     create?: XOR<ProjectTechStackCreateWithoutTechStackInput, ProjectTechStackUncheckedCreateWithoutTechStackInput> | ProjectTechStackCreateWithoutTechStackInput[] | ProjectTechStackUncheckedCreateWithoutTechStackInput[]
     connectOrCreate?: ProjectTechStackCreateOrConnectWithoutTechStackInput | ProjectTechStackCreateOrConnectWithoutTechStackInput[]
@@ -20882,19 +20847,17 @@ export namespace Prisma {
     connect?: ProjectTechStackWhereUniqueInput | ProjectTechStackWhereUniqueInput[]
   }
 
+  export type TechStackCategoryCreateNestedOneWithoutTechStacksInput = {
+    create?: XOR<TechStackCategoryCreateWithoutTechStacksInput, TechStackCategoryUncheckedCreateWithoutTechStacksInput>
+    connectOrCreate?: TechStackCategoryCreateOrConnectWithoutTechStacksInput
+    connect?: TechStackCategoryWhereUniqueInput
+  }
+
   export type ProjectTechStackUncheckedCreateNestedManyWithoutTechStackInput = {
     create?: XOR<ProjectTechStackCreateWithoutTechStackInput, ProjectTechStackUncheckedCreateWithoutTechStackInput> | ProjectTechStackCreateWithoutTechStackInput[] | ProjectTechStackUncheckedCreateWithoutTechStackInput[]
     connectOrCreate?: ProjectTechStackCreateOrConnectWithoutTechStackInput | ProjectTechStackCreateOrConnectWithoutTechStackInput[]
     createMany?: ProjectTechStackCreateManyTechStackInputEnvelope
     connect?: ProjectTechStackWhereUniqueInput | ProjectTechStackWhereUniqueInput[]
-  }
-
-  export type TechStackCategoryUpdateOneRequiredWithoutTechStacksNestedInput = {
-    create?: XOR<TechStackCategoryCreateWithoutTechStacksInput, TechStackCategoryUncheckedCreateWithoutTechStacksInput>
-    connectOrCreate?: TechStackCategoryCreateOrConnectWithoutTechStacksInput
-    upsert?: TechStackCategoryUpsertWithoutTechStacksInput
-    connect?: TechStackCategoryWhereUniqueInput
-    update?: XOR<XOR<TechStackCategoryUpdateToOneWithWhereWithoutTechStacksInput, TechStackCategoryUpdateWithoutTechStacksInput>, TechStackCategoryUncheckedUpdateWithoutTechStacksInput>
   }
 
   export type ProjectTechStackUpdateManyWithoutTechStackNestedInput = {
@@ -20909,6 +20872,14 @@ export namespace Prisma {
     update?: ProjectTechStackUpdateWithWhereUniqueWithoutTechStackInput | ProjectTechStackUpdateWithWhereUniqueWithoutTechStackInput[]
     updateMany?: ProjectTechStackUpdateManyWithWhereWithoutTechStackInput | ProjectTechStackUpdateManyWithWhereWithoutTechStackInput[]
     deleteMany?: ProjectTechStackScalarWhereInput | ProjectTechStackScalarWhereInput[]
+  }
+
+  export type TechStackCategoryUpdateOneRequiredWithoutTechStacksNestedInput = {
+    create?: XOR<TechStackCategoryCreateWithoutTechStacksInput, TechStackCategoryUncheckedCreateWithoutTechStacksInput>
+    connectOrCreate?: TechStackCategoryCreateOrConnectWithoutTechStacksInput
+    upsert?: TechStackCategoryUpsertWithoutTechStacksInput
+    connect?: TechStackCategoryWhereUniqueInput
+    update?: XOR<XOR<TechStackCategoryUpdateToOneWithWhereWithoutTechStacksInput, TechStackCategoryUpdateWithoutTechStacksInput>, TechStackCategoryUncheckedUpdateWithoutTechStacksInput>
   }
 
   export type ProjectTechStackUncheckedUpdateManyWithoutTechStackNestedInput = {
@@ -21293,25 +21264,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Project"> | Date | string
   }
 
-  export type ProjectCategoryCreateWithoutProjectsInput = {
-    id?: string
-    name: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-  }
-
-  export type ProjectCategoryUncheckedCreateWithoutProjectsInput = {
-    id?: string
-    name: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-  }
-
-  export type ProjectCategoryCreateOrConnectWithoutProjectsInput = {
-    where: ProjectCategoryWhereUniqueInput
-    create: XOR<ProjectCategoryCreateWithoutProjectsInput, ProjectCategoryUncheckedCreateWithoutProjectsInput>
-  }
-
   export type ProjectImageCreateWithoutProjectInput = {
     id?: string
     imageUrl: string
@@ -21358,29 +21310,23 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
-  export type ProjectCategoryUpsertWithoutProjectsInput = {
-    update: XOR<ProjectCategoryUpdateWithoutProjectsInput, ProjectCategoryUncheckedUpdateWithoutProjectsInput>
+  export type ProjectCategoryCreateWithoutProjectsInput = {
+    id?: string
+    name: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ProjectCategoryUncheckedCreateWithoutProjectsInput = {
+    id?: string
+    name: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ProjectCategoryCreateOrConnectWithoutProjectsInput = {
+    where: ProjectCategoryWhereUniqueInput
     create: XOR<ProjectCategoryCreateWithoutProjectsInput, ProjectCategoryUncheckedCreateWithoutProjectsInput>
-    where?: ProjectCategoryWhereInput
-  }
-
-  export type ProjectCategoryUpdateToOneWithWhereWithoutProjectsInput = {
-    where?: ProjectCategoryWhereInput
-    data: XOR<ProjectCategoryUpdateWithoutProjectsInput, ProjectCategoryUncheckedUpdateWithoutProjectsInput>
-  }
-
-  export type ProjectCategoryUpdateWithoutProjectsInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type ProjectCategoryUncheckedUpdateWithoutProjectsInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ProjectImageUpsertWithWhereUniqueWithoutProjectInput = {
@@ -21436,6 +21382,31 @@ export namespace Prisma {
     techStackId?: UuidFilter<"ProjectTechStack"> | string
   }
 
+  export type ProjectCategoryUpsertWithoutProjectsInput = {
+    update: XOR<ProjectCategoryUpdateWithoutProjectsInput, ProjectCategoryUncheckedUpdateWithoutProjectsInput>
+    create: XOR<ProjectCategoryCreateWithoutProjectsInput, ProjectCategoryUncheckedCreateWithoutProjectsInput>
+    where?: ProjectCategoryWhereInput
+  }
+
+  export type ProjectCategoryUpdateToOneWithWhereWithoutProjectsInput = {
+    where?: ProjectCategoryWhereInput
+    data: XOR<ProjectCategoryUpdateWithoutProjectsInput, ProjectCategoryUncheckedUpdateWithoutProjectsInput>
+  }
+
+  export type ProjectCategoryUpdateWithoutProjectsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProjectCategoryUncheckedUpdateWithoutProjectsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type ProjectCreateWithoutImagesInput = {
     id?: string
     title: string
@@ -21455,8 +21426,8 @@ export namespace Prisma {
     displayOrder?: number
     createdAt?: Date | string
     updatedAt?: Date | string
-    category: ProjectCategoryCreateNestedOneWithoutProjectsInput
     techStacks?: ProjectTechStackCreateNestedManyWithoutProjectInput
+    category: ProjectCategoryCreateNestedOneWithoutProjectsInput
   }
 
   export type ProjectUncheckedCreateWithoutImagesInput = {
@@ -21517,8 +21488,8 @@ export namespace Prisma {
     displayOrder?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    category?: ProjectCategoryUpdateOneRequiredWithoutProjectsNestedInput
     techStacks?: ProjectTechStackUpdateManyWithoutProjectNestedInput
+    category?: ProjectCategoryUpdateOneRequiredWithoutProjectsNestedInput
   }
 
   export type ProjectUncheckedUpdateWithoutImagesInput = {
@@ -21698,6 +21669,24 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"TechStack"> | Date | string
   }
 
+  export type ProjectTechStackCreateWithoutTechStackInput = {
+    project: ProjectCreateNestedOneWithoutTechStacksInput
+  }
+
+  export type ProjectTechStackUncheckedCreateWithoutTechStackInput = {
+    projectId: string
+  }
+
+  export type ProjectTechStackCreateOrConnectWithoutTechStackInput = {
+    where: ProjectTechStackWhereUniqueInput
+    create: XOR<ProjectTechStackCreateWithoutTechStackInput, ProjectTechStackUncheckedCreateWithoutTechStackInput>
+  }
+
+  export type ProjectTechStackCreateManyTechStackInputEnvelope = {
+    data: ProjectTechStackCreateManyTechStackInput | ProjectTechStackCreateManyTechStackInput[]
+    skipDuplicates?: boolean
+  }
+
   export type TechStackCategoryCreateWithoutTechStacksInput = {
     id?: string
     name: string
@@ -21717,22 +21706,20 @@ export namespace Prisma {
     create: XOR<TechStackCategoryCreateWithoutTechStacksInput, TechStackCategoryUncheckedCreateWithoutTechStacksInput>
   }
 
-  export type ProjectTechStackCreateWithoutTechStackInput = {
-    project: ProjectCreateNestedOneWithoutTechStacksInput
-  }
-
-  export type ProjectTechStackUncheckedCreateWithoutTechStackInput = {
-    projectId: string
-  }
-
-  export type ProjectTechStackCreateOrConnectWithoutTechStackInput = {
+  export type ProjectTechStackUpsertWithWhereUniqueWithoutTechStackInput = {
     where: ProjectTechStackWhereUniqueInput
+    update: XOR<ProjectTechStackUpdateWithoutTechStackInput, ProjectTechStackUncheckedUpdateWithoutTechStackInput>
     create: XOR<ProjectTechStackCreateWithoutTechStackInput, ProjectTechStackUncheckedCreateWithoutTechStackInput>
   }
 
-  export type ProjectTechStackCreateManyTechStackInputEnvelope = {
-    data: ProjectTechStackCreateManyTechStackInput | ProjectTechStackCreateManyTechStackInput[]
-    skipDuplicates?: boolean
+  export type ProjectTechStackUpdateWithWhereUniqueWithoutTechStackInput = {
+    where: ProjectTechStackWhereUniqueInput
+    data: XOR<ProjectTechStackUpdateWithoutTechStackInput, ProjectTechStackUncheckedUpdateWithoutTechStackInput>
+  }
+
+  export type ProjectTechStackUpdateManyWithWhereWithoutTechStackInput = {
+    where: ProjectTechStackScalarWhereInput
+    data: XOR<ProjectTechStackUpdateManyMutationInput, ProjectTechStackUncheckedUpdateManyWithoutTechStackInput>
   }
 
   export type TechStackCategoryUpsertWithoutTechStacksInput = {
@@ -21760,22 +21747,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
-  export type ProjectTechStackUpsertWithWhereUniqueWithoutTechStackInput = {
-    where: ProjectTechStackWhereUniqueInput
-    update: XOR<ProjectTechStackUpdateWithoutTechStackInput, ProjectTechStackUncheckedUpdateWithoutTechStackInput>
-    create: XOR<ProjectTechStackCreateWithoutTechStackInput, ProjectTechStackUncheckedCreateWithoutTechStackInput>
-  }
-
-  export type ProjectTechStackUpdateWithWhereUniqueWithoutTechStackInput = {
-    where: ProjectTechStackWhereUniqueInput
-    data: XOR<ProjectTechStackUpdateWithoutTechStackInput, ProjectTechStackUncheckedUpdateWithoutTechStackInput>
-  }
-
-  export type ProjectTechStackUpdateManyWithWhereWithoutTechStackInput = {
-    where: ProjectTechStackScalarWhereInput
-    data: XOR<ProjectTechStackUpdateManyMutationInput, ProjectTechStackUncheckedUpdateManyWithoutTechStackInput>
-  }
-
   export type ProjectCreateWithoutTechStacksInput = {
     id?: string
     title: string
@@ -21795,8 +21766,8 @@ export namespace Prisma {
     displayOrder?: number
     createdAt?: Date | string
     updatedAt?: Date | string
-    category: ProjectCategoryCreateNestedOneWithoutProjectsInput
     images?: ProjectImageCreateNestedManyWithoutProjectInput
+    category: ProjectCategoryCreateNestedOneWithoutProjectsInput
   }
 
   export type ProjectUncheckedCreateWithoutTechStacksInput = {
@@ -21880,8 +21851,8 @@ export namespace Prisma {
     displayOrder?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    category?: ProjectCategoryUpdateOneRequiredWithoutProjectsNestedInput
     images?: ProjectImageUpdateManyWithoutProjectNestedInput
+    category?: ProjectCategoryUpdateOneRequiredWithoutProjectsNestedInput
   }
 
   export type ProjectUncheckedUpdateWithoutTechStacksInput = {

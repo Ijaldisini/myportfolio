@@ -1,22 +1,24 @@
 import { NextResponse } from 'next/server';
 
 import { uploadImageController } from '@/controllers/storage.controller';
+import { verifyAdmin } from '@/lib/auth/admin';
+import { ImageUploadError, ImageUploadPurpose } from '@/services/storage.service';
 
 export async function POST(request: Request) {
+  const auth = await verifyAdmin();
+  if (auth.response) return auth.response;
+
   try {
     const formData = await request.formData();
 
-    console.log('========== FORM ==========');
-    console.log([...formData.entries()]);
-
     const file = formData.get('file');
-
-    console.log('FILE :', file);
-    console.log('INSTANCE :', file instanceof File);
+    const rawPurpose = formData.get('purpose');
+    if (rawPurpose !== null && rawPurpose !== 'certificate-image') {
+      return NextResponse.json({ success: false, message: 'Unsupported upload purpose.' }, { status: 400 });
+    }
+    const purpose: ImageUploadPurpose = rawPurpose === 'certificate-image' ? 'certificate-image' : 'image';
 
     if (!(file instanceof File)) {
-      console.log('MASUK IF');
-
       return NextResponse.json(
         {
           success: false,
@@ -28,17 +30,20 @@ export async function POST(request: Request) {
       );
     }
 
-    console.log('SEBELUM CONTROLLER');
-
-    const imageUrl = await uploadImageController(file);
-
-    console.log('SETELAH CONTROLLER');
+    const imageUrl = await uploadImageController(file, purpose);
 
     return NextResponse.json({
       success: true,
       data: imageUrl,
     });
   } catch (error) {
+    if (error instanceof ImageUploadError) {
+      return NextResponse.json(
+        { success: false, message: error.message },
+        { status: error.status },
+      );
+    }
+
     console.error('UPLOAD ERROR =>', error);
 
     return NextResponse.json(

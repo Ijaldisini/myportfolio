@@ -518,7 +518,7 @@ Contains:
 - Certificate image.
 - Title.
 - Issuer and/or issue date when available.
-- Optional credential link.
+- No credential verification link or credential ID.
 
 The image is the main focus. Keep metadata concise.
 
@@ -747,7 +747,6 @@ The following are the minimum presentation props. Extend them only when required
 | `issuer` | `string` |
 | `image` | `string` |
 | `issueDate` | `string` |
-| `credentialUrl` | `string` (optional) |
 
 ## 11.4 ExperienceCard
 

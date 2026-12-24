@@ -593,7 +593,6 @@ The `GET /api/project-categories` endpoint returns categories ordered by `displa
   "title": "",
   "issuer": "",
   "issue_date": "",
-  "credential_url": "",
   "certificate_image_url": ""
 }
 ```

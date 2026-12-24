@@ -101,7 +101,7 @@ export function ContactSection({ contactInfo }: ContactSectionProps) {
   };
 
   return (
-    <section id="contact" className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <section id="contact" className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden scroll-mt-28">
       {/* Background Aurora / Glow Effects */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#171A4A]/30 rounded-full blur-[140px] pointer-events-none" />
 

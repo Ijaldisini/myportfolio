@@ -25,11 +25,15 @@ export const projectSchema = z.object({
 
   lessonsLearned: z.string().trim().min(10),
 
-  startDate: z.string(),
+  startDate: z.string().min(1),
 
   endDate: z.string().nullable().optional(),
 
   isFeatured: z.boolean(),
 
-  displayOrder: z.number(),
+  displayOrder: z.number().int(),
+
+  techStackIds: z.array(z.string().uuid()).optional().default([]),
 });
+
+export type ProjectInput = z.infer<typeof projectSchema>;

@@ -4,12 +4,12 @@ import { Mail } from 'lucide-react';
 import { siGithub, siInstagram } from 'simple-icons/icons';
 
 const navLinks = [
-  { label: 'About', href: '#about' },
+  { label: 'About', href: '/#about' },
   { label: 'Experience', href: '#experience' },
   { label: 'Skills', href: '#skills' },
   { label: 'Projects', href: '#projects' },
-  { label: 'Certificates', href: '#certificates' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Certificates', href: '/#certificates' },
+  { label: 'Contact', href: '/#contact' },
 ];
 
 export function Footer() {

@@ -9,3 +9,11 @@ export function getProjectsController() {
 export function createProjectController(data: ProjectRequest) {
   return service.createProjectService(data);
 }
+
+export function updateProjectController(id: string, data: ProjectRequest) {
+  return service.updateProjectService(id, data);
+}
+
+export function deleteProjectController(id: string) {
+  return service.deleteProjectService(id);
+}

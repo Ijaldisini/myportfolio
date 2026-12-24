@@ -7,9 +7,7 @@ export const certificateSchema = z.object({
 
   issuer: z.string().trim().min(3).max(100),
 
-  issueDate: z.string(),
-
-  credentialUrl: z.string().url().nullable().optional(),
+  issueDate: z.string().date(),
 
   certificateImageUrl: z.string().url(),
 });

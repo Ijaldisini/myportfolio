@@ -4,7 +4,7 @@ import {
   createCertificateController,
   getCertificatesController,
 } from '@/controllers/certificate.controller';
-
+import { verifyAdmin } from '@/lib/auth/admin';
 import { certificateSchema } from '@/validations/certificate.validation';
 
 export async function GET() {
@@ -26,12 +26,25 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const auth = await verifyAdmin();
+  if (auth.response) return auth.response;
+
   try {
-    const body = await request.json();
+    const result = certificateSchema.safeParse(await request.json());
 
-    const data = certificateSchema.parse(body);
+    if (!result.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Certificate validation failed.',
+          issues: result.error.issues.map((issue) => ({ path: issue.path.map(String), message: issue.message })),
+          errors: result.error.flatten(),
+        },
+        { status: 400 },
+      );
+    }
 
-    const certificate = await createCertificateController(data);
+    const certificate = await createCertificateController(result.data);
 
     return NextResponse.json(
       {
@@ -43,11 +56,11 @@ export async function POST(request: Request) {
         status: 201,
       },
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
       {
         success: false,
-        message: error.message,
+        message: error instanceof Error ? error.message : 'Failed to create certificate.',
       },
       {
         status: 400,

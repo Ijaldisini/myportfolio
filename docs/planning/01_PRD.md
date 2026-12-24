@@ -582,7 +582,7 @@ This identifier will be referenced by Architecture, Database Design, and API Spe
 | FR-CERT-001 | The system shall display certificates.                                       |
 | FR-CERT-002 | The administrator shall be able to perform CRUD operations for certificates. |
 | FR-CERT-003 | Every certificate shall support an image thumbnail.                          |
-| FR-CERT-004 | A credential verification URL may be stored optionally; the Figma card does not show a separate credential action. |
+| FR-CERT-004 | Certificate records do not include credential verification links or credential IDs. |
 
 ---
 
@@ -1022,7 +1022,7 @@ Certificates complement projects by providing evidence of ongoing self-developme
 
 - Certificates are displayed in descending order by issue date.
 - Certificate image is required.
-- Credential URL is optional.
+- Certificate records do not include credential URL or credential ID.
 
 ---
 
@@ -1034,7 +1034,7 @@ Certificates complement projects by providing evidence of ongoing self-developme
 | Issuer           | ✅       |
 | Issue Date       | ✅       |
 | Certificate Image | ✅      |
-| Credential URL   | Optional |
+| Certificate Image | ✅       |
 
 ---
 
@@ -1051,7 +1051,7 @@ Certificates complement projects by providing evidence of ongoing self-developme
 
 - Title cannot be empty.
 - Certificate image must be an image file.
-- Credential URL must be a valid URL.
+- Title, slug, issuer, issue date, and certificate image must satisfy the certificate validation schema.
 
 ---
 

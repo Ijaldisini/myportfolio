@@ -216,7 +216,6 @@ exports.Prisma.CertificateScalarFieldEnum = {
   slug: 'slug',
   issuer: 'issuer',
   issueDate: 'issueDate',
-  credentialUrl: 'credentialUrl',
   certificateImageUrl: 'certificateImageUrl',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

@@ -237,7 +237,6 @@ Stores certificates and their public display metadata.
 - title
 - issuer
 - issue_date
-- credential_url
 - certificate_image_url
 
 ---
@@ -669,7 +668,6 @@ Relationship:
 | title                 | TEXT      | NOT NULL      | Certificate title  |
 | issuer                | TEXT      | NOT NULL      | Certificate issuer |
 | issue_date            | DATE      | NOT NULL      | Issue date         |
-| credential_url        | TEXT      | NULL          | Verification URL   |
 | certificate_image_url | TEXT      | NOT NULL      | Certificate image  |
 | created_at            | TIMESTAMP | DEFAULT NOW() | Created time       |
 | updated_at            | TIMESTAMP | DEFAULT NOW() | Updated time       |

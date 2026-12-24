@@ -1,3 +1,5 @@
-export default function Page() {
-  return <div>Coming Soon</div>;
+import { redirect } from 'next/navigation';
+
+export default function ContactPage() {
+  redirect('/#contact');
 }

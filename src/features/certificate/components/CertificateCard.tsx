@@ -10,7 +10,6 @@ interface Certificate {
   slug: string;
   issuer: string;
   issueDate: Date | string;
-  credentialUrl?: string | null;
   certificateImageUrl: string;
 }
 
@@ -24,17 +23,32 @@ export function CertificateCard({ certificate }: CertificateCardProps) {
 
   // Validate certificate image URL or use fallback
   const rawUrl = certificate.certificateImageUrl;
-  const isPlaceholderUrl = !rawUrl || rawUrl.includes('example.com') || rawUrl.trim() === '';
-  const imageUrl = isPlaceholderUrl || imgError ? null : rawUrl;
+  const isAllowedImageUrl = (() => {
+    if (!rawUrl?.trim()) return false;
+    try {
+      const url = new URL(rawUrl);
+      return url.protocol === 'https:'
+        && url.hostname.endsWith('.supabase.co')
+        && /^\/storage\/v1\/object\/public\/(portfolio|certificates)\/.+/.test(url.pathname);
+    } catch {
+      return false;
+    }
+  })();
+  const imageUrl = isAllowedImageUrl && !imgError ? rawUrl : null;
 
   // Format issue date nicely if valid
   const formattedDate = (() => {
     try {
-      const date = new Date(certificate.issueDate);
+      const dateValue = typeof certificate.issueDate === 'string'
+        ? certificate.issueDate.slice(0, 10)
+        : certificate.issueDate.toISOString().slice(0, 10);
+      const [year, month, day] = dateValue.split('-').map(Number);
+      const date = new Date(Date.UTC(year, month - 1, day));
       if (isNaN(date.getTime())) return null;
       return new Intl.DateTimeFormat('en-US', {
         month: 'short',
         year: 'numeric',
+        timeZone: 'UTC',
       }).format(date);
     } catch {
       return null;
@@ -43,8 +57,16 @@ export function CertificateCard({ certificate }: CertificateCardProps) {
 
   return (
     <>
-      <div 
+      <div
+        role={imageUrl ? 'button' : undefined}
+        tabIndex={imageUrl ? 0 : undefined}
         onClick={() => imageUrl && setIsPreviewOpen(true)}
+        onKeyDown={(event) => {
+          if (imageUrl && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault();
+            setIsPreviewOpen(true);
+          }
+        }}
         className="group flex flex-col overflow-hidden rounded-2xl border border-[rgba(220,206,255,0.12)] bg-[rgba(15,23,42,0.6)] backdrop-blur-xl transition-all duration-300 hover:border-[rgba(220,206,255,0.3)] hover:shadow-[0_12px_40px_rgba(110,89,165,0.15)] hover:-translate-y-1 cursor-pointer p-6"
       >
         {/* Certificate Image Container (16:9 ratio) */}

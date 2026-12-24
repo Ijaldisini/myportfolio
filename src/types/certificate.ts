@@ -3,6 +3,5 @@ export interface CertificateRequest {
   slug: string;
   issuer: string;
   issueDate: string;
-  credentialUrl?: string | null;
   certificateImageUrl: string;
 }

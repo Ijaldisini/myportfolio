@@ -11,12 +11,12 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { label: 'Home', href: '/' },
-  { label: 'About', href: '#about' },
+  { label: 'About', href: '/#about' },
   { label: 'Experience', href: '#experience' },
   { label: 'Skills', href: '#skills' },
   { label: 'Projects', href: '/projects' },
-  { label: 'Certificates', href: '#certificates' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Certificates', href: '/#certificates' },
+  { label: 'Contact', href: '/#contact' },
 ];
 
 export function FloatingNavbar() {
@@ -78,17 +78,18 @@ export function FloatingNavbar() {
           }
           continue;
         }
-        if (item.href.startsWith('/')) {
-          continue; // skip absolute routes like /projects in scroll spy
+        const sectionHash = item.href.startsWith('/#') ? item.href.slice(1) : item.href;
+        if (!sectionHash.startsWith('#')) {
+          continue;
         }
 
-        const sectionId = item.href.substring(1);
+        const sectionId = sectionHash.substring(1);
         const element = document.getElementById(sectionId);
 
         if (!element) continue;
 
         if (element.getBoundingClientRect().top <= activationLine) {
-          currentSection = item.href;
+          currentSection = sectionHash;
         }
       }
 
@@ -161,34 +162,24 @@ export function FloatingNavbar() {
   }, []);
 
   const getResolvedHref = (href: string) => {
-    if (href === '/projects') {
-      return '/projects';
-    }
-    if (href === '/') {
-      return '/';
-    }
-    // If href is an anchor like #about
-    if (pathname === '/') {
-      return href;
-    }
-    return `/${href}`;
+    if (href === '/projects' || href === '/') return href;
+    if (href.startsWith('/#')) return href;
+    if (href.startsWith('#')) return pathname === '/' ? href : `/${href}`;
+    return href;
   };
 
   const handleNavigation = (href: string) => {
+    const sectionHash = href.startsWith('/#') ? href.slice(1) : href;
     if (href === '/projects') {
       setActiveSection('/projects');
     } else if (href === '/') {
       setActiveSection('/');
-    } else if (pathname === '/') {
-      setActiveSection(href);
-      const sectionId = href.substring(1);
-      const element = document.getElementById(sectionId);
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (sectionHash.startsWith('#')) {
+      setActiveSection(sectionHash);
+      if (pathname === '/') {
+        const element = document.getElementById(sectionHash.substring(1));
+        if (element) element.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
-    } else {
-      // Navigating from /projects to homepage anchor
-      setActiveSection(href);
     }
     setIsMenuOpen(false);
   };
@@ -248,7 +239,8 @@ export function FloatingNavbar() {
         >
           <div className="flex flex-col gap-1">
             {navItems.map((item) => {
-              const isActive = activeSection === item.href;
+              const sectionHash = item.href.startsWith('/#') ? item.href.slice(1) : item.href;
+              const isActive = activeSection === sectionHash || activeSection === item.href;
               const resolvedHref = getResolvedHref(item.href);
 
               return (
