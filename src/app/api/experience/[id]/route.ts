@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 
 import {
@@ -5,7 +6,7 @@ import {
   getExperienceController,
   updateExperienceController,
 } from '@/controllers/experience.controller';
-
+import { verifyAdmin } from '@/lib/auth/admin';
 import { experienceSchema } from '@/validations/experience.validation';
 
 interface RouteContext {
@@ -14,49 +15,159 @@ interface RouteContext {
   }>;
 }
 
+const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function GET(request: NextRequest, { params }: RouteContext) {
-  const { id } = await params;
+  try {
+    const { id } = await params;
 
-  const data = await getExperienceController(id);
+    if (!uuidRegex.test(id)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Invalid experience ID.',
+        },
+        { status: 400 },
+      );
+    }
 
-  return NextResponse.json(data);
-}
+    const data = await getExperienceController(id);
 
-export async function PUT(request: NextRequest, { params }: RouteContext) {
-  const { id } = await params;
+    if (!data) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Experience not found.',
+        },
+        { status: 404 },
+      );
+    }
 
-  const body = await request.json();
-
-  const result = experienceSchema.safeParse(body);
-
-  if (!result.success) {
+    return NextResponse.json({
+      success: true,
+      data,
+    });
+  } catch (error: unknown) {
     return NextResponse.json(
       {
         success: false,
-        errors: result.error.flatten(),
+        message: error instanceof Error ? error.message : 'Failed to fetch experience.',
       },
-      {
-        status: 400,
-      },
+      { status: 500 },
     );
   }
+}
 
-  const experience = await updateExperienceController(id, result.data);
+export async function PUT(request: NextRequest, { params }: RouteContext) {
+  const auth = await verifyAdmin();
+  if (auth.response) return auth.response;
 
-  return NextResponse.json({
-    success: true,
-    message: 'Experience updated successfully.',
-    data: experience,
-  });
+  try {
+    const { id } = await params;
+
+    if (!uuidRegex.test(id)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Invalid experience ID.',
+        },
+        { status: 400 },
+      );
+    }
+
+    const existing = await getExperienceController(id);
+    if (!existing) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Experience not found.',
+        },
+        { status: 404 },
+      );
+    }
+
+    const body = await request.json();
+
+    const result = experienceSchema.safeParse(body);
+
+    if (!result.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Experience validation failed.',
+          issues: result.error.issues.map((issue) => ({
+            path: issue.path.map(String),
+            message: issue.message,
+          })),
+          errors: result.error.flatten(),
+        },
+        {
+          status: 400,
+        },
+      );
+    }
+
+    const experience = await updateExperienceController(id, result.data);
+    revalidatePath('/');
+
+    return NextResponse.json({
+      success: true,
+      message: 'Experience updated successfully.',
+      data: experience,
+    });
+  } catch (error: unknown) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: error instanceof Error ? error.message : 'Failed to update experience.',
+      },
+      { status: 400 },
+    );
+  }
 }
 
 export async function DELETE(request: NextRequest, { params }: RouteContext) {
-  const { id } = await params;
+  const auth = await verifyAdmin();
+  if (auth.response) return auth.response;
 
-  await deleteExperienceController(id);
+  try {
+    const { id } = await params;
 
-  return NextResponse.json({
-    success: true,
-    message: 'Experience deleted successfully.',
-  });
+    if (!uuidRegex.test(id)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Invalid experience ID.',
+        },
+        { status: 400 },
+      );
+    }
+
+    const existing = await getExperienceController(id);
+    if (!existing) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Experience not found.',
+        },
+        { status: 404 },
+      );
+    }
+
+    await deleteExperienceController(id);
+    revalidatePath('/');
+
+    return NextResponse.json({
+      success: true,
+      message: 'Experience deleted successfully.',
+    });
+  } catch (error: unknown) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: error instanceof Error ? error.message : 'Failed to delete experience.',
+      },
+      { status: 500 },
+    );
+  }
 }

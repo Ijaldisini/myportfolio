@@ -1,19 +1,75 @@
 import { z } from 'zod';
 
-export const experienceSchema = z.object({
-  title: z.string().min(3),
+const isValidIsoDate = (value: string): boolean => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+};
 
-  company: z.string().min(2),
+const optionalTrimmedString = (max: number, label: string) =>
+  z.preprocess(
+    (value) => {
+      if (typeof value !== 'string') return value;
+      const trimmed = value.trim();
+      return trimmed === '' ? null : trimmed;
+    },
+    z.string().max(max, `${label} must be at most ${max} characters.`).nullable().optional(),
+  );
 
-  employmentType: z.string().optional(),
+const optionalDateString = z.preprocess(
+  (value) => {
+    if (typeof value !== 'string') return value;
+    const trimmed = value.trim();
+    return trimmed === '' ? null : trimmed;
+  },
+  z
+    .string()
+    .refine(isValidIsoDate, 'Enter a valid end date (YYYY-MM-DD).')
+    .nullable()
+    .optional(),
+);
 
-  location: z.string().optional(),
+export const experienceSchema = z
+  .object({
+    title: z
+      .string()
+      .trim()
+      .min(3, 'Position / job title must be at least 3 characters.')
+      .max(120, 'Position / job title must be at most 120 characters.'),
 
-  startDate: z.string(),
+    company: z
+      .string()
+      .trim()
+      .min(2, 'Company must be at least 2 characters.')
+      .max(120, 'Company must be at most 120 characters.'),
 
-  endDate: z.string().optional(),
+    employmentType: optionalTrimmedString(80, 'Employment type'),
 
-  isCurrent: z.boolean(),
+    location: optionalTrimmedString(120, 'Location'),
 
-  description: z.string().min(10),
-});
+    startDate: z
+      .string()
+      .trim()
+      .min(1, 'Start date is required.')
+      .refine(isValidIsoDate, 'Enter a valid start date (YYYY-MM-DD).'),
+
+    endDate: optionalDateString,
+
+    isCurrent: z.boolean(),
+
+    description: z
+      .string()
+      .trim()
+      .min(10, 'Description must be at least 10 characters.')
+      .max(5000, 'Description must be at most 5000 characters.'),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.isCurrent && data.endDate && data.endDate < data.startDate) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['endDate'],
+        message: 'End date cannot be earlier than start date.',
+      });
+    }
+  });

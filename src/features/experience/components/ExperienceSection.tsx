@@ -23,14 +23,18 @@ export async function ExperienceSection() {
           {experiences.map((exp) => {
             const formatMonthYear = (dateInput: Date | string | null) => {
               if (!dateInput) return '';
-              const date = new Date(dateInput);
+              const iso = typeof dateInput === 'string' ? dateInput.slice(0, 10) : dateInput.toISOString().slice(0, 10);
+              const match = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+              if (!match) return '';
+              const [, year, month, day] = match;
+              const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
               if (isNaN(date.getTime())) return '';
-              return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+              return new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(date);
             };
 
             const startStr = formatMonthYear(exp.startDate);
             const endStr = exp.isCurrent ? 'Present' : formatMonthYear(exp.endDate);
-            const dateRange = startStr ? `${startStr} — ${endStr}` : '';
+            const dateRange = startStr ? (endStr ? `${startStr} — ${endStr}` : startStr) : '';
 
             return (
               <div key={exp.id} className="relative pl-8 sm:pl-10 group">

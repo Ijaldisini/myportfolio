@@ -1,10 +1,12 @@
+import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 
 import {
   createSkillController,
   getSkillsController,
 } from '@/controllers/skill.controller';
-
+import { verifyAdmin } from '@/lib/auth/admin';
+import { SkillDomainError } from '@/services/skill.service';
 import { skillSchema } from '@/validations/skill.validation';
 
 export async function GET() {
@@ -26,12 +28,30 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const auth = await verifyAdmin();
+  if (auth.response) return auth.response;
+
   try {
     const body = await request.json();
 
-    const data = skillSchema.parse(body);
+    const result = skillSchema.safeParse(body);
+    if (!result.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Skill validation failed.',
+          issues: result.error.issues.map((issue) => ({
+            path: issue.path.map(String),
+            message: issue.message,
+          })),
+          errors: result.error.flatten(),
+        },
+        { status: 400 },
+      );
+    }
 
-    const skill = await createSkillController(data);
+    const skill = await createSkillController(result.data);
+    revalidatePath('/');
 
     return NextResponse.json(
       {
@@ -43,11 +63,26 @@ export async function POST(request: Request) {
         status: 201,
       },
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
+    if (error instanceof SkillDomainError) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: error.message,
+          ...(error.field
+            ? {
+                issues: [{ path: [error.field], message: error.message }],
+              }
+            : {}),
+        },
+        { status: error.status },
+      );
+    }
+
     return NextResponse.json(
       {
         success: false,
-        message: error.message,
+        message: error instanceof Error ? error.message : 'Failed to create skill.',
       },
       {
         status: 400,
