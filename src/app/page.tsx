@@ -11,7 +11,6 @@ import { ContactSection } from '@/features/contact/components/ContactSection';
 import { Footer } from '@/features/footer/components/Footer';
 import { getHero } from '@/services/hero.service';
 import { getContact } from '@/features/contact/queries/getContact';
-import { getAbout } from '@/features/about/queries/getAbout';
 
 export default async function HomePage() {
   let heroData = null;
@@ -36,7 +35,6 @@ export default async function HomePage() {
   }
 
   const contactInfo = await getContact();
-  const aboutData = await getAbout();
 
   return (
     <div className="relative min-h-screen bg-[#091A2F] text-[#F8FAFC]">

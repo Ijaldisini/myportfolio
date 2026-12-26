@@ -5,6 +5,7 @@ import {
   updateHeroController,
 } from '@/controllers/hero.controller';
 import { heroSchema } from '@/validations/hero.validation';
+import { verifyAdmin } from '@/lib/auth/admin';
 import { createClient } from '@/lib/supabase/server';
 import { prisma } from '@/lib/prisma/client';
 
@@ -14,6 +15,9 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await verifyAdmin();
+  if (auth.response) return auth.response;
+
   try {
     const body = await request.json();
     const result = heroSchema.safeParse(body);

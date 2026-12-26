@@ -1,9 +1,11 @@
 import { z } from 'zod';
 
-export const cvSchema = z.object({
-  fileName: z.string().min(1),
+export const cvUploadSchema = z.object({
+  fileName: z.string().trim().min(1, 'File name is required.'),
+  fileUrl: z.string().trim().url('Invalid file URL.'),
+  fileSize: z.number().int().nonnegative('File size must be a non-negative integer.'),
+});
 
-  fileUrl: z.string().url(),
-
-  fileSize: z.bigint(),
+export const cvDeleteSchema = z.object({
+  id: z.string().uuid(),
 });

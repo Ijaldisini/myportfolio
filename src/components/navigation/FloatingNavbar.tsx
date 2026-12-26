@@ -270,7 +270,8 @@ export function FloatingNavbar() {
         {/* DESKTOP NAVBAR */}
         <div className="hidden md:flex items-center gap-1 sm:gap-2 rounded-full border border-[rgba(203,213,225,0.30)] bg-[rgba(255,255,255,0.08)] px-3 py-2 shadow-[0_8px_32px_rgba(0,0,0,0.37)] backdrop-blur-xl">
           {navItems.map((item) => {
-            const isActive = activeSection === item.href;
+            const sectionHash = item.href.startsWith('/#') ? item.href.slice(1) : item.href;
+            const isActive = activeSection === sectionHash || activeSection === item.href;
             const resolvedHref = getResolvedHref(item.href);
 
             return (

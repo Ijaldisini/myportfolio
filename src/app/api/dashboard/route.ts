@@ -2,20 +2,34 @@ import { NextResponse } from 'next/server';
 
 import {
   getDashboardStatsController,
-  getRecentProjectsController,
   getRecentExperiencesController,
+  getRecentProjectsController,
 } from '@/controllers/dashboard.controller';
+import { verifyAdmin } from '@/lib/auth/admin';
 
 export async function GET() {
-  const [stats, recentProjects, recentExperiences] = await Promise.all([
-    getDashboardStatsController(),
-    getRecentProjectsController(),
-    getRecentExperiencesController(),
-  ]);
+  const auth = await verifyAdmin();
+  if (auth.response) return auth.response;
 
-  return NextResponse.json({
-    stats,
-    recentProjects,
-    recentExperiences,
-  });
+  try {
+    const [stats, recentProjects, recentExperiences] = await Promise.all([
+      getDashboardStatsController(),
+      getRecentProjectsController(),
+      getRecentExperiencesController(),
+    ]);
+
+    return NextResponse.json({
+      stats,
+      recentProjects,
+      recentExperiences,
+    });
+  } catch {
+    return NextResponse.json(
+      {
+        success: false,
+        message: 'Failed to load dashboard summary.',
+      },
+      { status: 500 },
+    );
+  }
 }

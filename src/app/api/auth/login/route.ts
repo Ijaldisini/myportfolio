@@ -46,11 +46,11 @@ export async function POST(request: Request) {
       message: 'Login successful.',
       data: session,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
       {
         success: false,
-        message: error.message,
+        message: error instanceof Error ? error.message : 'Invalid request.',
       },
       {
         status: 400,

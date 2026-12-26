@@ -6,7 +6,7 @@ export async function getDashboardStats() {
       prisma.project.count(),
       prisma.experience.count(),
       prisma.certificate.count(),
-      prisma.techStack.count(),
+      prisma.skill.count(),
     ]);
 
   return {

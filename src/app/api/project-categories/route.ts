@@ -4,7 +4,7 @@ import {
   createProjectCategoryController,
   getProjectCategoriesController,
 } from '@/controllers/project-category.controller';
-
+import { verifyAdmin } from '@/lib/auth/admin';
 import { projectCategorySchema } from '@/validations/project-category.validation';
 
 export async function GET() {
@@ -26,6 +26,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const auth = await verifyAdmin();
+  if (auth.response) return auth.response;
+
   try {
     const body = await request.json();
 
@@ -43,11 +46,11 @@ export async function POST(request: Request) {
         status: 201,
       },
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
       {
         success: false,
-        message: error.message,
+        message: error instanceof Error ? error.message : 'Failed to create category.',
       },
       {
         status: 400,

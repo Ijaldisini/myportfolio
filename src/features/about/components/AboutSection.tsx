@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import { getAbout } from '../queries/getAbout';
-import { GlassCard } from '@/components/cards';
 
 export async function AboutSection() {
   const about = await getAbout();

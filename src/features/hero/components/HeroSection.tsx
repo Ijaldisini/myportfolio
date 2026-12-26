@@ -1,10 +1,18 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
-import { ArrowRight, Download, Sparkles } from "lucide-react";
+import React, { useCallback, useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowRight, Download, Sparkles, X, FileText, Eye } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+
+interface CvRecord {
+  id: string;
+  fileName: string;
+  fileUrl: string;
+  fileSize: number | null;
+  uploadedAt: string;
+}
 
 interface HeroSectionProps {
   initialData?: {
@@ -21,12 +29,70 @@ interface HeroSectionProps {
   } | null;
 }
 
+function formatBytes(bytes: number | null | undefined): string {
+  if (bytes == null || !Number.isFinite(bytes) || bytes <= 0) return "";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
 export function HeroSection({ initialData }: HeroSectionProps) {
+  const [modalOpen, setModalOpen] = useState(false);
+  const [cvs, setCvs] = useState<CvRecord[] | null>(null);
+  const [modalLoading, setModalLoading] = useState(false);
+  const [modalError, setModalError] = useState("");
+
+  const openModal = useCallback(async () => {
+    setModalOpen(true);
+    setModalLoading(true);
+    setModalError("");
+    try {
+      const res = await fetch("/api/cv", { cache: "no-store" });
+      if (!res.ok) {
+        throw new Error("Failed to load CV list.");
+      }
+      const json = await res.json();
+      setCvs(json.data || []);
+    } catch (err: unknown) {
+      setModalError(err instanceof Error ? err.message : "Failed to load CV list.");
+      setCvs([]);
+    } finally {
+      setModalLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!modalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setModalOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [modalOpen]);
+
   if (!initialData) {
     return null;
   }
 
   const data = initialData;
+
+  const handleDownload = (cv: CvRecord) => {
+    // Supabase Storage public URL with ?download= triggers Content-Disposition:
+    // attachment so the browser saves the file instead of previewing it.
+    try {
+      const downloadUrl = new URL(cv.fileUrl);
+      downloadUrl.searchParams.set("download", cv.fileName || "cv.pdf");
+      window.open(downloadUrl.toString(), "_blank", "noopener,noreferrer");
+    } catch {
+      window.open(cv.fileUrl, "_blank", "noopener,noreferrer");
+    }
+  };
+
+  const handlePreview = (cv: CvRecord) => {
+    // Open the original public Supabase PDF URL unchanged in a new tab so
+    // Chrome's built-in PDF Viewer renders it inline.
+    window.open(cv.fileUrl, "_blank", "noopener,noreferrer");
+  };
 
   return (
     <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden bg-background text-foreground py-20 px-4 sm:px-6 lg:px-8">
@@ -80,14 +146,14 @@ export function HeroSection({ initialData }: HeroSectionProps) {
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </Link>
 
-            <Link
-              href="/api/cv"
-              target="_blank"
+            <button
+              type="button"
+              onClick={() => void openModal()}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 backdrop-blur-md font-medium transition-all"
             >
               <Download className="w-4 h-4" />
               {data.secondaryCta || "Download CV"}
-            </Link>
+            </button>
           </div>
 
           {/* Compact Social Links with Inline Brand SVGs */}
@@ -142,7 +208,6 @@ export function HeroSection({ initialData }: HeroSectionProps) {
           className="lg:col-span-5 flex justify-center"
         >
           <div className="relative w-72 h-72 sm:w-80 sm:h-80 lg:w-[400px] lg:h-[400px]">
-            {/* Glassmorphism Frame Background */}
             <div className="absolute inset-0 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-md shadow-2xl overflow-hidden">
               <div className="absolute inset-0 bg-gradient-to-tr from-primary/10 via-transparent to-blue-500/10 pointer-events-none" />
               <div className="relative w-full h-full flex items-center justify-center">
@@ -159,6 +224,101 @@ export function HeroSection({ initialData }: HeroSectionProps) {
           </div>
         </motion.div>
       </div>
+
+      {/* Download CV Modal */}
+      <AnimatePresence>
+        {modalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cv-modal-title"
+            onClick={() => setModalOpen(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="relative w-full max-w-md rounded-2xl border border-white/10 bg-[#0F172A] p-6 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                <h2 id="cv-modal-title" className="text-lg font-semibold text-white">
+                  Download CV
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-slate-300 hover:bg-white/10"
+                  aria-label="Close"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="mt-4 space-y-3">
+                {modalLoading && (
+                  <p className="text-sm text-slate-400">Loading CV list...</p>
+                )}
+
+                {!modalLoading && modalError && (
+                  <div role="alert" className="rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+                    {modalError}
+                  </div>
+                )}
+
+                {!modalLoading && !modalError && cvs && cvs.length === 0 && (
+                  <p className="text-sm text-slate-400">No CVs are available yet.</p>
+                )}
+
+                {!modalLoading && !modalError && cvs && cvs.length > 0 && (
+                  <ul className="max-h-72 space-y-2 overflow-y-auto">
+                    {cvs.map((cv) => (
+                      <li
+                        key={cv.id}
+                        className="flex items-center justify-between gap-3 rounded-xl border border-white/5 bg-[#111C30]/70 p-3"
+                      >
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <FileText className="h-4 w-4 shrink-0 text-violet-300" aria-hidden="true" />
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium text-white">{cv.fileName}</p>
+                            {formatBytes(cv.fileSize) && (
+                              <p className="text-xs text-slate-400">{formatBytes(cv.fileSize)}</p>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handlePreview(cv)}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-green-300 hover:bg-white/10"
+                            aria-label={`Preview ${cv.fileName}`}
+                          >
+                            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                            Preview
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDownload(cv)}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-violet-200 hover:bg-white/10"
+                          >
+                            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                            Download
+                          </button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
