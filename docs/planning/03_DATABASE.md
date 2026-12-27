@@ -115,7 +115,7 @@ The application consists of the following entities.
 | Skill Categories   | Grouping and descriptions of technologies |
 | Skills             | Technologies and tools with icon identifiers |
 | CV                 | Curriculum Vitae (PDF) |
-| Site Settings      | Footer brand name/tagline and optional WhatsApp contact URL |
+| Site Settings      | Footer brand name/tagline and contact/social links |
 | Admin Users        | Administrator information |
 
 ---
@@ -300,8 +300,12 @@ Stores global presentation settings used by the Footer and Contact section.
 ### Main Fields
 
 - brand_name
-- footer_tagline
-- whatsapp_url (optional)
+- tagline
+- description (optional)
+- email (optional)
+- instagram_url (optional)
+- linkedin_url (optional)
+- github_url (optional)
 
 The application uses one active settings record.
 
@@ -730,12 +734,16 @@ Constraint: `UNIQUE(project_id, skill_id)` prevents duplicate skill assignments 
 | -------------- | --------- | ---------- | ----------- |
 | id             | UUID      | PK         | Primary key |
 | brand_name     | TEXT      | NOT NULL   | Brand/wordmark shown in the Footer |
-| footer_tagline | TEXT      | NOT NULL   | Short statement shown below the brand name |
-| whatsapp_url   | TEXT      | NULL       | Optional WhatsApp contact link shown in Contact |
+| tagline        | TEXT      | NOT NULL   | Short statement shown below the brand name |
+| description    | TEXT      | NULL       | Optional footer description shown below the tagline |
+| email          | TEXT      | NULL       | Optional contact email shown in the Footer |
+| instagram_url  | TEXT      | NULL       | Optional Instagram profile link |
+| linkedin_url   | TEXT      | NULL       | Optional LinkedIn profile link |
+| github_url     | TEXT      | NULL       | Optional GitHub profile link |
 | created_at     | TIMESTAMP | DEFAULT NOW() | Created time |
 | updated_at     | TIMESTAMP | DEFAULT NOW() | Updated time |
 
-The application uses one active `site_settings` record. The `whatsapp_url` is optional; when absent, the WhatsApp contact item is hidden.
+The application uses one active `site_settings` record. Other optional fields hidden when empty.
 
 ---
 
@@ -767,7 +775,7 @@ The application uses one active `site_settings` record. The `whatsapp_url` is op
 | skill_categories   | Skill groups, descriptions, and category order |
 | skills             | Technologies and tools with icon identifiers |
 | cv                 | Curriculum Vitae metadata |
-| site_settings      | Footer brand/tagline and optional WhatsApp link |
+| site_settings      | Global presentation settings: brand name, tagline, footer description, contact email, Instagram, LinkedIn, GitHub URLs |
 | admin_users        | Administrator information |
 
 Total Tables: **13**

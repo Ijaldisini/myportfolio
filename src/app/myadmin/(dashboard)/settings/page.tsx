@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ExternalLink, FileText, Settings, Upload, Loader2, AlertTriangle } from 'lucide-react';
+import { ExternalLink, FileText, Layout, Loader2, Mail, Settings, Share2, Upload, AlertTriangle } from 'lucide-react';
 
 interface CvRecord {
   id: string;
@@ -11,6 +11,30 @@ interface CvRecord {
   fileSize: number;
   uploadedAt: string;
 }
+
+interface SiteSettingsValues {
+  brandName: string;
+  tagline: string;
+  description: string;
+  email: string;
+  instagramUrl: string;
+  linkedinUrl: string;
+  githubUrl: string;
+}
+
+const emptySiteSettingsValues: SiteSettingsValues = {
+  brandName: '',
+  tagline: '',
+  description: '',
+  email: '',
+  instagramUrl: '',
+  linkedinUrl: '',
+  githubUrl: '',
+};
+
+const fieldClassName =
+  'mt-2 block w-full rounded-lg border border-white/10 bg-[#111C30] px-4 py-3 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-violet-400 focus:ring-2 focus:ring-violet-400/20 disabled:cursor-not-allowed disabled:opacity-60';
+const labelClassName = 'block text-sm font-medium text-slate-200';
 
 export default function SettingsAdminPage() {
   const [cvs, setCvs] = useState<CvRecord[]>([]);
@@ -25,6 +49,63 @@ export default function SettingsAdminPage() {
   const [deleteTarget, setDeleteTarget] = useState<CvRecord | null>(null);
   const [deleting, setDeleting] = useState(false);
   const uploadInputRef = useRef<HTMLInputElement>(null);
+
+  const [siteSettingsLoading, setSiteSettingsLoading] = useState(true);
+  const [settingsValues, setSettingsValues] = useState<SiteSettingsValues>(emptySiteSettingsValues);
+  const [settingsSaving, setSettingsSaving] = useState(false);
+
+  const loadSiteSettings = useCallback(async () => {
+    setSiteSettingsLoading(true);
+    setError('');
+    try {
+      const res = await fetch('/api/settings', { cache: 'no-store' });
+      if (!res.ok) {
+        throw new Error('Failed to load site settings.');
+      }
+      const data = await res.json();
+      setSettingsValues({
+        brandName: data.brandName ?? '',
+        tagline: data.tagline ?? '',
+        description: data.description ?? '',
+        email: data.email ?? '',
+        instagramUrl: data.instagramUrl ?? '',
+        linkedinUrl: data.linkedinUrl ?? '',
+        githubUrl: data.githubUrl ?? '',
+      });
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to load site settings.');
+    } finally {
+      setSiteSettingsLoading(false);
+    }
+  }, []);
+
+  const handleSettingsChange =
+    (key: keyof SiteSettingsValues) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      setSettingsValues((prev) => ({ ...prev, [key]: e.target.value }));
+    };
+
+  const handleSettingsSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSettingsSaving(true);
+    setError('');
+    setNotice('');
+    try {
+      const res = await fetch('/api/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(settingsValues),
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.message || 'Update failed');
+      setNotice('Site settings updated successfully.');
+      await loadSiteSettings();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to update site settings.');
+    } finally {
+      setSettingsSaving(false);
+    }
+  };
 
   const loadState = useCallback(async () => {
     setLoading(true);
@@ -44,9 +125,12 @@ export default function SettingsAdminPage() {
   }, []);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => void loadState(), 0);
+    const timer = window.setTimeout(() => {
+      void loadState();
+      void loadSiteSettings();
+    }, 0);
     return () => window.clearTimeout(timer);
-  }, [loadState]);
+  }, [loadState, loadSiteSettings]);
 
   useEffect(() => {
     if (!deleteTarget) return;
@@ -148,7 +232,7 @@ export default function SettingsAdminPage() {
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-300">Configuration</p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">Settings</h1>
         <p className="mt-2 text-sm text-slate-400">
-          Upload and manage multiple CV PDF files.
+          Manage site branding, contact channels, social links, and multiple CV PDF files.
         </p>
       </header>
 
@@ -183,6 +267,161 @@ export default function SettingsAdminPage() {
           </button>
         </div>
       )}
+
+      <div className="space-y-6">
+        <section className="space-y-4 rounded-2xl border border-white/10 bg-[#0F172A] p-6 shadow-xl shadow-black/10">
+          <div className="flex items-center gap-2.5 border-b border-white/10 pb-3">
+            <Layout className="h-4 w-4 text-violet-300" aria-hidden="true" />
+            <h2 className="text-base font-semibold text-white">Site Settings — Brand Identity</h2>
+          </div>
+
+          {siteSettingsLoading ? (
+            <p className="text-sm text-slate-400">Loading site settings...</p>
+          ) : (
+            <form onSubmit={handleSettingsSave} className="space-y-3">
+              <div>
+                <label className={labelClassName} htmlFor="brand-name">
+                  Brand name
+                </label>
+                <input
+                  id="brand-name"
+                  value={settingsValues.brandName}
+                  onChange={handleSettingsChange('brandName')}
+                  required
+                  className={fieldClassName}
+                />
+              </div>
+              <div>
+                <label className={labelClassName} htmlFor="tagline">
+                  Tagline
+                </label>
+                <input
+                  id="tagline"
+                  value={settingsValues.tagline}
+                  onChange={handleSettingsChange('tagline')}
+                  required
+                  className={fieldClassName}
+                />
+              </div>
+              <div>
+                <label className={labelClassName} htmlFor="description">
+                  Footer description
+                </label>
+                <textarea
+                  id="description"
+                  rows={3}
+                  value={settingsValues.description}
+                  onChange={handleSettingsChange('description')}
+                  className={fieldClassName}
+                />
+              </div>
+              <div className="flex gap-3 pt-1">
+                <button
+                  type="submit"
+                  disabled={settingsSaving}
+                  className="flex-1 rounded-lg border border-primary bg-primary px-3 py-2 text-sm font-medium text-primary-foreground shadow-lg transition-all hover:opacity-95 disabled:opacity-50"
+                >
+                  {settingsSaving ? 'Saving...' : 'Save changes'}
+                </button>
+              </div>
+            </form>
+          )}
+        </section>
+
+        <section className="space-y-4 rounded-2xl border border-white/10 bg-[#0F172A] p-6 shadow-xl shadow-black/10">
+          <div className="flex items-center gap-2.5 border-b border-white/10 pb-3">
+            <Mail className="h-4 w-4 text-violet-300" aria-hidden="true" />
+            <h2 className="text-base font-semibold text-white">Site Settings — Contact Information</h2>
+          </div>
+
+          {siteSettingsLoading ? (
+            <p className="text-sm text-slate-400">Loading site settings...</p>
+          ) : (
+            <form onSubmit={handleSettingsSave} className="space-y-3">
+              <div>
+                <label className={labelClassName} htmlFor="email">
+                  Contact email
+                </label>
+                <input
+                  id="email"
+                  type="email"
+                  value={settingsValues.email}
+                  onChange={handleSettingsChange('email')}
+                  className={fieldClassName}
+                />
+              </div>
+              <div className="flex gap-3 pt-1">
+                <button
+                  type="submit"
+                  disabled={settingsSaving}
+                  className="flex-1 rounded-lg border border-primary bg-primary px-3 py-2 text-sm font-medium text-primary-foreground shadow-lg transition-all hover:opacity-95 disabled:opacity-50"
+                >
+                  {settingsSaving ? 'Saving...' : 'Save changes'}
+                </button>
+              </div>
+            </form>
+          )}
+        </section>
+
+        <section className="space-y-4 rounded-2xl border border-white/10 bg-[#0F172A] p-6 shadow-xl shadow-black/10">
+          <div className="flex items-center gap-2.5 border-b border-white/10 pb-3">
+            <Share2 className="h-4 w-4 text-violet-300" aria-hidden="true" />
+            <h2 className="text-base font-semibold text-white">Site Settings — Social Media</h2>
+          </div>
+
+          {siteSettingsLoading ? (
+            <p className="text-sm text-slate-400">Loading site settings...</p>
+          ) : (
+            <form onSubmit={handleSettingsSave} className="space-y-3">
+              <div>
+                <label className={labelClassName} htmlFor="instagram-url">
+                  Instagram URL
+                </label>
+                <input
+                  id="instagram-url"
+                  type="url"
+                  value={settingsValues.instagramUrl}
+                  onChange={handleSettingsChange('instagramUrl')}
+                  className={fieldClassName}
+                />
+              </div>
+              <div>
+                <label className={labelClassName} htmlFor="linkedin-url">
+                  LinkedIn URL
+                </label>
+                <input
+                  id="linkedin-url"
+                  type="url"
+                  value={settingsValues.linkedinUrl}
+                  onChange={handleSettingsChange('linkedinUrl')}
+                  className={fieldClassName}
+                />
+              </div>
+              <div>
+                <label className={labelClassName} htmlFor="github-url">
+                  GitHub URL
+                </label>
+                <input
+                  id="github-url"
+                  type="url"
+                  value={settingsValues.githubUrl}
+                  onChange={handleSettingsChange('githubUrl')}
+                  className={fieldClassName}
+                />
+              </div>
+              <div className="flex gap-3 pt-1">
+                <button
+                  type="submit"
+                  disabled={settingsSaving}
+                  className="flex-1 rounded-lg border border-primary bg-primary px-3 py-2 text-sm font-medium text-primary-foreground shadow-lg transition-all hover:opacity-95 disabled:opacity-50"
+                >
+                  {settingsSaving ? 'Saving...' : 'Save changes'}
+                </button>
+              </div>
+            </form>
+          )}
+        </section>
+      </div>
 
       <div className="grid gap-6 md:grid-cols-2">
         <section className="space-y-4 rounded-2xl border border-white/10 bg-[#0F172A] p-6 shadow-xl shadow-black/10">

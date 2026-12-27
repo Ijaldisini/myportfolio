@@ -267,6 +267,20 @@ exports.Prisma.AdminUserScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.SiteSettingsScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  brandName: 'brandName',
+  tagline: 'tagline',
+  description: 'description',
+  email: 'email',
+  instagramUrl: 'instagramUrl',
+  linkedinUrl: 'linkedinUrl',
+  githubUrl: 'githubUrl',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -301,7 +315,8 @@ exports.Prisma.ModelName = {
   TechStackCategory: 'TechStackCategory',
   TechStack: 'TechStack',
   ProjectTechStack: 'ProjectTechStack',
-  AdminUser: 'AdminUser'
+  AdminUser: 'AdminUser',
+  SiteSettings: 'SiteSettings'
 };
 
 /**

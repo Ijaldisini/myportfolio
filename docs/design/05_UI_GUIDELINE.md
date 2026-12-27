@@ -323,7 +323,7 @@ Visual rules:
 - Center the `Contact Me` heading.
 - Place a short invitation heading such as `Let's work together` and one supporting sentence below it.
 - Use a two-column layout:
-  - Left: stacked contact methods such as Email, WhatsApp, Instagram, LinkedIn, and GitHub.
+  - Left: stacked contact methods such as Email, Instagram, LinkedIn, and GitHub.
   - Right: a glass form panel with name, email, message, and a lavender submit button, matching the supplied Figma composition.
 
 **Scope note:** the PRD version 1.0 lists Contact Form Backend as out of scope. The Figma reference defines the visual form only; implementing message storage, email delivery, or a server-side submission workflow requires a separate scope decision. Do not silently add backend behavior through this UI guideline.

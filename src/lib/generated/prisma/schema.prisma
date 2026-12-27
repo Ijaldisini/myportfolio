@@ -208,6 +208,22 @@ model AdminUser {
   @@map("admin_users")
 }
 
+model SiteSettings {
+  id           String   @id @default(uuid()) @db.Uuid
+  key          String   @unique @default("global")
+  brandName    String   @map("brand_name")
+  tagline      String   @map("tagline")
+  description  String?  @map("description")
+  email        String?  @map("email")
+  instagramUrl String?  @map("instagram_url")
+  linkedinUrl  String?  @map("linkedin_url")
+  githubUrl    String?  @map("github_url")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  @@map("site_settings")
+}
+
 enum ProjectStatus {
   COMPLETED   @map("Completed")
   IN_PROGRESS @map("In Progress")

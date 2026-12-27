@@ -151,7 +151,7 @@ All endpoints return JSON responses.
 
 # End of Part 1
 
-# Part 2 — Hero API
+# Part 2 ??? Hero API
 
 ---
 
@@ -370,7 +370,7 @@ Delete the active CV.
 
 # End of Part 2
 
-# Part 3 — Experience & Projects API
+# Part 3 ??? Experience & Projects API
 
 ---
 
@@ -559,7 +559,7 @@ The `GET /api/project-categories` endpoint returns categories ordered by `displa
 
 # End of Part 3
 
-# Part 4 — Certificates, Skills & CV API
+# Part 4 ??? Certificates, Skills & CV API
 
 ---
 
@@ -688,15 +688,21 @@ The `description` is optional. The homepage displays configured categories as ca
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
 | GET | `/api/settings` | Public | Retrieve public site settings used by the Footer and Contact section |
-| PUT | `/api/settings` | Admin | Update footer brand/tagline and optional WhatsApp URL |
+| PUT | `/api/settings` | Admin | Update site settings (brand name, tagline, footer description, contact email, Instagram, LinkedIn, GitHub) |
+
+# 2. Site Settings Object
 
 ## Site Settings Object
 
 ```json
 {
   "brand_name": "Rdtyazall.",
-  "footer_tagline": "Selalu belajar untuk menjadi lebih baik lagi.",
-  "whatsapp_url": ""
+  "tagline": "Selalu belajar untuk menjadi lebih baik lagi.",
+  "description": null,
+  "email": "radityafd07@gmail.com",
+  "instagram_url": "https://instagram.com/rdtyazall",
+  "linkedin_url": "https://linkedin.com/in/raditya-fahrizal",
+  "github_url": "https://github.com/ijaldisini"
 }
 ```
 
@@ -705,12 +711,16 @@ The `PUT /api/settings` request body uses the same fields:
 ```json
 {
   "brand_name": "Rdtyazall.",
-  "footer_tagline": "Selalu belajar untuk menjadi lebih baik lagi.",
-  "whatsapp_url": ""
+  "tagline": "Selalu belajar untuk menjadi lebih baik lagi.",
+  "description": null,
+  "email": "radityafd07@gmail.com",
+  "instagram_url": "https://instagram.com/rdtyazall",
+  "linkedin_url": "https://linkedin.com/in/raditya-fahrizal",
+  "github_url": "https://github.com/ijaldisini"
 }
 ```
 
-Only public presentation fields are returned by the GET endpoint. The WhatsApp contact item is omitted from the Contact section when `whatsapp_url` is empty or null. Contact email is retrieved from `/api/about`; GitHub, LinkedIn, and Instagram URLs are retrieved from `/api/hero`.
+Only public presentation fields are returned by the GET endpoint. Contact email is retrieved from `/api/about`; GitHub, LinkedIn, and Instagram URLs are retrieved from `/api/hero`.
 
 ---
 
@@ -722,7 +732,7 @@ The Figma includes a visual form with `name`, `email`, and `message` fields and 
 
 # End of Part 4
 
-# Part 5 — Authentication, Upload Flow & API Convention
+# Part 5 ??? Authentication, Upload Flow & API Convention
 
 ---
 
@@ -793,33 +803,33 @@ Text data and file uploads are always separated.
 
 ```text
 src/app/api/
-├── auth/
-├── hero/
-├── about/
-├── experiences/
-├── project-categories/
-├── projects/
-│   ├── route.ts
-│   ├── [id]/
-│   │   ├── route.ts
-│   │   ├── thumbnail/
-│   │   │   └── route.ts
-│   │   └── images/
-│   │       ├── route.ts
-│   │       └── [imageId]/
-│   │           └── route.ts
-│   └── by-slug/
-│       └── [slug]/
-│           ├── route.ts
-│           └── images/
-│               └── route.ts
-├── certificates/
-├── skill-categories/
-├── skills/
-├── cv/
-├── settings/
-├── dashboard/
-└── upload/
+????????? auth/
+????????? hero/
+????????? about/
+????????? experiences/
+????????? project-categories/
+????????? projects/
+???   ????????? route.ts
+???   ????????? [id]/
+???   ???   ????????? route.ts
+???   ???   ????????? thumbnail/
+???   ???   ???   ????????? route.ts
+???   ???   ????????? images/
+???   ???       ????????? route.ts
+???   ???       ????????? [imageId]/
+???   ???           ????????? route.ts
+???   ????????? by-slug/
+???       ????????? [slug]/
+???           ????????? route.ts
+???           ????????? images/
+???               ????????? route.ts
+????????? certificates/
+????????? skill-categories/
+????????? skills/
+????????? cv/
+????????? settings/
+????????? dashboard/
+????????? upload/
 ```
 
 Public read and admin mutation methods may share the same resource Route Handler. Admin mutations must be protected by Supabase Auth. There is no contact form submission route in Version 1.0 because the Figma contact form is visual-only and its backend is out of scope.

@@ -339,7 +339,7 @@ The following modules are accessible by all visitors without authentication.
 | Projects Listing    | Displays project cards with category filters and pagination. |
 | Project Detail      | Displays the project summary, Live Demo/View Code actions, hero image, description, tech-stack panel, project-information panel, and screenshot gallery. |
 | Certificates        | Displays certificate artwork cards with concise supporting information. |
-| Contact             | Displays Email, WhatsApp, Instagram, LinkedIn, and GitHub contact methods plus a visual contact form. |
+| Contact             | Displays Email, Instagram, LinkedIn, and GitHub contact methods plus a visual contact form. |
 | Footer              | Displays brand/tagline, email, navigation links, social connections, and copyright. |
 
 ---
@@ -358,9 +358,9 @@ The following modules require administrator authentication.
 | Project Management      | Manage portfolio projects and project galleries.                              |
 | Certificate Management  | Manage certificates and achievements.                                         |
 | Skills Management       | Manage categorized technical skills.                                          |
-| Social Links Management | Manage GitHub, LinkedIn, Instagram, and optional WhatsApp contact URL. Email is managed as About contact information. |
+| Social Links Management | Manage GitHub, LinkedIn, and Instagram URLs. Email is managed as About contact information. |
 | Media Library           | Upload and manage images, CV files, and project assets.                       |
-| Settings                | Manage general website configuration, footer brand/tagline, and optional WhatsApp URL. |
+| Settings                | Manage general website configuration and footer brand/tagline. |
 
 ---
 
@@ -606,7 +606,6 @@ This identifier will be referenced by Architecture, Database Design, and API Spe
 | FR-CONTACT-002 | The system shall display LinkedIn. |
 | FR-CONTACT-003 | The system shall display Instagram. |
 | FR-CONTACT-004 | The system shall display Email. |
-| FR-CONTACT-005 | The system shall display a WhatsApp contact method when a WhatsApp URL is configured. |
 | FR-CONTACT-006 | The system shall render the Figma contact form UI with Name, Email, Message, and Send Message controls. |
 | FR-CONTACT-007 | The contact form shall not submit, store, or send messages in Version 1.0 because Contact Form Backend remains out of scope. |
 
@@ -1155,7 +1154,6 @@ Provide multiple communication channels for visitors, recruiters, and collaborat
 - Social links appear in Hero and Footer.
 - Email address is clickable.
 - The Hero Download CV CTA is shown when an active CV is available.
-- WhatsApp is shown in Contact when a URL is configured.
 - The footer brand name and tagline are managed through Site Settings.
 
 ---
@@ -1165,29 +1163,29 @@ Provide multiple communication channels for visitors, recruiters, and collaborat
 - GitHub
 - LinkedIn
 - Instagram
-- WhatsApp
+
 - Email
 
 ---
 
 ## Data Fields
 
-| Field         | Required |
-| ------------- | -------- |
-| GitHub URL    | ✅       |
-| LinkedIn URL  | ✅       |
-| Instagram URL | ✅       |
-| WhatsApp URL  | Optional |
-| Email         | ✅       |
+| Field             | Required |
+| ----------------- | -------- |
+| Brand name        | ✅       |
+| Tagline           | ✅       |
+| Footer description| Optional |
+| Contact email     | Optional |
+| GitHub URL        | Optional |
+| LinkedIn URL      | Optional |
+| Instagram URL     | Optional |
 
 
 ---
 
 ## Admin Actions
 
-- Update social URLs stored with Hero content
-- Update contact email through About management
-- Update the optional WhatsApp URL through Site Settings
+- Update site settings (brand name, tagline, footer description, contact email, Instagram URL, LinkedIn URL, GitHub URL) through Site Settings (PUT /api/settings).
 
 ---
 
@@ -1195,6 +1193,7 @@ Provide multiple communication channels for visitors, recruiters, and collaborat
 
 - URLs must be valid.
 - Email must be valid.
+ number must be digits only, optional leading `+`.
 
 ---
 
@@ -1208,7 +1207,7 @@ Contact
 
 - Centered `Contact Me` heading.
 - A short invitation such as `Let's work together` and supporting sentence.
-- Two columns: stacked contact methods on the left (Email, WhatsApp, Instagram, LinkedIn, GitHub) and a glass form panel on the right (Name, Email, Message, Send Message).
+- Two columns: stacked contact methods on the left (Email, Instagram, LinkedIn, GitHub) and a glass form panel on the right (Name, Email, Message, Send Message).
 - Contact methods are links; hide an optional method when its URL is not configured.
 
 Footer
@@ -1329,27 +1328,49 @@ Manage global application configuration.
 
 ## Configurations
 
-Footer Brand Name
+Brand Name (required)
 
-Footer Tagline
+Tagline (required)
 
-WhatsApp Contact URL (optional)
+Footer Description (optional)
+
+Contact Email (optional)
+
+
+Instagram URL (optional)
+
+LinkedIn URL (optional)
+
+GitHub URL (optional)
 
 ---
 
 ## Admin Actions
 
-Update Footer brand name and tagline
+Update brand identity (brand name, tagline, footer description)
 
-Update optional WhatsApp contact URL
+Update contact information (contact email)
 
-Save Changes
+Update social media links (Instagram, LinkedIn, GitHub)
+
+Save Changes (no double submission; single active record)
 
 ---
 
 ## Validation Rules
 
-Footer brand name and tagline cannot be empty. WhatsApp URL must be valid when provided.
+Footer brand name and tagline cannot be empty.
+
+---
+
+## TASK 09 Closeout — CONDITIONALLY READY
+
+- The Prisma baseline was recorded and both Site Settings migrations were applied. PostgreSQL singleton constraints were verified.
+- Public GET returned HTTP 200. Unauthenticated PUT returned HTTP 401. Invalid admin requests returned HTTP 400. Valid and repeated admin saves returned HTTP 200 and preserved the same singleton record ID.
+- Manual checks passed for admin settings persistence and the desktop and mobile Footer. Empty social links stayed hidden. The Footer showed six unique navigation links and no WhatsApp link. CV management displayed normally; no CV data was changed.
+- The temporary QA record was removed and the original empty Site Settings state was verified.
+- **TASK 10 — Security Hardening (pending):** With an authorized authenticated non-admin session, verify that `PUT /api/settings` returns HTTP 403 and leaves Site Settings unchanged. This scenario was not run. Full security verification is not claimed.
+- **Recovery limitation:** The public-schema backup archive was inspected, but backup restoration has not been tested.
 
 ---
 
