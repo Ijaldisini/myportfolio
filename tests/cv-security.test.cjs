@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Install boundary mocks before loading handlers. */
+process.env.NEXT_PUBLIC_SITE_URL = 'https://portfolio.example.test';
 const assert = require('node:assert/strict');
 const { beforeEach, test } = require('node:test');
 const Module = require('node:module');
@@ -64,6 +65,18 @@ Module._load = function (name, ...args) {
   return load.call(this, name, ...args);
 };
 const service = require('../src/services/cv.service.ts');
+
+for (const key of ['', 'sensitive-fixture invalid']) {
+  test(`CV storage rejects ${key ? 'malformed' : 'missing'} service key before external requests`, async (t) => {
+    process.env.SUPABASE_SERVICE_ROLE_KEY = key;
+    const log = t.mock.method(console, 'error', () => {});
+    const file = new File(['%PDF-1.7'], 'new.pdf', { type: 'application/pdf' });
+    await assert.rejects(service.uploadCvFile(file), { name: 'CvUploadError', status: 500, message: 'Server storage upload is not configured.' });
+    assert.deepEqual(await service.deleteCvFile(`${prefix}old.pdf`), { success: false, error: 'Storage cleanup unavailable.' });
+    assert.deepEqual(events, []);
+    assert.ok(!JSON.stringify(log.mock.calls.map(call => call.arguments)).includes('sensitive-fixture'));
+  });
+}
 const { GET, PUT, DELETE } = require('../src/app/api/cv/[id]/route.ts');
 const collection = require('../src/app/api/cv/route.ts');
 Module._load = load;
@@ -82,7 +95,7 @@ const formRequest = (file) => {
   const form = new FormData();
   form.set('fileName', 'Renamed CV');
   if (file) form.set('file', new File(['%PDF-1.7'], 'new.pdf', { type: 'application/pdf' }));
-  return new Request(request().url, { method: 'PUT', body: form });
+  return new Request(request().url, { method: 'PUT', headers: { origin: 'https://portfolio.example.test' }, body: form });
 };
 
 test('public collection lists metadata without admin timestamps in deterministic newest-first order', async () => {
@@ -116,7 +129,7 @@ test('admin scope and mutations still require authorization', async () => {
   assert.equal((await GET(request(), context)).status, 403);
   assert.equal((await collection.GET(request('?scope=admin'))).status, 403);
   assert.equal((await PUT({ formData: () => assert.fail('unauthorized body read') }, context)).status, 403);
-  assert.equal((await DELETE(request(), context)).status, 403);
+  assert.equal((await DELETE(new Request(request().url, { method: 'DELETE', headers: { origin: 'https://portfolio.example.test' } }), context)).status, 403);
   assert.deepEqual(events, []);
 });
 
@@ -133,7 +146,7 @@ test('cleanup declines alternate origins and ambiguous object paths before stora
 test('PUT rejects oversized multipart bodies before upload or write', async () => {
   const response = await PUT(new Request(request().url, {
     method: 'PUT',
-    headers: { 'Content-Type': 'multipart/form-data; boundary=test', 'Content-Length': String(11 * 1024 * 1024) },
+    headers: { origin: 'https://portfolio.example.test', 'Content-Type': 'multipart/form-data; boundary=test', 'Content-Length': String(11 * 1024 * 1024) },
     body: '--test--',
   }), context);
   assert.equal(response.status, 413);
@@ -181,7 +194,7 @@ test('ambiguous replacement failure preserves the uploaded object if the databas
 
 test('deletion keeps metadata when storage cleanup fails', async () => {
   cleanupError = true;
-  const response = await DELETE(request(), context);
+  const response = await DELETE(new Request(request().url, { method: 'DELETE', headers: { origin: 'https://portfolio.example.test' } }), context);
   const body = await response.json();
   assert.equal(response.status, 502);
   assert.equal(body.success, false);
@@ -192,7 +205,7 @@ test('deletion keeps metadata when storage cleanup fails', async () => {
 });
 
 test('deletion accepts an already absent object and deletes metadata only after storage', async () => {
-  const response = await DELETE(request(), context);
+  const response = await DELETE(new Request(request().url, { method: 'DELETE', headers: { origin: 'https://portfolio.example.test' } }), context);
   assert.equal(response.status, 200);
   assert.equal(row, null);
   assert.deepEqual(events, ['remove:old.pdf', 'delete', 'revalidate:/']);
@@ -200,7 +213,7 @@ test('deletion accepts an already absent object and deletes metadata only after 
 
 test('deletion does not remove metadata for a concurrent replacement', async () => {
   afterRemove = () => { row = { ...row, fileUrl: `${prefix}replacement.pdf` }; };
-  const response = await DELETE(request(), context);
+  const response = await DELETE(new Request(request().url, { method: 'DELETE', headers: { origin: 'https://portfolio.example.test' } }), context);
   assert.equal(response.status, 409);
   assert.equal(row.fileUrl, `${prefix}replacement.pdf`);
   assert.deepEqual(events, ['remove:old.pdf', 'delete']);
@@ -208,7 +221,7 @@ test('deletion does not remove metadata for a concurrent replacement', async () 
 
 test('deletion preserves a file still referenced by another CV', async () => {
   shared = true;
-  const response = await DELETE(request(), context);
+  const response = await DELETE(new Request(request().url, { method: 'DELETE', headers: { origin: 'https://portfolio.example.test' } }), context);
   const body = await response.json();
   assert.equal(body.success, true);
   assert.equal(body.warning, undefined);

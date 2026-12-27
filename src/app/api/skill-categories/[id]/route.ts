@@ -1,3 +1,4 @@
+import { rejectUntrustedOrigin } from '@/lib/csrf';
 import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 
@@ -20,6 +21,8 @@ const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
 export async function PUT(request: Request, { params }: RouteContext) {
   const auth = await verifyAdmin();
   if (auth.response) return auth.response;
+  const rejected = rejectUntrustedOrigin(request);
+  if (rejected) return rejected;
 
   try {
     const { id } = await params;
@@ -88,6 +91,8 @@ export async function PUT(request: Request, { params }: RouteContext) {
 export async function DELETE(request: Request, { params }: RouteContext) {
   const auth = await verifyAdmin();
   if (auth.response) return auth.response;
+  const rejected = rejectUntrustedOrigin(request);
+  if (rejected) return rejected;
 
   try {
     const { id } = await params;

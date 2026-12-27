@@ -1,8 +1,11 @@
+import { rejectUntrustedOrigin } from '@/lib/csrf';
 import { NextResponse } from 'next/server';
 import { loginController } from '@/controllers/auth.controller';
 import { loginSchema } from '@/validations/auth.validation';
 
 export async function POST(request: Request) {
+  const rejected = rejectUntrustedOrigin(request);
+  if (rejected) return rejected;
   const headers = new Headers({ 'Cache-Control': 'private, no-store' });
   let body: unknown;
   try {

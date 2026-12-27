@@ -1,3 +1,4 @@
+import { validateSupabaseConfig } from '@/lib/env';
 import { managedObjectPath } from '@/lib/managed-storage-url';
 import { prisma } from '@/lib/prisma/client';
 
@@ -51,17 +52,25 @@ function extractObjectPath(url: string): string | null {
   return path && /\.pdf$/i.test(path) ? path : null;
 }
 
+function cvStorageConfig() {
+  return validateSupabaseConfig(
+    process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, 'SUPABASE_SERVICE_ROLE_KEY',
+  );
+}
+
 export async function uploadCvFile(
   file: File,
 ): Promise<{ fileName: string; fileUrl: string; fileSize: number }> {
   await validatePdf(file);
 
-  const { createClient } = await import('@supabase/supabase-js');
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) {
-    throw new CvUploadError('Server storage upload requires SUPABASE_SERVICE_ROLE_KEY.', 500);
+  let config: ReturnType<typeof validateSupabaseConfig>;
+  try {
+    config = cvStorageConfig();
+  } catch {
+    throw new CvUploadError('Server storage upload is not configured.', 500);
   }
+  const [url, serviceKey] = config;
+  const { createClient } = await import('@supabase/supabase-js');
   const supabase = createClient(url, serviceKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
@@ -89,14 +98,16 @@ export async function deleteCvFile(fileUrl: string): Promise<{ success: boolean;
     return { success: false, error: 'Invalid or unsafe CV file URL.' };
   }
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) {
-    console.error('CV storage cleanup skipped: SUPABASE_SERVICE_ROLE_KEY missing.');
+  let config: ReturnType<typeof validateSupabaseConfig>;
+  try {
+    config = cvStorageConfig();
+  } catch {
+    console.error('CV storage cleanup skipped: invalid configuration.');
     return { success: false, error: 'Storage cleanup unavailable.' };
   }
 
   try {
+    const [url, serviceKey] = config;
     const { createClient } = await import('@supabase/supabase-js');
     const supabase = createClient(url, serviceKey, {
       auth: { autoRefreshToken: false, persistSession: false },

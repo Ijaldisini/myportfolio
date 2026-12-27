@@ -1,5 +1,8 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Load application modules after installing test-only dependency mocks. */
 // Run: node --import tsx --test tests/auth.test.cjs
+process.env.NEXT_PUBLIC_SITE_URL = 'https://example.test';
+process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://fixture.supabase.example';
+process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'fixture-public-key';
 const assert = require('node:assert/strict');
 const { beforeEach, test } = require('node:test');
 const Module = require('node:module');
@@ -52,7 +55,7 @@ beforeEach(() => {
   scopedSignOut = undefined;
 });
 const credentials = () => new Request('https://example.test/api/auth/login', {
-  method: 'POST', body: JSON.stringify({ email: 'admin@example.test', password: 'fixture-password' }),
+  method: 'POST', headers: { origin: 'https://example.test' }, body: JSON.stringify({ email: 'admin@example.test', password: 'fixture-password' }),
 });
 const denied = (path) => (error) => error.digest?.includes(`;${path};`) === true;
 
@@ -122,14 +125,50 @@ for (const [path, status, location] of [['/myadmin/dashboard', 200, null], ['/my
   });
 }
 test('logout success clears cookies and cannot be cached', async () => {
-  const response = await logout();
+  const response = await logout(new Request('https://example.test/api/auth/logout', { method: 'POST', headers: { origin: 'https://example.test' } }));
   assert.equal(response.status, 200);
   assert.equal(writes[0][2].maxAge, 0);
   assert.match(response.headers.get('cache-control') ?? '', /no-store/);
 });
 test('logout error does not report success', async () => {
   signOutError = true;
-  const response = await logout();
+  const response = await logout(new Request('https://example.test/api/auth/logout', { method: 'POST', headers: { origin: 'https://example.test' } }));
   assert.equal(response.status, 500);
   assert.equal((await response.json()).success, false);
+});
+
+test('foreign-origin admin mutation is rejected before controller execution', async () => {
+  mutations = 0;
+  const response = await settings(new Request('https://example.test/api/settings', { method: 'PUT', headers: { origin: 'https://evil.test' } }));
+  assert.equal(response.status, 403);
+  assert.equal(mutations, 0);
+});
+
+test('missing-origin admin mutation is rejected before controller execution', async () => {
+  mutations = 0;
+  const response = await settings(new Request('https://example.test/api/settings', { method: 'PUT' }));
+  assert.equal(response.status, 403);
+  assert.equal(mutations, 0);
+});
+
+test('anonymous protected mutation retains 401', async () => {
+  user = null;
+  const response = await settings(new Request('https://example.test/api/settings', { method: 'PUT', headers: { origin: 'https://example.test' } }));
+  assert.equal(response.status, 401);
+});
+
+test('authenticated nonadmin mutation retains 403', async () => {
+  admin = false;
+  const response = await settings(new Request('https://example.test/api/settings', { method: 'PUT', headers: { origin: 'https://example.test' } }));
+  assert.equal(response.status, 403);
+});
+
+test('foreign-origin login is rejected before session establishment', async () => {
+  const response = await login(new Request('https://example.test/api/auth/login', { method: 'POST', headers: { origin: 'https://evil.test' }, body: JSON.stringify({ email: 'a@b.test', password: 'x' }) }));
+  assert.equal(response.status, 403);
+});
+
+test('foreign-origin logout is rejected before signOut', async () => {
+  const response = await logout(new Request('https://example.test/api/auth/logout', { method: 'POST', headers: { origin: 'https://evil.test' } }));
+  assert.equal(response.status, 403);
 });

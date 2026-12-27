@@ -1,3 +1,4 @@
+import { rejectUntrustedOrigin } from '@/lib/csrf';
 import { NextRequest, NextResponse } from 'next/server';
 
 import {
@@ -45,6 +46,8 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const auth = await verifyAdmin();
   if (auth.response) return auth.response;
+  const rejected = rejectUntrustedOrigin(request);
+  if (rejected) return rejected;
 
   try {
     const formData = await boundedFormData(request, 10 * 1024 * 1024 + 64 * 1024);

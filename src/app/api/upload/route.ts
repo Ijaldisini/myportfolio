@@ -1,3 +1,4 @@
+import { rejectUntrustedOrigin } from '@/lib/csrf';
 import { NextResponse } from 'next/server';
 
 import { uploadImageController } from '@/controllers/storage.controller';
@@ -8,6 +9,8 @@ import { ImageUploadError, ImageUploadPurpose } from '@/services/storage.service
 export async function POST(request: Request) {
   const auth = await verifyAdmin();
   if (auth.response) return auth.response;
+  const rejected = rejectUntrustedOrigin(request);
+  if (rejected) return rejected;
 
   try {
     const formData = await boundedFormData(request, 5 * 1024 * 1024 + 64 * 1024);

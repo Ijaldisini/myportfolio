@@ -1,4 +1,5 @@
 import { createServerClient } from '@supabase/ssr';
+import { validateSupabaseConfig } from '@/lib/env';
 import { cookies } from 'next/headers';
 
 type CookieWrite = (apply: () => void, headers: Record<string, string>) => void;
@@ -7,8 +8,10 @@ export async function createClient(onCookieWrite?: CookieWrite) {
   const cookieStore = await cookies();
 
   return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    ...validateSupabaseConfig(
+      process.env.NEXT_PUBLIC_SUPABASE_URL,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    ),
     {
       cookies: {
         getAll() {

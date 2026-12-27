@@ -1,3 +1,4 @@
+import { rejectUntrustedOrigin } from '@/lib/csrf';
 import { NextResponse } from 'next/server';
 
 import { deleteCertificateController, updateCertificateController } from '@/controllers/certificate.controller';
@@ -7,6 +8,8 @@ import { certificateSchema } from '@/validations/certificate.validation';
 export async function PUT(request: Request, context: { params: Promise<{ id: string }> }) {
   const auth = await verifyAdmin();
   if (auth.response) return auth.response;
+  const rejected = rejectUntrustedOrigin(request);
+  if (rejected) return rejected;
 
   try {
     const { id } = await context.params;
@@ -37,6 +40,8 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
 export async function DELETE(request: Request, context: { params: Promise<{ id: string }> }) {
   const auth = await verifyAdmin();
   if (auth.response) return auth.response;
+  const rejected = rejectUntrustedOrigin(request);
+  if (rejected) return rejected;
 
   try {
     const { id } = await context.params;

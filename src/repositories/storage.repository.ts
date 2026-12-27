@@ -1,15 +1,14 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
+import { validateSupabaseConfig } from '@/lib/env';
 import { managedObjectPath } from '@/lib/managed-storage-url';
 
 // Server-only client using SUPABASE_SERVICE_ROLE_KEY.
 // Never exposed to client components.
 function createServiceClient(): SupabaseClient {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) {
-    throw new Error('Server storage upload requires SUPABASE_SERVICE_ROLE_KEY.');
-  }
+  const [url, serviceKey] = validateSupabaseConfig(
+    process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, 'SUPABASE_SERVICE_ROLE_KEY',
+  );
   return createClient(url, serviceKey, {
     auth: {
       autoRefreshToken: false,

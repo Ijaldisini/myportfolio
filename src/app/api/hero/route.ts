@@ -1,3 +1,4 @@
+import { rejectUntrustedOrigin } from '@/lib/csrf';
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import {
@@ -15,6 +16,8 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   const auth = await verifyAdmin();
   if (auth.response) return auth.response;
+  const rejected = rejectUntrustedOrigin(request);
+  if (rejected) return rejected;
 
   try {
     const body = await request.json();
@@ -47,6 +50,8 @@ export async function PUT(request: NextRequest) {
   try {
     const auth = await verifyAdmin();
     if (auth.response) return auth.response;
+    const rejected = rejectUntrustedOrigin(request);
+    if (rejected) return rejected;
 
     let body;
     try {

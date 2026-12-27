@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
+import { z } from 'zod';
 
 import { BodyError, boundedJson } from '@/lib/bounded-body';
 import { contactSchema } from '@/validations/contact.validation';
@@ -16,7 +17,7 @@ export async function POST(request: Request) {
 
     const { name, email, message } = parsed.data;
     const apiKey = process.env.RESEND_API_KEY;
-    if (!apiKey) {
+    if (!apiKey || /[\s\u0000-\u001f\u007f-\u009f]/u.test(apiKey)) {
       console.error('RESEND_API_KEY is not configured in environment variables.');
       return NextResponse.json(
         { error: 'Email service is not configured.' },
@@ -24,19 +25,21 @@ export async function POST(request: Request) {
       );
     }
 
-    const resend = new Resend(apiKey);
-
     // Fetch recipient email from environment variables exclusively
     const recipientEmail = process.env.CONTACT_RECEIVER_EMAIL?.trim() || '';
     const senderEmail = process.env.CONTACT_FROM_EMAIL?.trim() || '';
 
-    if (!recipientEmail || !senderEmail) {
+    const senderAddress = /^(?:[^<>\u0000-\u001f\u007f-\u009f]+)\s*<([^<>]+)>$/u.exec(senderEmail)?.[1] ?? senderEmail;
+    const mailbox = z.email();
+    if (!mailbox.safeParse(recipientEmail).success || !mailbox.safeParse(senderAddress).success) {
       console.error('CONTACT_RECEIVER_EMAIL or CONTACT_FROM_EMAIL is not configured.');
       return NextResponse.json(
         { error: 'Email service is not configured.' },
         { status: 503 }
       );
     }
+
+    const resend = new Resend(apiKey);
 
     // Escape inputs to prevent HTML injection in emails
     const sanitizeHtml = (str: string) =>

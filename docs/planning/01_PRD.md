@@ -1,4 +1,4 @@
-# Product Requirement Document (PRD)
+﻿# Product Requirement Document (PRD)
 
 ---
 
@@ -632,19 +632,19 @@ This identifier will be referenced by Architecture, Database Design, and API Spe
 Public Website
 
 Home
-│
-├── Hero
-├── About
-├── Experience
-├── Skills & Tech Stack
-├── Current Projects
-├── Certificates
-├── Contact
-└── Footer
+â”‚
+â”œâ”€â”€ Hero
+â”œâ”€â”€ About
+â”œâ”€â”€ Experience
+â”œâ”€â”€ Skills & Tech Stack
+â”œâ”€â”€ Current Projects
+â”œâ”€â”€ Certificates
+â”œâ”€â”€ Contact
+â””â”€â”€ Footer
 
 Separate routes:
-├── /projects (Projects Listing: category filters and pagination)
-└── /projects/[slug] (Project Detail)
+â”œâ”€â”€ /projects (Projects Listing: category filters and pagination)
+â””â”€â”€ /projects/[slug] (Project Detail)
 
 --------------------------------------------------
 
@@ -654,16 +654,16 @@ Login
 
 Dashboard
 
-├── Hero
-├── About
-├── Experience
-├── Projects
-├── Certificates
-├── Skills
-├── Social Links
-├── Media Library
-├── Settings
-└── Logout
+â”œâ”€â”€ Hero
+â”œâ”€â”€ About
+â”œâ”€â”€ Experience
+â”œâ”€â”€ Projects
+â”œâ”€â”€ Certificates
+â”œâ”€â”€ Skills
+â”œâ”€â”€ Social Links
+â”œâ”€â”€ Media Library
+â”œâ”€â”€ Settings
+â””â”€â”€ Logout
 ```
 
 ---
@@ -702,17 +702,17 @@ It introduces the portfolio owner, highlights their professional identity, and e
 
 | Field             | Required | Database Field |
 | ----------------- | -------- | -------------- |
-| Greeting / Name Title | ✅ | `title` |
-| Role Subtitle | ✅ | `subtitle` |
-| Short Introduction | ✅ | `description` |
-| Hero Profile Image | ✅ | `hero_image_url` |
-| Primary CTA Text (`Download CV`) | ✅ | `primary_cta` |
-| Primary CTA URL | ✅ | CV URL |
-| Secondary CTA Text (`Projects`) | ✅ | `secondary_cta` |
-| Secondary CTA URL | ✅ | `/projects` |
-| GitHub URL | ✅ | `github_url` |
-| LinkedIn URL | ✅ | `linkedin_url` |
-| Instagram URL | ✅ | `instagram_url` |
+| Greeting / Name Title | âœ… | `title` |
+| Role Subtitle | âœ… | `subtitle` |
+| Short Introduction | âœ… | `description` |
+| Hero Profile Image | âœ… | `hero_image_url` |
+| Primary CTA Text (`Download CV`) | âœ… | `primary_cta` |
+| Primary CTA URL | âœ… | CV URL |
+| Secondary CTA Text (`Projects`) | âœ… | `secondary_cta` |
+| Secondary CTA URL | âœ… | `/projects` |
+| GitHub URL | âœ… | `github_url` |
+| LinkedIn URL | âœ… | `linkedin_url` |
+| Instagram URL | âœ… | `instagram_url` |
 
 ---
 
@@ -781,12 +781,12 @@ This section presents the owner's name, professional headline, and biography bes
 
 | Field         | Required |
 | ------------- | -------- |
-| Full Name     | ✅       |
-| Headline      | ✅       |
-| Biography     | ✅       |
-| Profile Photo | ✅       |
+| Full Name     | âœ…       |
+| Headline      | âœ…       |
+| Biography     | âœ…       |
+| Profile Photo | âœ…       |
 | Location      | Optional |
-| Email         | ✅       |
+| Email         | âœ…       |
 
 ---
 
@@ -851,12 +851,12 @@ Experiences are displayed in descending chronological order.
 
 | Field        | Required |
 | ------------ | -------- |
-| Position / Title | ✅       |
-| Organization     | ✅       |
-| Category         | ✅       |
-| Start Date       | ✅       |
+| Position / Title | âœ…       |
+| Organization     | âœ…       |
+| Category         | âœ…       |
+| Start Date       | âœ…       |
 | End Date         | Optional |
-| Description      | ✅       |
+| Description      | âœ…       |
 
 ---
 
@@ -918,21 +918,21 @@ Status is maintained as project metadata but is not displayed as a badge on the 
 
 | Field             | Required    |
 | ----------------- | ----------- |
-| Title             | ✅          |
-| Slug              | ✅          |
-| Short Description | ✅          |
-| Full Description  | ✅          |
-| Category          | ✅          |
-| Thumbnail         | ✅          |
+| Title             | âœ…          |
+| Slug              | âœ…          |
+| Short Description | âœ…          |
+| Full Description  | âœ…          |
+| Category          | âœ…          |
+| Thumbnail         | âœ…          |
 | Gallery           | Optional    |
-| Tech Stack        | ✅          |
-| Architecture      | ✅          |
-| Role              | ✅          |
-| Timeline          | ✅          |
+| Tech Stack        | âœ…          |
+| Architecture      | âœ…          |
+| Role              | âœ…          |
+| Timeline          | âœ…          |
 | GitHub URL        | Optional    |
 | Live Demo URL     | Optional    |
 | Lessons Learned   | Recommended |
-| Status            | ✅          |
+| Status            | âœ…          |
 | Featured          | Optional    |
 | Display Order     | Optional    |
 
@@ -1029,11 +1029,11 @@ Certificates complement projects by providing evidence of ongoing self-developme
 
 | Field            | Required |
 | ---------------- | -------- |
-| Title            | ✅       |
-| Issuer           | ✅       |
-| Issue Date       | ✅       |
-| Certificate Image | ✅      |
-| Certificate Image | ✅       |
+| Title            | âœ…       |
+| Issuer           | âœ…       |
+| Issue Date       | âœ…       |
+| Certificate Image | âœ…      |
+| Certificate Image | âœ…       |
 
 ---
 
@@ -1102,11 +1102,11 @@ Skills are categorized to improve readability.
 
 | Field           | Required |
 | --------------- | -------- |
-| Technology Name | ✅       |
-| Category        | ✅       |
+| Technology Name | âœ…       |
+| Category        | âœ…       |
 | Category Description | Optional |
-| Icon            | ✅       |
-| Display Order   | ✅       |
+| Icon            | âœ…       |
+| Display Order   | âœ…       |
 
 ---
 
@@ -1172,8 +1172,8 @@ Provide multiple communication channels for visitors, recruiters, and collaborat
 
 | Field             | Required |
 | ----------------- | -------- |
-| Brand name        | ✅       |
-| Tagline           | ✅       |
+| Brand name        | âœ…       |
+| Tagline           | âœ…       |
 | Footer description| Optional |
 | Contact email     | Optional |
 | GitHub URL        | Optional |
@@ -1365,13 +1365,13 @@ Footer brand name and tagline cannot be empty.
 
 ---
 
-## TASK 09 Closeout — CONDITIONALLY READY
+## TASK 09 Closeout â€” CONDITIONALLY READY
 
 - The Prisma baseline was recorded and both Site Settings migrations were applied. PostgreSQL singleton constraints were verified.
 - Public GET returned HTTP 200. Unauthenticated PUT returned HTTP 401. Invalid admin requests returned HTTP 400. Valid and repeated admin saves returned HTTP 200 and preserved the same singleton record ID.
 - Manual checks passed for admin settings persistence and the desktop and mobile Footer. Empty social links stayed hidden. The Footer showed six unique navigation links and no WhatsApp link. CV management displayed normally; no CV data was changed.
 - The temporary QA record was removed and the original empty Site Settings state was verified.
-- **TASK 10 — Security Hardening (pending):** With an authorized authenticated non-admin session, verify that `PUT /api/settings` returns HTTP 403 and leaves Site Settings unchanged. This scenario was not run. Full security verification is not claimed.
+- **TASK 10 â€” Security Hardening (pending):** With an authorized authenticated non-admin session, verify that `PUT /api/settings` returns HTTP 403 and leaves Site Settings unchanged. This scenario was not run. Full security verification is not claimed.
 - **Recovery limitation:** The public-schema backup archive was inspected, but backup restoration has not been tested.
 
 ---
@@ -1402,11 +1402,11 @@ The application shall implement the following security requirements.
 | SEC-006 | Public users shall not have access to CMS routes.                      |
 | SEC-007 | Database access shall follow Row Level Security (RLS).                 |
 
-## 14.1 TASK 10B Closeout — CLOSED — CONDITIONALLY READY
+## 14.1 TASK 10B Closeout â€” CLOSED â€” CONDITIONALLY READY
 
-- **10A-02 — CMS authorization:** Protected CMS layout verifies Supabase identity and current `admin_users` membership on a fresh server render. Hero PUT uses the shared `verifyAdmin` guard; protected APIs retain their authorization checks.
-- **10A-03 — Login session protection:** Login returns only `success` and `message`, with `Cache-Control: no-store`. Session cookie writes are staged until admin membership is verified; rejected logins do not publish newly issued credentials.
-- **10A-09 — Session lifecycle:** Proxy preserves refreshed session cookies and SDK cache headers on the final response, including redirects. Logout returns an error if sign-out fails; the UI shows an error and stays on the current page on HTTP or network failure.
+- **10A-02 â€” CMS authorization:** Protected CMS layout verifies Supabase identity and current `admin_users` membership on a fresh server render. Hero PUT uses the shared `verifyAdmin` guard; protected APIs retain their authorization checks.
+- **10A-03 â€” Login session protection:** Login returns only `success` and `message`, with `Cache-Control: no-store`. Session cookie writes are staged until admin membership is verified; rejected logins do not publish newly issued credentials.
+- **10A-09 â€” Session lifecycle:** Proxy preserves refreshed session cookies and SDK cache headers on the final response, including redirects. Logout returns an error if sign-out fails; the UI shows an error and stays on the current page on HTTP or network failure.
 
 **Verification evidence (not rerun at closeout):**
 
@@ -1420,13 +1420,13 @@ The application shall implement the following security requirements.
 
 ---
 
-## 14.2 TASK 10C Closeout — CLOSED — CONDITIONALLY READY
+## 14.2 TASK 10C Closeout â€” CLOSED â€” CONDITIONALLY READY
 
-- **10A-04 — PARTIAL (Contact):** Zod input validation, a streamed 32 KiB request limit, malformed JSON rejection, header-injection prevention, HTML escaping, fixed sender and recipient addresses, and stable errors are implemented. Distributed rate limiting is deferred to TASK 10D. No real test emails were sent.
-- **10A-05 — PASS (Local Verification):** `GET /api/projects/[id]`, `GET /api/cv`, `GET /api/experience/[id]`, and `GET /api/skills/[id]` return stable public errors. Detail routes validate UUIDs and distinguish malformed identifiers, missing records, and internal failures. Tested failures did not disclose raw exceptions.
-- **10A-06 — PASS (Local Verification):** Multiple publicly downloadable CVs are intentional, not a security defect. The multi-CV modal, individual downloads, deterministic newest-first ordering, minimal public metadata, and protected admin management are preserved. Failed storage deletion retains the database row; retry can proceed if the object is already absent. Conditional database mutations protect against a concurrent replacement. If replacement succeeds but old-object cleanup fails, the new CV remains available and the CMS shows a warning. Database and storage operations are not atomic, and orphan recovery is not guaranteed.
-- **10A-07 — PASS (Local Verification):** HTTP(S) and managed storage origin and bucket validation are implemented. Supported external links and legitimate local asset paths remain valid. No existing stored URLs were rewritten.
-- **10A-08 — PASS (Local Verification):** Admin authorization precedes parsing. Multipart requests and files are bounded; MIME, extension, and signature checks run before storage. New SVG uploads are rejected; existing SVG assets are preserved. JPG/JPEG, PNG, WEBP, and CV PDFs remain supported. These checks do not establish complete malware detection or deployment ingress protection.
+- **10A-04 â€” PARTIAL (Contact):** Zod input validation, a streamed 32 KiB request limit, malformed JSON rejection, header-injection prevention, HTML escaping, fixed sender and recipient addresses, and stable errors are implemented. Distributed rate limiting is deferred to TASK 10D. No real test emails were sent.
+- **10A-05 â€” PASS (Local Verification):** `GET /api/projects/[id]`, `GET /api/cv`, `GET /api/experience/[id]`, and `GET /api/skills/[id]` return stable public errors. Detail routes validate UUIDs and distinguish malformed identifiers, missing records, and internal failures. Tested failures did not disclose raw exceptions.
+- **10A-06 â€” PASS (Local Verification):** Multiple publicly downloadable CVs are intentional, not a security defect. The multi-CV modal, individual downloads, deterministic newest-first ordering, minimal public metadata, and protected admin management are preserved. Failed storage deletion retains the database row; retry can proceed if the object is already absent. Conditional database mutations protect against a concurrent replacement. If replacement succeeds but old-object cleanup fails, the new CV remains available and the CMS shows a warning. Database and storage operations are not atomic, and orphan recovery is not guaranteed.
+- **10A-07 â€” PASS (Local Verification):** HTTP(S) and managed storage origin and bucket validation are implemented. Supported external links and legitimate local asset paths remain valid. No existing stored URLs were rewritten.
+- **10A-08 â€” PASS (Local Verification):** Admin authorization precedes parsing. Multipart requests and files are bounded; MIME, extension, and signature checks run before storage. New SVG uploads are rejected; existing SVG assets are preserved. JPG/JPEG, PNG, WEBP, and CV PDFs remain supported. These checks do not establish complete malware detection or deployment ingress protection.
 
 **Verification evidence (not rerun at closeout):**
 
@@ -1442,7 +1442,7 @@ The application shall implement the following security requirements.
 
 **Carry forward to TASK 10D:** Configure and verify reliable distributed contact rate limiting, subject to platform and plan support. Verify deployment ingress request limits and reconcile them with application caps: 5 MiB per image and 10 MiB per CV PDF, plus 64 KiB multipart overhead. All other TASK 10D scope remains unchanged.
 
-**Carry forward to TASK 10E:** Preserve every verification item in §14.1. Verify live contact delivery and abuse controls with approved safe fixtures. Verify live uploads and CV mutations with authorized isolated fixtures, including storage deletion retry and replacement partial-failure recovery. Review existing public storage URL exposure and orphan recovery limitations.
+**Carry forward to TASK 10E:** Preserve every verification item in Â§14.1. Verify live contact delivery and abuse controls with approved safe fixtures. Verify live uploads and CV mutations with authorized isolated fixtures, including storage deletion retry and replacement partial-failure recovery. Review existing public storage URL exposure and orphan recovery limitations.
 
 **Residual CV risks:** A database failure after storage deletion can leave a broken link until retry. Failed replacement cleanup can leave an old public object. Concurrent deletion of legacy records that share an object can leave an orphan. An ambiguous database response can report replacement failure after commit; admins should reload and inspect the current CV before retrying. No persistent orphan recovery queue exists.
 
@@ -1596,8 +1596,74 @@ The project will be considered successful if:
 | Functional Requirements     | Approved |
 | Non-Functional Requirements | Approved |
 | Design Philosophy           | Approved |
-| Development Ready           | ✅ Yes   |
+| Development Ready           | âœ… Yes   |
 
 ---
+
+
+---
+
+# 25. TASK 10D.1 â€” Conditional Closeout (Dependency Remediation)
+
+**Status:** CONDITIONALLY COMPLETE â€” LOCAL VERIFICATION PASSED; RESIDUAL SECURITY RISKS AND RELEASE BLOCKERS REMAIN.
+
+## Accepted Results
+- CSRF protection and route-level verification.
+- Supabase Auth and server configuration validation.
+- Security headers (CSP report-only; HSTS deferred to verified HTTPS ingress).
+- Next.js 16.5.3 historical advisory remediation.
+- Critical and compatible transitive dependency remediation (cross-spawn 7.1.2, proxy-addr 2.0.8, body-parser 2.4.0, ip-address 10.7.8, brace-expansion 5.1.6/1.1.22, systeminformation 5.33.42, undici 7.30.5, fast-uri 3.1.9, js-yaml 4.3.3, nanoid 3.3.20, source-map-js 1.3.0).
+- shadcn 4.24.1 upgrade (devDependencies placement approved).
+- Prisma and Prisma Client retained at 7.9.0 (temporary deferral).
+- 103/103 regression tests passing.
+- TypeScript, ESLint, git diff --check, and safe loopback production build passing.
+- Two pre-existing ESLint warnings (react-hooks/incompatible-library).
+
+## Audit History Correction
+- Original TASK 10A production audit: 3 critical, 21 high, 9 moderate (total 33).
+- Final TASK 10D.1 production audit: 0 critical, 7 high, 1 moderate (total 8).
+- Final full audit: 0 critical, 7 high, 9 moderate (total 16).
+- Production entry count decreased by 75.76%. This is not a quantified security-risk reduction.
+
+## Residual Risks
+- Finding 11 remains open.
+- Prisma 7.10.1 provides partial remediation but retains vulnerable effect and mysql2 dependencies.
+- Retaining Prisma 7.9.0 is a temporary deferral, not permanent risk acceptance.
+- Exact advisory-level residual exposure and runtime reachability remain incompletely verified.
+- CSP remains report-only.
+- HSTS remains deferred to verified HTTPS ingress.
+- Finding 10 Supabase permissions remains a release blocker.
+- Shared contact rate limiting and upload ingress verification remain pending hosting capabilities.
+- TASK 10E live verification remains pending.
+
+## Documented Scope Deviations
+- Dependency version overshoots during compatible remediation (npm update resolved above approved targets), subsequently approved by owner.
+- shadcn placement moved from devDependencies to dependencies by npm install, then restored to devDependencies.
+
+## Note
+TASK 10D is not complete. MyPortfolio is not release-ready. Residual security risks and release blockers remain. TASK 10D.2 has not begun.
+
+## Manual QA Closeout (Owner-Confirmed)
+- Manual browser QA: 19/19 PASS.
+- Security correction and retest: 9/9 PASS.
+- Admin login, Site Settings save, logout, and post-logout CMS access denial work correctly.
+- No new browser runtime errors.
+- All five expected browser security headers present.
+- Exposed admin session revoked.
+- Exposed database password rotated; local connection configuration updated.
+
+### Logout Regression Resolution
+- Root cause: missing trusted-origin configuration (`NEXT_PUBLIC_SITE_URL` and `CSRF_DEVELOPMENT_ORIGINS` unset) in local `.env`, not application logic.
+- Correction: set `CSRF_DEVELOPMENT_ORIGINS=http://localhost:3000` in `.env` and restart `next dev`.
+- Redundant `Content-Type` workaround in `LogoutButton.tsx` reverted; CSRF helper unchanged.
+
+### Required Trusted-Origin Configuration
+- Development: `CSRF_DEVELOPMENT_ORIGINS=http://localhost:3000` (comma-separated exact origins, no trailing slash).
+- Production: `NEXT_PUBLIC_SITE_URL=https://<production-origin>` (exact origin, no trailing slash).
+- `.env` must remain ignored and never committed.
+
+### Credential Remediation (Owner-Confirmed)
+- Exposed admin session revoked; exposed database password rotated and local connection configuration updated.
+- No credential values, tokens, connection strings, or complete environment contents recorded.
 
 # End of Document

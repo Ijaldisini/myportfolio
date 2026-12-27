@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Load routes with test-only mocks. */
+process.env.NEXT_PUBLIC_SITE_URL = 'https://example.test';
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const Module = require('node:module');
@@ -48,7 +49,7 @@ test('contact trims and escapes content and uses fixed addresses', async () => {
 const image = (name, type, content) => {
   const body = new FormData();
   body.set('file', new File([content], name, { type }));
-  return new Request('https://example.test/api/upload', { method: 'POST', body });
+  return new Request('https://example.test/api/upload', { method: 'POST', headers: { origin: 'https://example.test' }, body });
 };
 const png = Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10);
 test('upload authorizes before touching the request', async () => {
@@ -62,7 +63,7 @@ test('upload rejects SVG, extension mismatch, unsupported MIME and bad signature
   assert.equal(uploads, 0);
 });
 test('upload rejects oversized multipart streams and files', async () => {
-  const request = new Request('https://example.test/api/upload', { method: 'POST', headers: { 'content-type': 'multipart/form-data; boundary=x' }, body: 'x'.repeat(6 * 1024 * 1024) });
+  const request = new Request('https://example.test/api/upload', { method: 'POST', headers: { origin: 'https://example.test', 'content-type': 'multipart/form-data; boundary=x' }, body: 'x'.repeat(6 * 1024 * 1024) });
   assert.equal((await upload(request)).status, 413);
   assert.equal((await upload(image('a.png', 'image/png', new Uint8Array(5 * 1024 * 1024 + 1)))).status, 413);
   assert.equal(uploads, 0);
