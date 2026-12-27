@@ -1,60 +1,31 @@
 import { NextResponse } from 'next/server';
-
 import { loginController } from '@/controllers/auth.controller';
-
 import { loginSchema } from '@/validations/auth.validation';
 
 export async function POST(request: Request) {
+  const headers = new Headers({ 'Cache-Control': 'private, no-store' });
+  let body: unknown;
   try {
-    const body = await request.json();
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ success: false, message: 'Invalid request.' }, { status: 400, headers });
+  }
 
-    const validation = loginSchema.safeParse(body);
-
-    if (!validation.success) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: validation.error.issues[0].message,
-        },
-        {
-          status: 400,
-        },
-      );
-    }
-
-    const data = validation.data;
-
-    const { data: session, error } = await loginController(
-      data.email,
-      data.password,
-    );
-
-    if (error) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: error.message,
-        },
-        {
-          status: 401,
-        },
-      );
-    }
-
-    return NextResponse.json({
-      success: true,
-      message: 'Login successful.',
-      data: session,
-    });
-  } catch (error: unknown) {
+  const validation = loginSchema.safeParse(body);
+  if (!validation.success) {
     return NextResponse.json(
-      {
-        success: false,
-        message: error instanceof Error ? error.message : 'Invalid request.',
-      },
-      {
-        status: 400,
-      },
+      { success: false, message: validation.error.issues[0].message },
+      { status: 400, headers },
     );
+  }
+
+  try {
+    const { email, password } = validation.data;
+    if (!(await loginController(email, password, headers))) {
+      return NextResponse.json({ success: false, message: 'Invalid credentials.' }, { status: 401, headers });
+    }
+    return NextResponse.json({ success: true, message: 'Login successful.' }, { headers });
+  } catch {
+    return NextResponse.json({ success: false, message: 'Login unavailable.' }, { status: 500, headers });
   }
 }

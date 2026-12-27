@@ -1400,6 +1400,22 @@ The application shall implement the following security requirements.
 | SEC-006 | Public users shall not have access to CMS routes.                      |
 | SEC-007 | Database access shall follow Row Level Security (RLS).                 |
 
+## 14.1 TASK 10B Closeout — CLOSED — CONDITIONALLY READY
+
+- **10A-02 — CMS authorization:** Protected CMS layout verifies Supabase identity and current `admin_users` membership on a fresh server render. Hero PUT uses the shared `verifyAdmin` guard; protected APIs retain their authorization checks.
+- **10A-03 — Login session protection:** Login returns only `success` and `message`, with `Cache-Control: no-store`. Session cookie writes are staged until admin membership is verified; rejected logins do not publish newly issued credentials.
+- **10A-09 — Session lifecycle:** Proxy preserves refreshed session cookies and SDK cache headers on the final response, including redirects. Logout returns an error if sign-out fails; the UI shows an error and stays on the current page on HTTP or network failure.
+
+**Verification evidence (not rerun at closeout):**
+
+- **Mocked regressions:** 14/14 passed; baseline was 12 failures and 2 passes. Run `node --import tsx --test tests/auth.test.cjs`. Authenticated non-admin `PUT /api/settings` returned 403 before body parsing or mutation in the mocked test only.
+- **Static and local checks:** TypeScript, production build with a loopback database fixture, and implementation diff check passed. ESLint had 0 errors and 2 pre-existing warnings. Targeted source review found no additional confirmed defects.
+- **User-confirmed live browser QA:** 15/15 passed. Anonymous access redirected without showing protected content; existing admin login succeeded with a minimal response body and `no-store`. Dashboard, Hero, and Settings navigation worked. Hard refresh preserved the session. Logout succeeded and direct protected access redirected back to login.
+
+**Carry forward to TASK 10E:** Live authenticated non-admin `PUT /api/settings` remains blocked until an authorized non-admin session is available; verify 403 and unchanged data. Verify actual token rotation, client navigation after admin membership revocation, and live logout failure handling. Session persistence is not proof of token rotation. Backup restoration and isolated Prisma migration replay remain untested.
+
+**Open release blockers:** 10A-01 (Next.js dependency advisories), 10A-10 (Supabase grants and RLS verification), and 10A-11 (remaining dependency advisories). This closeout does not establish production security readiness.
+
 ---
 
 # 15. Performance Requirements

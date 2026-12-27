@@ -1,7 +1,9 @@
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 
-export async function createClient() {
+type CookieWrite = (apply: () => void, headers: Record<string, string>) => void;
+
+export async function createClient(onCookieWrite?: CookieWrite) {
   const cookieStore = await cookies();
 
   return createServerClient(
@@ -12,13 +14,18 @@ export async function createClient() {
         getAll() {
           return cookieStore.getAll();
         },
-        setAll(cookiesToSet) {
+        setAll(cookiesToSet, headers) {
+          const apply = () => {
+            cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+          };
+          if (onCookieWrite) {
+            onCookieWrite(apply, headers);
+            return;
+          }
           try {
-            cookiesToSet.forEach(({ name, value, options }) => {
-              cookieStore.set(name, value, options);
-            });
+            apply();
           } catch {
-            // Server Components cannot set cookies directly.
+            // Server Components cannot set cookies. Proxy handles their refresh.
           }
         },
       },

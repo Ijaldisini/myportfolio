@@ -6,8 +6,6 @@ import {
 } from '@/controllers/hero.controller';
 import { heroSchema } from '@/validations/hero.validation';
 import { verifyAdmin } from '@/lib/auth/admin';
-import { createClient } from '@/lib/supabase/server';
-import { prisma } from '@/lib/prisma/client';
 
 export async function GET() {
   const hero = await getHeroController();
@@ -47,30 +45,8 @@ export async function POST(request: NextRequest) {
 
 export async function PUT(request: NextRequest) {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      return NextResponse.json(
-        { success: false, message: 'Unauthorized' },
-        { status: 401 },
-      );
-    }
-
-    const adminUser = await prisma.adminUser.findUnique({
-      where: { supabaseUserId: user.id },
-      select: { id: true },
-    });
-
-    if (!adminUser) {
-      return NextResponse.json(
-        { success: false, message: 'Forbidden: Admin access required' },
-        { status: 403 },
-      );
-    }
+    const auth = await verifyAdmin();
+    if (auth.response) return auth.response;
 
     let body;
     try {

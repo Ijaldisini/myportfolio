@@ -14,22 +14,22 @@ export function createClient(request: NextRequest) {
         getAll() {
           return request.cookies.getAll();
         },
-        setAll(cookiesToSet) {
+        setAll(cookiesToSet, headers) {
           cookiesToSet.forEach(({ name, value }) => {
             request.cookies.set(name, value);
           });
 
-          response = NextResponse.next({
-            request,
-          });
-
+          const previous = response;
+          response = NextResponse.next({ request });
+          previous.cookies.getAll().forEach((cookie) => response.cookies.set(cookie));
           cookiesToSet.forEach(({ name, value, options }) => {
             response.cookies.set(name, value, options);
           });
+          Object.entries(headers).forEach(([name, value]) => response.headers.set(name, value));
         },
       },
     },
   );
 
-  return { supabase, response };
+  return { supabase, get response() { return response; } };
 }
