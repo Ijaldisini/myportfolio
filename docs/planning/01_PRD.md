@@ -8,7 +8,7 @@
 | ------------ | ---------------- |
 | Project Name | MyPortfolio      |
 | Document ID  | MP-PRD-001       |
-| Version      | 1.1.0            |
+| Version      | 1.2.0            |
 | Status       | Draft for Review          |
 | Author       | Raditya Fahrizal |
 | Created Date | July 2026        |
@@ -23,6 +23,7 @@
 | 0.1.0   | July 2026     | Initial Draft                                    | Raditya Fahrizal |
 | 1.0.0   | July 2026     | Final PRD Approved                               | Raditya Fahrizal |
 | 1.1.0   | December 2026 | Aligned public-page requirements with supplied Figma references | Raditya Fahrizal |
+| 1.2.0   | December 2026 | TASK 10D.2 database and storage security closeout: migration hardening, owner-executed storage policy removal, live catalog verification, checksum consistency, automated and manual QA (22/22), authorized compatibility, anonymous rejection, owner-confirmed cleanup | Raditya Fahrizal |
 
 ---
 
@@ -1665,5 +1666,144 @@ TASK 10D is not complete. MyPortfolio is not release-ready. Residual security ri
 ### Credential Remediation (Owner-Confirmed)
 - Exposed admin session revoked; exposed database password rotated and local connection configuration updated.
 - No credential values, tokens, connection strings, or complete environment contents recorded.
+
+---
+
+# 26. TASK 10D.2 — Final Database Security Verification and Closeout
+
+**Status:** CONDITIONALLY COMPLETE — CONDITIONAL READINESS; NOT UNCONDITIONAL PRODUCTION READY.
+
+## 26.1 Database Audit and Findings
+
+- 16 approved public tables: RLS enabled 16, FORCE RLS 0.
+- Effective anon table privileges: 0/128.
+- Effective authenticated table privileges: 0/128.
+- Effective postgres table privileges: 128/128.
+- Effective service_role table privileges: 128/128.
+- Explicit column ACL count: 0.
+- Postgres schema-specific default ACL remediation verified: tables `{postgres=arwdDxtm/postgres, service_role=arwdDxtm/postgres}`, sequences `{postgres=rwU/postgres, service_role=rwU/postgres}`, functions `{postgres=X/postgres, service_role=X/postgres}`.
+- supabase_admin default ACL entries unchanged (outside approved remediation scope).
+- Residual PUBLIC EXECUTE/USAGE and managed default privileges remain outside approved remediation scope.
+- Finding 10 remediated within approved scope; residual risks documented.
+
+## 26.2 Backup Scope, Structural Verification, and Recovery Limitations
+
+- Fresh backup archive structurally validated.
+- Isolated restoration and migration replay remain untested.
+- Storage object bytes are not backed up.
+- Strict TLS certificate-chain verification unresolved.
+- DIRECT_URL DNS resolution unresolved; Prisma configuration uses DATABASE_URL (session pooler).
+
+## 26.3 Approved Application-Schema Hardening Migration
+
+- Migration `20261227213000_hardening_public_objects` applied successfully.
+- Four migrations total: all with `finished_at` populated, `rolled_back_at` null.
+- Migration checksums verified (SHA-256 on raw bytes, all 4 match live Prisma checksums exactly).
+- No FORCE RLS applied.
+- No storage policy changes in migration.
+- No global default revocations.
+- Migration file uncommitted in git (untracked).
+
+## 26.4 Owner-Executed Storage Policy Removal
+
+- Owner removed `Allow upload portfolio` INSERT policy via Supabase Dashboard Storage Policies interface (successful deletion notification).
+- `Allow read portfolio` SELECT policy retained (PERMISSIVE, SELECT, roles public, USING bucket_id='portfolio', WITH CHECK null).
+- No other storage policy changes authorized.
+- storage.objects RLS enabled, FORCE disabled.
+- No unexpected storage write policies remain.
+- certificates, cv, and portfolio buckets remain public with null file_size_limit and null allowed_mime_types.
+
+## 26.5 Live Catalog Verification
+
+- 16 public tables: RLS enabled 16, FORCE RLS 0.
+- Effective anon/authenticated table privileges: 0/128 each.
+- Effective postgres/service_role table privileges: 128/128 each.
+- Explicit column ACL count: 0.
+- storage.objects RLS enabled, FORCE disabled.
+- Direct anonymous storage upload rejected with HTTP 403 in all three buckets (portfolio, certificates, cv) — RLS violation "new row violates row-level security policy".
+- Anonymous CMS image upload rejected with HTTP 401 (POST /api/upload).
+- Anonymous CMS CV upload rejected with HTTP 401 (POST /api/cv).
+
+## 26.6 Migration Checksum Consistency
+
+All four migration checksums match exactly between live Prisma and local SHA-256:
+
+| Migration | Match |
+|---|---|
+| `0_init` | yes |
+| `20261227000000_add_site_settings` | yes |
+| `20261227000001_enforce_site_settings_singleton` | yes |
+| `20261227213000_hardening_public_objects` | yes |
+
+No applied migration modified. No `migrate resolve` or redeploy executed.
+
+## 26.7 Automated and Manual QA Results
+
+**Automated regression (not rerun at closeout):** 103/103 passed.
+- auth.test.cjs: 20/20
+- cv-security.test.cjs: 16/16
+- input-security.test.cjs: 14/14
+- public-api.test.cjs: 9/9
+- server-config.test.cjs: 12/12
+- task-10d-env.test.cjs: 19/19
+- task-10d-headers.test.cjs: 1/1
+- task-10d.test.cjs: 12/12
+
+**Static checks (not rerun at closeout):** TypeScript exit 0; ESLint 0 errors, 2 pre-existing warnings (react-hooks/incompatible-library); production build exit 0 (37/37 static pages).
+
+**Manual QA:** 22/22 passed.
+- Previous 16/16: public-page, CMS-read, login/logout, and download checks.
+- Final 6/6: CMS Settings write/persistence/restoration, authorized image upload, authorized PDF/CV upload, public CV visibility and download, disposable CV deletion, disposable image cleanup.
+
+**Live verification (agent-executed):** Server reachability (200), GET /api/cv public read (200), public CV PDF download (200), anonymous upload rejection (401 x2), direct anon storage upload rejection (403 x3).
+
+## 26.8 Authorized Application Compatibility
+
+Owner-confirmed live browser QA:
+- CMS Settings write, persistence, and restoration: PASS.
+- Authorized image upload: PASS.
+- Authorized PDF/CV upload: PASS.
+- Public CV visibility and download: PASS.
+- Disposable CV deletion: PASS.
+- Disposable image cleanup: PASS.
+
+Authorized application compatibility verified via owner-reported live browser evidence.
+
+## 26.9 Anonymous Upload Rejection
+
+- POST /api/upload (anonymous): 401 Unauthorized.
+- POST /api/cv (anonymous): 401 Unauthorized.
+- Direct anon storage upload — portfolio: 403 RLS violation.
+- Direct anon storage upload — certificates: 403 RLS violation.
+- Direct anon storage upload — cv: 403 RLS violation.
+
+## 26.10 Owner-Confirmed Fixture Cleanup
+
+- Disposable CV row and storage object removed (owner-confirmed).
+- Disposable image object removed from portfolio bucket (owner-confirmed).
+- No residual disposable fixtures remain (owner-confirmed).
+- Fixture absence not independently verified by database or storage catalog queries.
+
+## 26.11 Remaining Limitations and Release Verification Requirements
+
+Retain as outstanding (carry into TASK 10E):
+- Strict TLS certificate-chain verification unresolved.
+- DIRECT_URL DNS resolution unresolved.
+- Isolated backup restoration and migration replay untested.
+- Storage object bytes not backed up.
+- Authenticated non-admin direct storage upload test blocked (no authorized non-admin session).
+- Live authenticated untrusted-origin upload rejection unverified.
+- Independent fixture absence verification not performed (owner-confirmed only).
+- Data API remains enabled.
+- Managed supabase_admin defaults and residual PUBLIC privileges remain outside approved scope.
+- Bucket-level MIME and size restrictions unchanged (null limits).
+- Earlier migration execution skipped some requested preflight corrections.
+- Remaining Prisma dependency advisories from TASK 10D.1.
+- Shared contact rate limiting and hosting ingress constraints remain for TASK 10D.3.
+- Do not claim unconditional production readiness.
+
+**Final TASK 10D.2 status:** CONDITIONALLY COMPLETE.
+
+---
 
 # End of Document
