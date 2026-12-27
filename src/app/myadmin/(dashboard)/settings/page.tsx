@@ -214,7 +214,7 @@ export default function SettingsAdminPage() {
       });
       const result = await res.json();
       if (!res.ok) throw new Error(result.message || 'Update failed');
-      setNotice('CV updated successfully.');
+      setNotice(result.warning ? `CV updated successfully. ${result.warning}` : 'CV updated successfully.');
       setEditTarget(null);
       setEditFileName('');
       setEditFile(null);

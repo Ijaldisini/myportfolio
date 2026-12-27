@@ -1,13 +1,6 @@
 import { z } from 'zod';
 
-const isValidHttpUrl = (value: string) => {
-  try {
-    const url = new URL(value);
-    return url.protocol === 'http:' || url.protocol === 'https:';
-  } catch {
-    return false;
-  }
-};
+import { isValidHttpUrl } from './http-url';
 
 const toNullableTrimmed = (value: unknown) => {
   if (typeof value !== 'string') return value;

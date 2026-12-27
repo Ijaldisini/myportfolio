@@ -47,11 +47,11 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
       success: true,
       data,
     });
-  } catch (error: unknown) {
+  } catch {
     return NextResponse.json(
       {
         success: false,
-        message: error instanceof Error ? error.message : 'Failed to fetch experience.',
+        message: 'Failed to fetch experience.',
       },
       { status: 500 },
     );

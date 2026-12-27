@@ -1,19 +1,20 @@
 import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
 
+import { BodyError, boundedJson } from '@/lib/bounded-body';
+import { contactSchema } from '@/validations/contact.validation';
+
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const { name, email, message } = body;
-
-    // Basic validation
-    if (!name || !email || !message) {
+    const parsed = contactSchema.safeParse(await boundedJson(request, 32 * 1024));
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: 'Name, email, and message are required.' },
+        { error: 'Enter a valid name, email, and message.' },
         { status: 400 }
       );
     }
 
+    const { name, email, message } = parsed.data;
     const apiKey = process.env.RESEND_API_KEY;
     if (!apiKey) {
       console.error('RESEND_API_KEY is not configured in environment variables.');
@@ -69,7 +70,7 @@ export async function POST(request: Request) {
     });
 
     if (emailResponse.error) {
-      console.error('Resend API Error:', emailResponse.error);
+      console.error('Contact email delivery failed.');
       return NextResponse.json(
         { error: 'Unable to send your message. Please try again later.' },
         { status: 500 }
@@ -81,7 +82,10 @@ export async function POST(request: Request) {
       { status: 200 }
     );
   } catch (error: unknown) {
-    console.error('Contact API error:', error);
+    if (error instanceof BodyError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
+    console.error('Contact submission failed.');
     return NextResponse.json(
       { error: 'Unable to send your message. Please try again later.' },
       { status: 500 }

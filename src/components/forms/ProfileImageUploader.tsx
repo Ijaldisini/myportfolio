@@ -49,7 +49,7 @@ export default function ProfileImageUploader({ value, onChange }: Props) {
       <input
         id="about-profile-image"
         type="file"
-        accept="image/jpeg,image/png,image/webp,image/svg+xml"
+        accept="image/jpeg,image/png,image/webp"
         disabled={uploading}
         onChange={(e) => {
           const file = e.target.files?.[0];

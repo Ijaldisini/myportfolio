@@ -47,11 +47,11 @@ export async function GET(request: Request, { params }: RouteContext) {
       success: true,
       data: skill,
     });
-  } catch (error: unknown) {
+  } catch {
     return NextResponse.json(
       {
         success: false,
-        message: error instanceof Error ? error.message : 'Failed to fetch skill.',
+        message: 'Failed to fetch skill.',
       },
       { status: 500 },
     );

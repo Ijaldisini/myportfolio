@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { httpUrl } from './http-url';
 
 export const projectSchema = z.object({
   categoryId: z.string().uuid(),
@@ -11,11 +12,11 @@ export const projectSchema = z.object({
 
   fullDescription: z.string().trim().min(20),
 
-  thumbnailUrl: z.string().url(),
+  thumbnailUrl: httpUrl,
 
-  githubUrl: z.string().url().nullable().optional(),
+  githubUrl: httpUrl.nullable().optional(),
 
-  demoUrl: z.string().url().nullable().optional(),
+  demoUrl: httpUrl.nullable().optional(),
 
   architecture: z.string().trim().min(3),
 

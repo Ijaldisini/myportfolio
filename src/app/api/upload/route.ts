@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { uploadImageController } from '@/controllers/storage.controller';
 import { verifyAdmin } from '@/lib/auth/admin';
+import { BodyError, boundedFormData } from '@/lib/bounded-body';
 import { ImageUploadError, ImageUploadPurpose } from '@/services/storage.service';
 
 export async function POST(request: Request) {
@@ -9,7 +10,7 @@ export async function POST(request: Request) {
   if (auth.response) return auth.response;
 
   try {
-    const formData = await request.formData();
+    const formData = await boundedFormData(request, 5 * 1024 * 1024 + 64 * 1024);
 
     const file = formData.get('file');
     const rawPurpose = formData.get('purpose');
@@ -37,14 +38,14 @@ export async function POST(request: Request) {
       data: imageUrl,
     });
   } catch (error) {
-    if (error instanceof ImageUploadError) {
+    if (error instanceof ImageUploadError || error instanceof BodyError) {
       return NextResponse.json(
         { success: false, message: error.message },
         { status: error.status },
       );
     }
 
-    console.error('UPLOAD ERROR =>', error);
+    console.error('Image upload failed.');
 
     return NextResponse.json(
       {

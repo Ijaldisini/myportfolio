@@ -528,7 +528,7 @@ This identifier will be referenced by Architecture, Database Design, and API Spe
 | FR-HERO-002 | The administrator shall be able to edit Hero content.               |
 | FR-HERO-003 | The system shall display two CTA buttons.                           |
 | FR-HERO-004 | The system shall display GitHub, LinkedIn, and Instagram shortcuts. |
-| FR-HERO-005 | The primary `Download CV` CTA shall link to the active CV file when one is available. |
+| FR-HERO-005 | The primary `Download CV` CTA shall open a chooser listing all CMS-managed CVs with individual downloads. |
 
 ---
 
@@ -730,7 +730,7 @@ It introduces the portfolio owner, highlights their professional identity, and e
 
 - Title, subtitle, and description cannot be empty.
 - Hero image must be an image file.
-- CTA destinations must resolve to a valid internal path or an available external URL. The Download CV destination resolves to the active CV file.
+- CTA destinations must resolve to a valid internal path or an available external URL. Download CV opens a list of all CMS-managed CVs, newest first with a deterministic tie break.
 - Social links must use valid URLs.
 
 ---
@@ -1153,7 +1153,7 @@ Provide multiple communication channels for visitors, recruiters, and collaborat
 - Contact information is globally managed.
 - Social links appear in Hero and Footer.
 - Email address is clickable.
-- The Hero Download CV CTA is shown when an active CV is available.
+- The Hero Download CV chooser supports multiple published CVs and shows an empty state when none are available.
 - The footer brand name and tagline are managed through Site Settings.
 
 ---
@@ -1286,11 +1286,9 @@ Centralized storage management for all uploaded assets.
 
 ## Supported Files
 
-Images
+New image uploads: JPG/JPEG, PNG, and WEBP. Existing SVG assets remain available.
 
-PDF
-
-SVG
+CV uploads: PDF.
 
 ---
 
@@ -1307,6 +1305,10 @@ SVG
 
 - Images only for image uploads.
 - PDF only for documents.
+- TASK 10D deployment follow-up: verify ingress limits for multipart requests. App caps are 5 MiB per image or 10 MiB per CV, plus 64 KiB of request overhead; upstream limits may be lower.
+- Contact validation does not enforce a distributed sending quota. Configure and verify shared throttling in TASK 10D.
+- Multiple public CVs are intentional. Public responses omit internal timestamps while keeping the fields needed to preview and download each CV.
+- CV storage and database writes are not atomic. Failed storage deletion retains the row for retry; a database failure after storage deletion can temporarily leave a broken link. Failed cleanup after replacement may leave an old public object. No persistent retry queue or automatic orphan recovery is provided; concurrent operations on legacy shared objects can also leave an orphan.
 
 ---
 
@@ -1413,6 +1415,36 @@ The application shall implement the following security requirements.
 - **User-confirmed live browser QA:** 15/15 passed. Anonymous access redirected without showing protected content; existing admin login succeeded with a minimal response body and `no-store`. Dashboard, Hero, and Settings navigation worked. Hard refresh preserved the session. Logout succeeded and direct protected access redirected back to login.
 
 **Carry forward to TASK 10E:** Live authenticated non-admin `PUT /api/settings` remains blocked until an authorized non-admin session is available; verify 403 and unchanged data. Verify actual token rotation, client navigation after admin membership revocation, and live logout failure handling. Session persistence is not proof of token rotation. Backup restoration and isolated Prisma migration replay remain untested.
+
+**Open release blockers:** 10A-01 (Next.js dependency advisories), 10A-10 (Supabase grants and RLS verification), and 10A-11 (remaining dependency advisories). This closeout does not establish production security readiness.
+
+---
+
+## 14.2 TASK 10C Closeout — CLOSED — CONDITIONALLY READY
+
+- **10A-04 — PARTIAL (Contact):** Zod input validation, a streamed 32 KiB request limit, malformed JSON rejection, header-injection prevention, HTML escaping, fixed sender and recipient addresses, and stable errors are implemented. Distributed rate limiting is deferred to TASK 10D. No real test emails were sent.
+- **10A-05 — PASS (Local Verification):** `GET /api/projects/[id]`, `GET /api/cv`, `GET /api/experience/[id]`, and `GET /api/skills/[id]` return stable public errors. Detail routes validate UUIDs and distinguish malformed identifiers, missing records, and internal failures. Tested failures did not disclose raw exceptions.
+- **10A-06 — PASS (Local Verification):** Multiple publicly downloadable CVs are intentional, not a security defect. The multi-CV modal, individual downloads, deterministic newest-first ordering, minimal public metadata, and protected admin management are preserved. Failed storage deletion retains the database row; retry can proceed if the object is already absent. Conditional database mutations protect against a concurrent replacement. If replacement succeeds but old-object cleanup fails, the new CV remains available and the CMS shows a warning. Database and storage operations are not atomic, and orphan recovery is not guaranteed.
+- **10A-07 — PASS (Local Verification):** HTTP(S) and managed storage origin and bucket validation are implemented. Supported external links and legitimate local asset paths remain valid. No existing stored URLs were rewritten.
+- **10A-08 — PASS (Local Verification):** Admin authorization precedes parsing. Multipart requests and files are bounded; MIME, extension, and signature checks run before storage. New SVG uploads are rejected; existing SVG assets are preserved. JPG/JPEG, PNG, WEBP, and CV PDFs remain supported. These checks do not establish complete malware detection or deployment ingress protection.
+
+**Verification evidence (not rerun at closeout):**
+
+- **Mocked automated regressions:** 51/51 passed: 37/37 TASK 10C and 14/14 existing TASK 10B authentication tests. RED runs reproduced contact validation, error disclosure, CV cleanup, URL validation, and upload defects; the final suite passed after the fixes.
+- **Static checks:** TypeScript and `git diff --check` passed. ESLint reported 0 errors and 2 pre-existing warnings.
+- **Build:** Production build passed using a safe loopback database fixture. This was not live runtime verification.
+- **Project-owner-confirmed live browser QA: 17/17 passed.**
+  - **Public CV (5/5):** Download CV button worked; all available CVs appeared; newest-first ordering worked; individual downloads worked; the mobile modal displayed correctly.
+  - **Contact form (3/3):** Form displayed correctly; empty fields and invalid email were rejected.
+  - **Admin CV management (4/4):** Settings loaded after login; all existing CVs remained visible; preview/download worked; edit and delete dialogs opened and could be cancelled.
+  - **Image upload and portfolio (5/5):** Hero and About pickers excluded SVG; Project and Certificate pickers excluded SVG; JPG, PNG, and WEBP remained selectable; existing images and assets rendered correctly; social, project, and certificate links worked.
+  - Browser QA did not exercise successful email delivery, live uploads, CV replacement/deletion, or storage failure recovery. File picker checks did not verify server-side upload enforcement.
+
+**Carry forward to TASK 10D:** Configure and verify reliable distributed contact rate limiting, subject to platform and plan support. Verify deployment ingress request limits and reconcile them with application caps: 5 MiB per image and 10 MiB per CV PDF, plus 64 KiB multipart overhead. All other TASK 10D scope remains unchanged.
+
+**Carry forward to TASK 10E:** Preserve every verification item in §14.1. Verify live contact delivery and abuse controls with approved safe fixtures. Verify live uploads and CV mutations with authorized isolated fixtures, including storage deletion retry and replacement partial-failure recovery. Review existing public storage URL exposure and orphan recovery limitations.
+
+**Residual CV risks:** A database failure after storage deletion can leave a broken link until retry. Failed replacement cleanup can leave an old public object. Concurrent deletion of legacy records that share an object can leave an orphan. An ambiguous database response can report replacement failure after commit; admins should reload and inspect the current CV before retrying. No persistent orphan recovery queue exists.
 
 **Open release blockers:** 10A-01 (Next.js dependency advisories), 10A-10 (Supabase grants and RLS verification), and 10A-11 (remaining dependency advisories). This closeout does not establish production security readiness.
 

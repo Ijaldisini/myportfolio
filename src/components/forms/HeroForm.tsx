@@ -307,7 +307,7 @@ export default function HeroForm() {
         <input
           id="hero-image-file"
           type="file"
-          accept="image/jpeg,image/png,image/webp,image/svg+xml"
+          accept="image/jpeg,image/png,image/webp"
           disabled={uploading || isSubmitting}
           onChange={(e) => {
             const file = e.target.files?.[0];

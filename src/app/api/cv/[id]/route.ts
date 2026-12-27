@@ -7,7 +7,8 @@ import {
   updateCvController,
 } from '@/controllers/cv.controller';
 import { verifyAdmin } from '@/lib/auth/admin';
-import { CvUploadError, uploadCvFile, deleteCvFile } from '@/services/cv.service';
+import { BodyError, boundedFormData } from '@/lib/bounded-body';
+import { cleanupRetiredCvFile, CvUploadError, uploadCvFile } from '@/services/cv.service';
 
 interface RouteContext {
   params: Promise<{
@@ -18,7 +19,11 @@ interface RouteContext {
 const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function errorStatus(error: unknown): number {
-  return error instanceof CvUploadError ? error.status : 400;
+  return error instanceof CvUploadError || error instanceof BodyError ? error.status : 500;
+}
+
+function recordChanged(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2025';
 }
 
 export async function GET(request: NextRequest, { params }: RouteContext) {
@@ -46,13 +51,18 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
     return NextResponse.json({
       success: true,
       data: {
-        ...existing,
+        id: existing.id,
+        fileName: existing.fileName,
+        fileUrl: existing.fileUrl,
         fileSize: existing.fileSize != null ? Number(existing.fileSize) : null,
+        uploadedAt: existing.uploadedAt,
+        createdAt: existing.createdAt,
+        updatedAt: existing.updatedAt,
       },
     });
-  } catch (error: unknown) {
+  } catch {
     return NextResponse.json(
-      { success: false, message: error instanceof Error ? error.message : 'Failed to fetch CV.' },
+      { success: false, message: 'Failed to fetch CV.' },
       { status: 500 },
     );
   }
@@ -80,7 +90,7 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
       );
     }
 
-    const formData = await request.formData();
+    const formData = await boundedFormData(request, 10 * 1024 * 1024 + 64 * 1024);
     const rawFileName = formData.get('fileName');
     const fileName = typeof rawFileName === 'string' ? rawFileName.trim() : undefined;
     const rawFile = formData.get('file');
@@ -108,36 +118,26 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
       newSize = uploaded.fileSize;
     }
 
+    const update = { fileName, fileUrl: newUrl, fileSize: newSize, previousFileUrl: newUrl ? existing.fileUrl : undefined };
     let result;
     try {
-      result = await updateCvController(id, {
-        fileName,
-        fileUrl: newUrl,
-        fileSize: newSize,
-      });
+      result = await updateCvController(id, update);
     } catch (updateError) {
-      // DB update failed: remove the newly uploaded orphan object.
-      if (newUrl) {
-        const cleanup = await deleteCvFile(newUrl);
-        if (!cleanup.success) {
-          console.error('Orphan CV cleanup failed after update error: %s', cleanup.error);
-        }
-      }
+      // A transport error can follow a committed write. Only remove an unreferenced upload.
+      if (newUrl) await cleanupRetiredCvFile(newUrl);
       throw updateError;
     }
 
     // Delete old storage object only after DB update succeeded.
-    if (newUrl && existing.fileUrl && existing.fileUrl !== newUrl) {
-      const cleanup = await deleteCvFile(existing.fileUrl);
-      if (!cleanup.success) {
-        console.error('Old CV cleanup failed for CV %s: %s', id, cleanup.error);
-      }
-    }
+    const warning = newUrl && existing.fileUrl && existing.fileUrl !== newUrl
+      ? await cleanupRetiredCvFile(existing.fileUrl)
+      : undefined;
 
     revalidatePath('/');
     return NextResponse.json({
       success: true,
       message: 'CV updated successfully.',
+      ...(warning ? { warning } : {}),
       data: {
         ...result,
         fileSize: result.fileSize != null ? Number(result.fileSize) : null,
@@ -145,8 +145,11 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
     });
   } catch (error: unknown) {
     return NextResponse.json(
-      { success: false, message: error instanceof Error ? error.message : 'Failed to update CV.' },
-      { status: errorStatus(error) },
+      { success: false, message: recordChanged(error)
+        ? 'CV changed or was deleted; reload before trying again.'
+        : error instanceof BodyError || (error instanceof CvUploadError && error.status < 500)
+          ? error.message : 'Failed to update CV.' },
+      { status: recordChanged(error) ? 409 : errorStatus(error) },
     );
   }
 }
@@ -165,14 +168,6 @@ export async function DELETE(request: NextRequest, { params }: RouteContext) {
       );
     }
 
-    const existing = await getCvByIdController(id);
-    if (!existing) {
-      return NextResponse.json(
-        { success: false, message: 'CV not found.' },
-        { status: 404 },
-      );
-    }
-
     await deleteCvController(id);
 
     revalidatePath('/');
@@ -181,9 +176,11 @@ export async function DELETE(request: NextRequest, { params }: RouteContext) {
       message: 'CV deleted successfully.',
     });
   } catch (error: unknown) {
+    const changed = recordChanged(error);
     return NextResponse.json(
-      { success: false, message: error instanceof Error ? error.message : 'Failed to delete CV.' },
-      { status: 500 },
+      { success: false, message: changed ? 'CV changed or was deleted; reload before trying again.'
+        : error instanceof CvUploadError ? error.message : 'Failed to delete CV.' },
+      { status: changed ? 409 : errorStatus(error) },
     );
   }
 }

@@ -5,7 +5,8 @@ import {
   getCvController,
 } from '@/controllers/cv.controller';
 import { verifyAdmin } from '@/lib/auth/admin';
-import { CvUploadError, uploadCvFile, deleteCvFile } from '@/services/cv.service';
+import { BodyError, boundedFormData } from '@/lib/bounded-body';
+import { cleanupRetiredCvFile, CvUploadError, uploadCvFile } from '@/services/cv.service';
 
 export async function GET(request: NextRequest) {
   try {
@@ -25,16 +26,16 @@ export async function GET(request: NextRequest) {
       fileName: cv.fileName,
       fileUrl: cv.fileUrl,
       fileSize: cv.fileSize != null ? Number(cv.fileSize) : null,
-      uploadedAt: cv.uploadedAt,
-      ...(isAdmin ? { createdAt: cv.createdAt, updatedAt: cv.updatedAt } : {}),
+      ...(isAdmin ? { uploadedAt: cv.uploadedAt, createdAt: cv.createdAt, updatedAt: cv.updatedAt } : {}),
     }));
 
     return NextResponse.json({ success: true, data });
-  } catch (error: unknown) {
+  } catch {
+    console.error('CV metadata lookup failed.');
     return NextResponse.json(
       {
         success: false,
-        message: error instanceof Error ? error.message : 'Failed to fetch CV metadata.',
+        message: 'Failed to fetch CV metadata.',
       },
       { status: 500 },
     );
@@ -46,9 +47,9 @@ export async function POST(request: NextRequest) {
   if (auth.response) return auth.response;
 
   try {
-    const formData = await request.formData();
-    const file = formData.get('file') as File | null;
-    if (!file) {
+    const formData = await boundedFormData(request, 10 * 1024 * 1024 + 64 * 1024);
+    const file = formData.get('file');
+    if (!(file instanceof File)) {
       return NextResponse.json(
         { success: false, message: 'No file provided.' },
         { status: 400 },
@@ -62,11 +63,8 @@ export async function POST(request: NextRequest) {
     try {
       created = await createCvController(result);
     } catch (createError) {
-      // DB creation failed: remove the newly uploaded orphan object.
-      const cleanup = await deleteCvFile(result.fileUrl);
-      if (!cleanup.success) {
-        console.error('Orphan CV cleanup failed after create error: %s', cleanup.error);
-      }
+      // A failed response does not prove the database write did not commit.
+      await cleanupRetiredCvFile(result.fileUrl);
       throw createError;
     }
     return NextResponse.json({
@@ -81,9 +79,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        message: error instanceof Error ? error.message : 'Failed to save CV metadata.',
+        message: error instanceof BodyError || (error instanceof CvUploadError && error.status < 500)
+          ? error.message : 'Failed to save CV metadata.',
       },
-      { status: error instanceof CvUploadError ? error.status : 400 },
+      { status: error instanceof CvUploadError || error instanceof BodyError ? error.status : 500 },
     );
   }
 }

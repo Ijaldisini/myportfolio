@@ -73,7 +73,7 @@ const toDateInputValue = (value?: string | null): string => {
   return match?.[0] ?? '';
 };
 
-const SUPPORTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'];
+const SUPPORTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
 const projectFieldLabels: Record<string, string> = {
@@ -435,7 +435,7 @@ export default function ProjectsAdminPage() {
   const handleThumbnailChange = (file: File | null) => {
     if (!file) return;
     if (!SUPPORTED_IMAGE_TYPES.includes(file.type)) {
-      setFormError('Choose a JPG, PNG, WEBP, or SVG image.');
+      setFormError('Choose a JPG, PNG, or WEBP image.');
       if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
@@ -815,12 +815,12 @@ export default function ProjectsAdminPage() {
                         ) : (
                           <span className="text-sm font-medium text-slate-100">Drag & drop image or click to browse</span>
                         )}
-                        <span className="text-xs text-slate-500">PNG, JPG, WEBP, SVG up to 5 MB</span>
+                        <span className="text-xs text-slate-500">PNG, JPG, WEBP up to 5 MB</span>
                       </span>
                       <input
                         id="project-thumbnail-file"
                         type="file"
-                        accept="image/jpeg,image/png,image/webp,image/svg+xml"
+                        accept="image/jpeg,image/png,image/webp"
                         ref={fileInputRef}
                         aria-required="true"
                         aria-invalid={Boolean(fieldErrors.thumbnailUrl)}
