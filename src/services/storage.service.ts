@@ -1,4 +1,5 @@
 import { deleteObject, extractObjectPath, uploadImage } from '@/repositories/storage.repository';
+import { UPLOAD_FILE_MAX_BYTES } from '@/lib/upload-limits';
 
 export class ImageUploadError extends Error {
   constructor(message: string, readonly status: number) {
@@ -19,7 +20,6 @@ const certificateImageTypeExtensions: Record<string, string> = {
   'image/png': 'png',
   'image/webp': 'webp',
 };
-const maxImageSize = 5 * 1024 * 1024;
 
 export function validateImageUpload(file: File, purpose: ImageUploadPurpose = 'image'): string {
   const allowedTypes = purpose === 'certificate-image' ? certificateImageTypeExtensions : imageTypeExtensions;
@@ -33,8 +33,8 @@ export function validateImageUpload(file: File, purpose: ImageUploadPurpose = 'i
     );
   }
 
-  if (file.size > maxImageSize) {
-    throw new ImageUploadError('Image must be 5 MB or smaller.', 413);
+  if (file.size > UPLOAD_FILE_MAX_BYTES) {
+    throw new ImageUploadError('Image must be 4 MiB or smaller.', 413);
   }
 
   const fileExtension = file.name.split('.').pop()?.toLowerCase();

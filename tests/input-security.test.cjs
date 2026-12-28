@@ -63,11 +63,41 @@ test('upload rejects SVG, extension mismatch, unsupported MIME and bad signature
   }
   assert.equal(uploads, 0);
 });
-test('upload rejects oversized multipart streams and files', async () => {
-  const request = new Request('https://example.test/api/upload', { method: 'POST', headers: { origin: 'https://example.test', 'content-type': 'multipart/form-data; boundary=x' }, body: 'x'.repeat(6 * 1024 * 1024) });
-  assert.equal((await upload(request)).status, 413);
-  assert.equal((await upload(image('a.png', 'image/png', new Uint8Array(5 * 1024 * 1024 + 1)))).status, 413);
-  assert.equal(uploads, 0);
+test('image file limit accepts exactly 4 MiB and rejects one byte more', async () => {
+  const before = uploads;
+  for (const [size, expected] of [[4194304, 200], [4194305, 413]]) {
+    const bytes = new Uint8Array(size);
+    bytes.set([137, 80, 78, 71, 13, 10, 26, 10]);
+    assert.equal((await upload(image('test.png', 'image/png', bytes))).status, expected);
+  }
+  assert.equal(uploads, before + 1);
+});
+
+test('multipart limit counts streamed bytes with missing or misleading length', async () => {
+  const prefix = Buffer.from('--x\r\nContent-Disposition: form-data; name="file"; filename="a.jpg"\r\nContent-Type: image/jpeg\r\n\r\n');
+  const suffix = Buffer.from('\r\n--x\r\nContent-Disposition: form-data; name="padding"\r\n\r\n');
+  const end = Buffer.from('\r\n--x--\r\n');
+  const before = uploads;
+  for (const length of [undefined, '1']) {
+    for (const [size, expected] of [[4259840, 200], [4259841, 413]]) {
+      const padding = Buffer.alloc(size - prefix.length - suffix.length - end.length - 3, 97);
+      const chunks = [prefix, Uint8Array.of(255, 216, 255), suffix, padding, end];
+      const body = new ReadableStream({ pull(controller) {
+        if (chunks.length) controller.enqueue(chunks.shift());
+        else controller.close();
+      } });
+      const headers = { origin: 'https://example.test', 'content-type': 'multipart/form-data; boundary=x' };
+      if (length) headers['content-length'] = length;
+      const request = new Request('https://example.test/api/upload', { method: 'POST', headers, body, duplex: 'half' });
+      assert.equal((await upload(request)).status, expected);
+    }
+  }
+  assert.equal(uploads, before + 2);
+});
+
+test('image upload rejects foreign origin without reading body', async () => {
+  const request = { url: 'https://example.test/api/upload', headers: new Headers({ origin: 'https://foreign.test' }), get body() { assert.fail('body read'); } };
+  assert.equal((await upload(request)).status, 403);
 });
 test('upload accepts permitted PNG, JPG/JPEG and WEBP with mocked storage', async () => {
   const before = uploads;

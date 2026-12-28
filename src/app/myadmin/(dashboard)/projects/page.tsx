@@ -1,5 +1,7 @@
 'use client';
 
+import { UPLOAD_FILE_MAX_BYTES } from '@/lib/upload-limits';
+import { isImageUploadData, readUploadResponse } from '@/lib/upload-response';
 import Image from 'next/image';
 import { useState, useEffect, useRef, useCallback } from 'react';
 
@@ -74,7 +76,6 @@ const toDateInputValue = (value?: string | null): string => {
 };
 
 const SUPPORTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
 const projectFieldLabels: Record<string, string> = {
   categoryId: 'Kategori',
@@ -439,8 +440,8 @@ export default function ProjectsAdminPage() {
       if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
-    if (file.size > MAX_IMAGE_SIZE) {
-      setFormError('Image must be 5 MB or smaller.');
+    if (file.size > UPLOAD_FILE_MAX_BYTES) {
+      setFormError('Image must be 4 MiB or smaller.');
       if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
@@ -491,10 +492,7 @@ export default function ProjectsAdminPage() {
           body: uploadFormData,
         });
 
-        const uploadData = await uploadRes.json();
-        if (!uploadRes.ok || !uploadData.success) {
-          throw new Error(uploadData.message || 'Failed to upload thumbnail.');
-        }
+        const uploadData = await readUploadResponse(uploadRes, isImageUploadData, 'Failed to upload thumbnail.');
         thumbnailUrl = uploadData.data;
       }
 
@@ -815,7 +813,7 @@ export default function ProjectsAdminPage() {
                         ) : (
                           <span className="text-sm font-medium text-slate-100">Drag & drop image or click to browse</span>
                         )}
-                        <span className="text-xs text-slate-500">PNG, JPG, WEBP up to 5 MB</span>
+                        <span className="text-xs text-slate-500">PNG, JPG, WEBP up to 4 MiB</span>
                       </span>
                       <input
                         id="project-thumbnail-file"

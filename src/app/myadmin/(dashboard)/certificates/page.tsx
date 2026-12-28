@@ -1,5 +1,7 @@
 'use client';
 
+import { UPLOAD_FILE_MAX_BYTES } from '@/lib/upload-limits';
+import { isImageUploadData, readUploadResponse } from '@/lib/upload-response';
 import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -16,7 +18,6 @@ const fieldClassName =
   'mt-2 block w-full rounded-lg border border-white/10 bg-[#111C30] px-4 py-3 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-violet-400 focus:ring-2 focus:ring-violet-400/20 disabled:cursor-not-allowed disabled:opacity-60';
 const labelClassName = 'block text-sm font-medium text-slate-200';
 const allowedImageTypes = ['image/jpeg', 'image/png', 'image/webp'];
-const maxImageSize = 5 * 1024 * 1024;
 
 const toDateInputValue = (value: string): string => {
   const match = value.match(/^\d{4}-\d{2}-\d{2}/);
@@ -267,9 +268,9 @@ export default function CertificatesAdminPage() {
       if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
-    if (file.size > maxImageSize) {
-      setFormError('Ukuran gambar maksimal 5 MB.');
-      setFieldErrors((current) => ({ ...current, certificateImageUrl: 'Ukuran gambar maksimal 5 MB.' }));
+    if (file.size > UPLOAD_FILE_MAX_BYTES) {
+      setFormError('Ukuran gambar maksimal 4 MiB.');
+      setFieldErrors((current) => ({ ...current, certificateImageUrl: 'Ukuran gambar maksimal 4 MiB.' }));
       if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
@@ -307,10 +308,7 @@ export default function CertificatesAdminPage() {
         uploadData.append('file', imageFile);
         uploadData.append('purpose', 'certificate-image');
         const uploadResponse = await fetch('/api/upload', { method: 'POST', body: uploadData });
-        const uploadResult = await uploadResponse.json();
-        if (!uploadResponse.ok || !uploadResult.success || typeof uploadResult.data !== 'string') {
-          throw new Error(uploadResult.message || 'Gagal upload gambar sertifikat.');
-        }
+        const uploadResult = await readUploadResponse(uploadResponse, isImageUploadData, 'Gagal upload gambar sertifikat.');
         certificateImageUrl = uploadResult.data;
       }
 
@@ -492,12 +490,12 @@ export default function CertificatesAdminPage() {
                 <section className="space-y-4">
                   <div className="border-b border-white/10 pb-3">
                     <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-violet-300">02 / Certificate image</h3>
-                    <p className="mt-1 text-sm text-slate-400">JPG, PNG, or WEBP. Maksimum 5 MB.</p>
+                    <p className="mt-1 text-sm text-slate-400">JPG, PNG, or WEBP. Maksimum 4 MiB.</p>
                   </div>
                   <div onDragOver={(event) => event.preventDefault()} onDrop={handleDrop} className="rounded-xl border-2 border-dashed border-white/20 bg-[#111C30]/50 p-4 transition hover:border-violet-400/50 sm:p-5">
                     <label htmlFor="certificate-image-file" className="flex cursor-pointer flex-col items-center gap-2 rounded-lg px-3 py-4 text-center">
                       <span className="text-sm font-medium text-slate-100">Drag & drop artwork or browse files</span>
-                      <span className="text-xs text-slate-500">JPG, PNG, WEBP • up to 5 MB</span>
+                      <span className="text-xs text-slate-500">JPG, PNG, WEBP • up to 4 MiB</span>
                     </label>
                     <input ref={(element) => { fileInputRef.current = element; fieldRefs.current.certificateImageUrl = element; }} id="certificate-image-file" type="file" accept="image/jpeg,image/png,image/webp" aria-required="true" aria-invalid={Boolean(fieldErrors.certificateImageUrl)} aria-describedby={fieldErrors.certificateImageUrl ? 'certificateImageUrl-error' : undefined} className="sr-only" onChange={(event) => selectImage(event.target.files?.[0])} />
                     {displayedPreview && (

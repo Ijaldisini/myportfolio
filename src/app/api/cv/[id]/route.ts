@@ -9,6 +9,7 @@ import {
 } from '@/controllers/cv.controller';
 import { verifyAdmin } from '@/lib/auth/admin';
 import { BodyError, boundedFormData } from '@/lib/bounded-body';
+import { MULTIPART_MAX_BYTES } from '@/lib/upload-limits';
 import { cleanupRetiredCvFile, CvUploadError, uploadCvFile } from '@/services/cv.service';
 
 interface RouteContext {
@@ -93,7 +94,7 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
       );
     }
 
-    const formData = await boundedFormData(request, 10 * 1024 * 1024 + 64 * 1024);
+    const formData = await boundedFormData(request, MULTIPART_MAX_BYTES);
     const rawFileName = formData.get('fileName');
     const fileName = typeof rawFileName === 'string' ? rawFileName.trim() : undefined;
     const rawFile = formData.get('file');

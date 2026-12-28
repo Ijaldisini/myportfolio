@@ -1816,7 +1816,30 @@ Retain as outstanding (carry into TASK 10E):
 - **Runtime:** Basic 5/IP hourly, 20 global hourly and 50 global daily quotas passed; latest blocked reset wins and denials do not write. Concurrent admitted/denied: 5/4 same client, 20/6 distinct, 1/7 at daily 49. Lock visibility, timeout and release passed; injected second-increment and cleanup failures rolled back. Cleanup removed 100 expired rows, skipped locked rows and preserved active rows. Rollback SQL removed only the intended table and dependents in isolation; Prisma history was not edited.
 - **Final checks:** Targeted 27/27; full 130/130; TypeScript passed; ESLint zero errors and two existing warnings; fixture production build 37/37 static pages. All exited 0. Graceful shutdown exited 0; readiness probe exited 2, and the postmaster, listener and disposable workspace were absent.
 - **Gate D and Gate E complete (development only):** Standard Prisma deploy exited 0 after a verified fresh archive. Read-only Gate E verification at `2026-12-28T04:51:21.716Z` used portable `psql` 17.12 over strict TLS and exited 0. Five migration entries matched local raw-byte checksums; all were finished and none rolled back. The new table matched the pinned migration and was empty. All 17 public tables, 544 effective privilege checks, default ACLs and Storage baseline matched. See the [readiness plan](../security/task-10d-3b/readiness-plan.md) for evidence.
-- **TASK 10D.3B conditionally complete:** Production HMAC provisioning, live contact and abuse testing, and deployment remain pending. Actual UTC boundary crossings and backup restoration were not tested. Storage object bytes are excluded from backup. `DIRECT_URL` DNS remains unresolved. Prisma CLI hostname verification is source-qualified; no runtime mismatch test ran. TASK 10D.3C was not started.
+- **TASK 10D.3B conditionally complete:** Production HMAC provisioning, live contact and abuse testing, and deployment remain pending. Actual UTC boundary crossings and backup restoration were not tested. Storage object bytes are excluded from backup. `DIRECT_URL` DNS remains unresolved. Prisma CLI hostname verification is source-qualified; no runtime mismatch test ran. TASK 10D.3C was not started at that handoff.
+
+### TASK 10D.3C — Upload ingress hardening
+
+New image and PDF uploads share a 4 MiB (4,194,304-byte) file cap. The 65,536-byte multipart allowance gives a 4,259,840-byte request cap, 240,160 bytes below the assessed Vercel Hobby function limit. Actual hosted ingress behavior remains pending.
+
+Image upload, CV creation, and CV replacement retain authorization and CSRF checks before body parsing, streamed byte counting, HTTP 413 rejection, and MIME, extension, and signature checks. JPEG, PNG, WEBP, and PDF support are unchanged; new SVG uploads remain unsupported. Storage authorization and CV replacement and deletion safeguards are unchanged. The cap applies only to new uploads, not stored files, public download links, multiple public CVs, or metadata-only edits.
+
+CMS upload coverage: Hero image, About profile image, project thumbnail, certificate image, and CV creation and replacement. Project gallery, Skills, and Tech Stack have no multipart file upload. The CMS checks new file size before submission, handles non-JSON HTTP 413 responses, and rejects invalid success payloads.
+
+**Status: CONDITIONALLY COMPLETE.** Hosted Vercel ingress boundaries and actual platform-generated HTTP 413 behavior remain pending deployment verification on the authorized custom domain.
+
+Automated verification: baseline Node suite 130/130, focused 39/39, and full 139/139 across 11 test files. Local TypeScript, ESLint, and isolated Webpack build exited 0. ESLint reported two existing React Hook Form warnings. The build generated 37/37 static pages using a physical dependency copy, dummy environment values, and the established Node TCP guard. Tracked CRLF-aware diff and new-file whitespace checks passed. All five applied migrations matched their recorded raw SHA-256 values.
+
+Process deviations: The original TDD RED phase was skipped. The recovery client test initially failed to load its not-yet-created helper, not on a behavioral assertion. The earlier in-tree build lacked environment and network isolation controls. No evidence establishes whether it accessed live services. Exact-limit CV creation was verified through owner manual QA, not a dedicated API-level regression test.
+
+**Owner-reported localhost manual QA: 21/21 PASS.**
+
+- **CMS image upload (7/7):** Hero, About profile, project thumbnail, and certificate image each display the 4 MiB limit. A valid image exactly 4 MiB uploaded successfully. A file one byte over was rejected. SVG was rejected.
+- **CMS CV upload (7/7):** CV creation and replacement each display the 4 MiB limit. A valid PDF exactly 4 MiB uploaded successfully. A PDF one byte over was rejected. Oversized replacement preserved the original CV. Metadata-only rename and valid PDF replacement succeeded.
+- **Public compatibility (4/4):** Existing images remained visible. The Download CV modal displayed all CVs. Individual downloads succeeded. The owner reported that existing files larger than 4 MiB remained accessible where available.
+- **Cleanup and session (3/3):** The owner reported deleting only disposable QA files, restoring original data, and confirming original CVs remained available. Logout succeeded and unauthenticated CMS access was denied.
+
+Fixture cleanup and the existence of legacy oversized files were not independently verified.
 
 ---
 

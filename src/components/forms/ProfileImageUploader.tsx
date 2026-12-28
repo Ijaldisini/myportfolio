@@ -1,5 +1,7 @@
 'use client';
 
+import { UPLOAD_FILE_MAX_BYTES } from '@/lib/upload-limits';
+import { isImageUploadData, readUploadResponse } from '@/lib/upload-response';
 import Image from 'next/image';
 import { useState } from 'react';
 
@@ -17,6 +19,10 @@ export default function ProfileImageUploader({ value, onChange }: Props) {
     setUploadError('');
 
     try {
+      if (file.size > UPLOAD_FILE_MAX_BYTES) {
+        setUploadError('Image must be 4 MiB or smaller.');
+        return;
+      }
       const formData = new FormData();
       formData.append('file', file);
 
@@ -25,13 +31,7 @@ export default function ProfileImageUploader({ value, onChange }: Props) {
         body: formData,
       });
 
-      const result = await res.json();
-
-      if (!res.ok || !result.success) {
-        setUploadError(result.message || 'Image upload failed.');
-        return;
-      }
-
+      const result = await readUploadResponse(res, isImageUploadData, 'Image upload failed.');
       onChange(result.data);
     } catch {
       setUploadError('Network error while uploading image.');
@@ -43,7 +43,7 @@ export default function ProfileImageUploader({ value, onChange }: Props) {
   return (
     <div className="space-y-3">
       <label htmlFor="about-profile-image" className="block text-sm font-medium text-slate-200">
-        Profile Image
+        Profile Image (max 4 MiB)
       </label>
 
       <input

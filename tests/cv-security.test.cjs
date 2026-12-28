@@ -227,3 +227,51 @@ test('deletion preserves a file still referenced by another CV', async () => {
   assert.equal(body.warning, undefined);
   assert.deepEqual(events, ['delete', 'revalidate:/']);
 });
+
+function pdfRequest(method, size, name = 'test.pdf', type = 'application/pdf', signature = '%PDF-') {
+  const bytes = new Uint8Array(size);
+  bytes.set(Buffer.from(signature));
+  const form = new FormData();
+  form.set('file', new File([bytes], name, { type }));
+  return new Request(request().url, { method, headers: { origin: 'https://portfolio.example.test' }, body: form });
+}
+
+test('PDF creation and replacement reject one byte over without writes or object changes', async () => {
+  const original = row;
+  assert.equal((await collection.POST(pdfRequest('POST', 4194305))).status, 413);
+  assert.equal((await PUT(pdfRequest('PUT', 4194305), context)).status, 413);
+  assert.deepEqual(events, []);
+  assert.equal(row, original);
+});
+
+test('PDF replacement accepts exactly 4 MiB', async () => {
+  assert.equal((await PUT(pdfRequest('PUT', 4194304), context)).status, 200);
+  assert.equal(row.fileSize, 4194304n);
+  assert.deepEqual(events, ['upload', 'update', 'remove:old.pdf', 'revalidate:/']);
+});
+
+test('PDF validation rejects wrong MIME, extension and signature before writes', async () => {
+  for (const args of [['a.pdf', 'image/png'], ['a.png'], ['a.pdf', 'application/pdf', 'wrong']]) {
+    assert.equal((await collection.POST(pdfRequest('POST', 16, ...args))).status, 415);
+  }
+  assert.deepEqual(events, []);
+});
+
+test('CV creation and replacement enforce auth and CSRF before reading the body', async () => {
+  const input = { url: request().url, headers: new Headers({ origin: 'https://foreign.test' }), get body() { assert.fail('body read'); } };
+  for (const [auth, expected] of [[401, 401], [403, 403], [false, 403]]) {
+    denied = auth;
+    assert.equal((await collection.POST(input)).status, expected);
+    assert.equal((await PUT(input, context)).status, expected);
+  }
+  assert.deepEqual(events, []);
+});
+
+test('legacy oversized CV remains public after a metadata-only rename', async () => {
+  row.fileSize = 5000000n;
+  assert.equal((await PUT(formRequest(false), context)).status, 200);
+  const { data } = await (await collection.GET(request())).json();
+  assert.equal(data[0].fileUrl, `${prefix}old.pdf`);
+  assert.equal(data[0].fileSize, 5000000);
+  assert.deepEqual(events, ['update', 'revalidate:/']);
+});

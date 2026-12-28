@@ -7,6 +7,7 @@ import {
 } from '@/controllers/cv.controller';
 import { verifyAdmin } from '@/lib/auth/admin';
 import { BodyError, boundedFormData } from '@/lib/bounded-body';
+import { MULTIPART_MAX_BYTES } from '@/lib/upload-limits';
 import { cleanupRetiredCvFile, CvUploadError, uploadCvFile } from '@/services/cv.service';
 
 export async function GET(request: NextRequest) {
@@ -50,7 +51,7 @@ export async function POST(request: NextRequest) {
   if (rejected) return rejected;
 
   try {
-    const formData = await boundedFormData(request, 10 * 1024 * 1024 + 64 * 1024);
+    const formData = await boundedFormData(request, MULTIPART_MAX_BYTES);
     const file = formData.get('file');
     if (!(file instanceof File)) {
       return NextResponse.json(

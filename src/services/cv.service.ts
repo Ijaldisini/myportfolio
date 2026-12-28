@@ -1,8 +1,8 @@
 import { validateSupabaseConfig } from '@/lib/env';
 import { managedObjectPath } from '@/lib/managed-storage-url';
+import { UPLOAD_FILE_MAX_BYTES } from '@/lib/upload-limits';
 import { prisma } from '@/lib/prisma/client';
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const CV_BUCKET = 'cv';
 const PDF_SIGNATURE = [0x25, 0x50, 0x44, 0x46, 0x2d]; // %PDF-
 
@@ -20,8 +20,8 @@ async function validatePdf(file: File): Promise<void> {
   if (file.type !== 'application/pdf') {
     throw new CvUploadError('File must be a PDF.', 415);
   }
-  if (file.size > MAX_FILE_SIZE) {
-    throw new CvUploadError('File must be 10 MB or smaller.', 413);
+  if (file.size > UPLOAD_FILE_MAX_BYTES) {
+    throw new CvUploadError('File must be 4 MiB or smaller.', 413);
   }
 
   const fileName = file.name;

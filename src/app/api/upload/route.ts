@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server';
 import { uploadImageController } from '@/controllers/storage.controller';
 import { verifyAdmin } from '@/lib/auth/admin';
 import { BodyError, boundedFormData } from '@/lib/bounded-body';
+import { MULTIPART_MAX_BYTES } from '@/lib/upload-limits';
 import { ImageUploadError, ImageUploadPurpose } from '@/services/storage.service';
 
 export async function POST(request: Request) {
@@ -13,7 +14,7 @@ export async function POST(request: Request) {
   if (rejected) return rejected;
 
   try {
-    const formData = await boundedFormData(request, 5 * 1024 * 1024 + 64 * 1024);
+    const formData = await boundedFormData(request, MULTIPART_MAX_BYTES);
 
     const file = formData.get('file');
     const rawPurpose = formData.get('purpose');
