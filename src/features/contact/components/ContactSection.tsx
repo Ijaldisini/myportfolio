@@ -85,6 +85,15 @@ export function ContactSection({ contactInfo }: ContactSectionProps) {
       const apiResult = await response.json();
 
       if (!response.ok) {
+        if (response.status === 429) {
+          const retryAfter = response.headers.get('Retry-After');
+          const msg = retryAfter
+            ? `Too many requests. Please try again in ${retryAfter} seconds.` : 'Too many requests. Please try again later.';
+          throw new Error(msg);
+        }
+        if (response.status === 503) {
+          throw new Error('Service temporarily unavailable. Please try again later.');
+        }
         throw new Error(apiResult.error || 'Failed to send message. Please try again.');
       }
 

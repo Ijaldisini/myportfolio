@@ -9,6 +9,7 @@ Module._load = function (id, ...args) {
   if (id === 'resend') return { Resend: class { emails = { send: async (data) => { sent.push(data); return { data: { id: 'fixture' } }; } }; } };
   if (id === '@/lib/auth/admin') return { verifyAdmin: async () => status ? { response: new Response(null, { status }) } : {} };
   if (id === '@/repositories/storage.repository') return { uploadImage: async () => { uploads++; return 'https://example.test/image'; } };
+  if (id === '@/lib/prisma/client') return { prisma: { $transaction: async (fn) => fn({ $executeRaw: async () => 0, $queryRaw: async (sql) => { const s = String(sql); if (s.includes('extract(epoch FROM clock_timestamp())')) return [{ now: Date.now() }]; return [{ count: 0 }]; } }), $executeRaw: async () => 0 } };
   return original.call(this, id, ...args);
 };
 const contact = require('../src/app/api/contact/route.ts').POST;
@@ -21,7 +22,7 @@ const { projectSchema } = require('../src/validations/project.validation.ts');
 Module._load = original;
 // Never allow network access.
 globalThis.fetch = async () => { throw new Error('Unexpected network access'); };
-Object.assign(process.env, { RESEND_API_KEY: 'fixture', CONTACT_RECEIVER_EMAIL: 'to@example.test', CONTACT_FROM_EMAIL: 'from@example.test' });
+Object.assign(process.env, { RESEND_API_KEY: 'fixture', CONTACT_RECEIVER_EMAIL: 'to@example.test', CONTACT_FROM_EMAIL: 'from@example.test', RATE_LIMIT_HMAC_SECRET: 'a'.repeat(32) });
 const sample = { name: '  Ada  ', email: 'ada@example.test', message: ' <b>& </b> ' };
 const submit = (body) => contact(new Request('https://example.test/api/contact', { method: 'POST', body }));
 for (const [label, value] of Object.entries({ missing: {}, type: { ...sample, name: 5 }, email: { ...sample, email: 'bad' }, length: { ...sample, message: 'a'.repeat(4001) }, header: { ...sample, name: 'Ada\r\nBcc: x' }, whitespace: { ...sample, name: '   ' } })) {

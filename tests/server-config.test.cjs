@@ -47,10 +47,10 @@ for (const [label, key, from, to, status] of [
   ['display sender', marker, 'Portfolio Owner <from@example.test>', 'to@example.test', 200],
 ]) {
   test(`contact config: ${label}`, async (t) => {
-    Object.assign(process.env, { RESEND_API_KEY: key, CONTACT_FROM_EMAIL: from, CONTACT_RECEIVER_EMAIL: to });
+    Object.assign(process.env, { RESEND_API_KEY: key, CONTACT_FROM_EMAIL: from, CONTACT_RECEIVER_EMAIL: to, RATE_LIMIT_HMAC_SECRET: 'b'.repeat(32) });
     const log = t.mock.method(console, 'error', () => {});
     const events = [];
-    const { POST } = load('../src/app/api/contact/route.ts', { resend: { Resend: class {
+    const { POST } = load('../src/app/api/contact/route.ts', { '@/lib/prisma/client': { prisma: { $transaction: async (fn) => fn({ $executeRaw: async () => 0, $queryRaw: async (sql) => { const s = String(sql); if (s.includes('extract(epoch FROM clock_timestamp())')) return [{ now: Date.now() }]; return [{ count: 0 }]; } }), $executeRaw: async () => 0 } }, resend: { Resend: class {
       constructor() { events.push('init'); } emails = { send: async () => { events.push('send'); return { data: {} }; } };
     } } });
     const res = await POST(new Request('https://example.test', { method: 'POST', body: JSON.stringify({ name: 'Ada', email: 'a@example.test', message: 'hello' }) }));

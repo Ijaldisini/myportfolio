@@ -1806,4 +1806,18 @@ Retain as outstanding (carry into TASK 10E):
 
 ---
 
+## 27. TASK 10D.3B.2B — Isolated Contact Rate-Limiter Verification
+
+**Status: CONDITIONALLY COMPLETE.** PostgreSQL 17.12 and real PrismaPg passed in an isolated loopback fixture. This does not authorize live migration or deployment. See the [security runbook and 10D.3B.2C handoff](../security/task-10d-3b/rollback-runbook.md#task-10d3b2b--isolated-verification-closeout).
+
+- **Migration defect:** The ownership query alias `r` collided with the declared PL/pgSQL `r RECORD`, raising `record "r" is not assigned yet`. Renamed only the query alias to `owner_role`. Final SHA-256 for `20261227220000_add_contact_rate_limit`: `b56248e7c1d8c70a72f3b8b5c2fb8712e73166e55efa121f2933bed21f05921f`. All five migrations replayed in order; history and file checksums matched. Four historical migrations unchanged.
+- **PrismaPg defect:** RED: UTC passed (exit 0), but `Asia/Jakarta` admitted an expected daily denial (exit 1). The adapter discarded the offset on reads and serialized offset-free Date parameters. GREEN: database epoch milliseconds and explicit UTC ISO timestamp parameters restored correct window matching under `Asia/Jakarta` (exit 0).
+- **Security:** `postgres` ownership; RLS on, FORCE off; no policies or column ACLs; composite PK, expiry index and nonnegative check present. Default ACL hardening retained. Effective privileges including `MAINTAIN`: anon/authenticated 0/8 each, postgres/service_role 8/8 each. Both unprivileged roles were denied SELECT.
+- **Runtime:** Basic 5/IP hourly, 20 global hourly and 50 global daily quotas passed; latest blocked reset wins and denials do not write. Concurrent admitted/denied: 5/4 same client, 20/6 distinct, 1/7 at daily 49. Lock visibility, timeout and release passed; injected second-increment and cleanup failures rolled back. Cleanup removed 100 expired rows, skipped locked rows and preserved active rows. Rollback SQL removed only the intended table and dependents in isolation; Prisma history was not edited.
+- **Final checks:** Targeted 27/27; full 130/130; TypeScript passed; ESLint zero errors and two existing warnings; fixture production build 37/37 static pages. All exited 0. Graceful shutdown exited 0; readiness probe exited 2, and the postmaster, listener and disposable workspace were absent.
+- **Gate D and Gate E complete (development only):** Standard Prisma deploy exited 0 after a verified fresh archive. Read-only Gate E verification at `2026-12-28T04:51:21.716Z` used portable `psql` 17.12 over strict TLS and exited 0. Five migration entries matched local raw-byte checksums; all were finished and none rolled back. The new table matched the pinned migration and was empty. All 17 public tables, 544 effective privilege checks, default ACLs and Storage baseline matched. See the [readiness plan](../security/task-10d-3b/readiness-plan.md) for evidence.
+- **TASK 10D.3B conditionally complete:** Production HMAC provisioning, live contact and abuse testing, and deployment remain pending. Actual UTC boundary crossings and backup restoration were not tested. Storage object bytes are excluded from backup. `DIRECT_URL` DNS remains unresolved. Prisma CLI hostname verification is source-qualified; no runtime mismatch test ran. TASK 10D.3C was not started.
+
+---
+
 # End of Document
