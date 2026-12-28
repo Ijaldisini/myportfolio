@@ -19,7 +19,9 @@ export async function createClient(onCookieWrite?: CookieWrite) {
         },
         setAll(cookiesToSet, headers) {
           const apply = () => {
-            cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+            cookiesToSet.forEach(({ name, value, options }) => {
+              cookieStore.set(name, value, { ...options, secure: process.env.NODE_ENV === 'production' });
+            });
           };
           if (onCookieWrite) {
             onCookieWrite(apply, headers);

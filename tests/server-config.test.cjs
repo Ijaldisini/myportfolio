@@ -2,7 +2,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const Module = require('node:module');
-const db = 'postgresql://fixture:p%40ss@127.0.0.1:1/db?sslmode=disable&application_name=test';
+const db = 'postgresql://fixture:p%40ss@127.0.0.1:1/db?application_name=test';
 const origin = 'https://storage.example.test';
 const marker = 'sensitive-fixture';
 function load(path, mocks) {
@@ -15,14 +15,17 @@ function load(path, mocks) {
 }
 for (const value of [undefined, `https://${marker}@localhost/db`, db]) {
   test(`Prisma adapter: ${value === db ? 'valid' : value ? 'malformed' : 'missing'}`, () => {
+    process.env.NODE_ENV = 'test';
+    process.env.DATABASE_ALLOW_PLAINTEXT_LOOPBACK = '1';
+    delete process.env.DATABASE_CA_CERT;
     if (value) process.env.DATABASE_URL = value; else delete process.env.DATABASE_URL;
     const calls = [];
     const init = () => load('../src/lib/prisma/client.ts', {
-      '@prisma/adapter-pg': { PrismaPg: class { constructor(options) { calls.push(options.connectionString); } } },
+      '@prisma/adapter-pg': { PrismaPg: class { constructor(options) { calls.push(options.host); } } },
       '@/lib/generated/prisma/client': { PrismaClient: class {} },
     });
     if (value === db) init(); else assert.throws(init, { message: 'Missing or invalid DATABASE_URL' });
-    assert.deepEqual(calls, value === db ? [db] : []);
+    assert.deepEqual(calls, value === db ? ['127.0.0.1'] : []);
   });
 }
 for (const [label, url, key] of [['missing', origin, ''], ['malformed URL', `${origin}/${marker}`, marker], ['bad key', origin, ` ${marker}`], ['valid', origin, marker]]) {

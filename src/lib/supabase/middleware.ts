@@ -26,7 +26,7 @@ export function createClient(request: NextRequest) {
           response = NextResponse.next({ request });
           previous.cookies.getAll().forEach((cookie) => response.cookies.set(cookie));
           cookiesToSet.forEach(({ name, value, options }) => {
-            response.cookies.set(name, value, options);
+            response.cookies.set(name, value, { ...options, secure: process.env.NODE_ENV === 'production' });
           });
           Object.entries(headers).forEach(([name, value]) => response.headers.set(name, value));
         },

@@ -1843,4 +1843,22 @@ Fixture cleanup and the existence of legacy oversized files were not independent
 
 ---
 
+### TASK 10D.3D.2A — Runtime database TLS and pooling
+
+PrismaPg runtime requires a trusted CA and DNS hostname for strict TLS. The pool starts at one connection per pool with a 2,000 ms connection/acquisition timeout and 10,000 ms idle eviction. These are provisional, not deployment-wide limits. Prisma CLI configuration and applied migrations are unchanged. Supavisor transaction mode remains a qualification candidate, not an approved runtime endpoint. See the [runtime qualification runbook](../security/task-10d-3d/runtime-database.md) for owner configuration and release gates.
+
+Initial Webpack preload failed before Next.js startup on a Windows path. The corrected, quoted forward-slash path retained the TCP guard and passed (exit 0, 37/37 static pages). Final review added required database identity fields, single percent-decoding of the database name, and current CA validity checks. Final review RED: 8/39 expected failures; GREEN: 51/51 focused and 178/178 full. TypeScript and ESLint exited 0; two existing React Hook Form warnings remain. The post-review guarded Webpack build also exited 0 with 37/37 static pages. The isolated build does not qualify the live endpoint or hosted connection budgets.
+
+### TASK 10D.3D — Simplified production configuration
+
+1. **TASK 10D.3D — Conditionally complete.** The owner confirmed that a read-only `SELECT 1` passed through the application’s PrismaPg runtime over strict TLS against the Supabase transaction pooler on port 6543. This confirms basic connectivity only. Hosted configuration remains pending; see the [owner checklist](../security/task-10d-3d/production.md). No automatic fallback.
+2. **TASK 10E:** Final functional and security QA, including live auth and contact flows with approved fixtures.
+3. **Deployment and launch:** Proceed after owner configuration and QA sign-off. Leave Preview unused initially.
+
+The app retains strict runtime TLS, explicit pooling, CSRF checks, CSP Report-Only and existing security headers. Production auth cookies use `Secure`. The build runs no migrations or seeds.
+
+Closeout evidence (reused): 180/180 automated tests passed. TypeScript and ESLint passed with two existing React Hook Form warnings from ESLint. The isolated production build generated 37/37 static pages. All five migrations are unchanged.
+
+**Backlog, not launch gates:** Advanced TLS integration tests, database stress and connection-budget testing, a dedicated least-privilege runtime role, backup restoration drills, and advanced CSP enforcement. No restore drill or load qualification is claimed; CSP remains report-only.
+
 # End of Document

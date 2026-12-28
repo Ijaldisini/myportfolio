@@ -95,6 +95,35 @@ test('admin login writes session cookies but no credentials or identity in respo
   assert.match(response.headers.get('cache-control') ?? '', /no-store/);
   assert.equal(response.headers.get('pragma'), 'no-cache');
 });
+for (const [environment, secure] of [['production', true], ['development', false]]) {
+  test(`${environment} login, proxy refresh, and logout use Secure=${secure}`, async (t) => {
+    const previous = process.env.NODE_ENV;
+    process.env.NODE_ENV = environment;
+    t.after(() => {
+      if (previous === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = previous;
+    });
+
+    assert.equal((await login(credentials())).status, 200);
+    assert.equal(writes[0][2].secure, secure);
+    assert.equal(writes[0][2].sameSite, 'lax');
+
+    refresh = true;
+    const response = await proxy(new NextRequest('https://example.test/myadmin/login'));
+    const cookie = response.cookies.get('mock-session');
+    assert.equal(response.status, 307);
+    assert.equal(cookie?.secure ?? false, secure);
+    assert.equal(cookie?.sameSite, 'lax');
+
+    const logoutResponse = await logout(new Request('https://example.test/api/auth/logout', {
+      method: 'POST', headers: { origin: 'https://example.test' },
+    }));
+    assert.equal(logoutResponse.status, 200);
+    assert.equal(writes.at(-1)[2].secure, secure);
+    assert.equal(writes.at(-1)[2].maxAge, 0);
+  });
+}
+
 test('failed credentials never write a session', async () => {
   signInError = true;
   const response = await login(credentials());
