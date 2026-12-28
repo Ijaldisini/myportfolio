@@ -1852,7 +1852,7 @@ Initial Webpack preload failed before Next.js startup on a Windows path. The cor
 ### TASK 10D.3D — Simplified production configuration
 
 1. **TASK 10D.3D — Conditionally complete.** The owner confirmed that a read-only `SELECT 1` passed through the application’s PrismaPg runtime over strict TLS against the Supabase transaction pooler on port 6543. This confirms basic connectivity only. Hosted configuration remains pending; see the [owner checklist](../security/task-10d-3d/production.md). No automatic fallback.
-2. **TASK 10E:** Final functional and security QA, including live auth and contact flows with approved fixtures.
+2. **TASK 10E:** Local functional and security QA complete, subject to hosted smoke testing.
 3. **Deployment and launch:** Proceed after owner configuration and QA sign-off. Leave Preview unused initially.
 
 The app retains strict runtime TLS, explicit pooling, CSRF checks, CSP Report-Only and existing security headers. Production auth cookies use `Secure`. The build runs no migrations or seeds.
@@ -1860,5 +1860,21 @@ The app retains strict runtime TLS, explicit pooling, CSRF checks, CSP Report-On
 Closeout evidence (reused): 180/180 automated tests passed. TypeScript and ESLint passed with two existing React Hook Form warnings from ESLint. The isolated production build generated 37/37 static pages. All five migrations are unchanged.
 
 **Backlog, not launch gates:** Advanced TLS integration tests, database stress and connection-budget testing, a dedicated least-privilege runtime role, backup restoration drills, and advanced CSP enforcement. No restore drill or load qualification is claimed; CSP remains report-only.
+
+### TASK 10E - Final QA closeout
+
+**Status: Complete, subject to hosted smoke testing.** Owner-reported local QA: **22/22 passed** — public website 5/5, CV 3/3, CMS 5/5, file uploads 4/4, contact form 2/2, and basic security 3/3.
+
+The contact form returned HTTP 503 because `RATE_LIMIT_HMAC_SECRET` was missing or invalid. The owner corrected the local environment and confirmed the form worked. No application code change was required.
+
+Reused evidence: 180/180 automated tests passed; TypeScript and ESLint passed with two existing ESLint warnings; the isolated production build generated 37/37 static pages; the owner confirmed basic strict-TLS PrismaPg connectivity on port 6543. No checks were rerun for this closeout. Advanced security enhancements remain in the backlog above.
+
+#### Deployment checklist
+
+- **Vercel Hobby:** Use Node.js 22.x and `npm run build`, with no migration or seed hooks. Set [Production variables](../security/task-10d-3d/production.md), including a valid `RATE_LIMIT_HMAC_SECRET`. Keep Preview unused.
+- **Supabase Free:** Confirm the target project has the existing schema and Storage buckets. Configure the port 6543 runtime URL and trusted CA. Set Auth Site URL to the canonical HTTPS origin; keep public signup disabled.
+- **Resend Free:** Publish the DNS records Resend provides and confirm the sending domain is verified. Set the Production sending key, verified sender, and owner recipient.
+- **Custom domain:** Add the domain to Vercel and configure DNS. Confirm HTTPS and redirect alternate hostnames to the canonical domain. Set `NEXT_PUBLIC_SITE_URL` to the exact canonical origin, without a trailing slash.
+- **Before launch:** On the custom domain, smoke-test public pages and CVs, CMS sign-in and sign-out, one disposable upload, and one approved contact delivery. Confirm anonymous admin access is denied and clean up disposable data.
 
 # End of Document
