@@ -1,5 +1,8 @@
 'use client';
 
+import { Screenshots, type Shot } from '@/components/forms/Screenshots';
+import { UPLOAD_FILE_MAX_BYTES } from '@/lib/upload-limits';
+import { isImageUploadData, readUploadResponse } from '@/lib/upload-response';
 import Image from 'next/image';
 import { useState, useEffect, useRef, useCallback } from 'react';
 
@@ -73,8 +76,7 @@ const toDateInputValue = (value?: string | null): string => {
   return match?.[0] ?? '';
 };
 
-const SUPPORTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'];
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const SUPPORTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 const projectFieldLabels: Record<string, string> = {
   categoryId: 'Kategori',
@@ -176,6 +178,7 @@ export default function ProjectsAdminPage() {
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
   const [thumbnailPreview, setThumbnailPreview] = useState<string | null>(null);
   const thumbnailPreviewRef = useRef<string | null>(null);
+  const [shots, setShots] = useState<Shot[]>([]);
   const [uploadingThumbnail, setUploadingThumbnail] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
@@ -302,6 +305,7 @@ export default function ProjectsAdminPage() {
 
   const handleOpenCreate = () => {
     clearThumbnailSelection();
+    setShots([]);
     setIsEditing(false);
     setCurrentId(null);
     setFormData({
@@ -330,6 +334,7 @@ export default function ProjectsAdminPage() {
 
   const handleOpenEdit = (project: Project) => {
     clearThumbnailSelection();
+    setShots((project.images ?? []).map(image => ({...image, key: image.id})));
     setIsEditing(true);
     setCurrentId(project.id);
     setFormData({
@@ -435,12 +440,12 @@ export default function ProjectsAdminPage() {
   const handleThumbnailChange = (file: File | null) => {
     if (!file) return;
     if (!SUPPORTED_IMAGE_TYPES.includes(file.type)) {
-      setFormError('Choose a JPG, PNG, WEBP, or SVG image.');
+      setFormError('Choose a JPG, PNG, or WEBP image.');
       if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
-    if (file.size > MAX_IMAGE_SIZE) {
-      setFormError('Image must be 5 MB or smaller.');
+    if (file.size > UPLOAD_FILE_MAX_BYTES) {
+      setFormError('Image must be 4 MiB or smaller.');
       if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
@@ -472,6 +477,7 @@ export default function ProjectsAdminPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (saving || uploadingThumbnail) return;
+    if (shots.some(s => !s.imageUrl)) { setFormError('Finish uploads or remove failed screenshots before saving.'); return; }
     if (!validateForm()) return;
     setSaving(true);
     setFormError('');
@@ -491,11 +497,10 @@ export default function ProjectsAdminPage() {
           body: uploadFormData,
         });
 
-        const uploadData = await uploadRes.json();
-        if (!uploadRes.ok || !uploadData.success) {
-          throw new Error(uploadData.message || 'Failed to upload thumbnail.');
-        }
+        const uploadData = await readUploadResponse(uploadRes, isImageUploadData, 'Failed to upload thumbnail.');
         thumbnailUrl = uploadData.data;
+        setFormData(current => ({...current, thumbnailUrl}));
+        clearThumbnailSelection();
       }
 
       if (!thumbnailUrl) {
@@ -504,6 +509,7 @@ export default function ProjectsAdminPage() {
 
       const payload = {
         ...formData,
+        images: shots.map(({id, imageUrl, caption}) => ({id, imageUrl, caption})),
         thumbnailUrl,
         githubUrl: formData.githubUrl.trim() || null,
         demoUrl: formData.demoUrl.trim() || null,
@@ -815,12 +821,12 @@ export default function ProjectsAdminPage() {
                         ) : (
                           <span className="text-sm font-medium text-slate-100">Drag & drop image or click to browse</span>
                         )}
-                        <span className="text-xs text-slate-500">PNG, JPG, WEBP, SVG up to 5 MB</span>
+                        <span className="text-xs text-slate-500">PNG, JPG, WEBP up to 4 MiB</span>
                       </span>
                       <input
                         id="project-thumbnail-file"
                         type="file"
-                        accept="image/jpeg,image/png,image/webp,image/svg+xml"
+                        accept="image/jpeg,image/png,image/webp"
                         ref={fileInputRef}
                         aria-required="true"
                         aria-invalid={Boolean(fieldErrors.thumbnailUrl)}
@@ -892,6 +898,7 @@ export default function ProjectsAdminPage() {
                   </div>
                 </section>
 
+                <Screenshots items={shots} change={setShots} saving={saving} />
                 <section className="space-y-4">
                   <div className="border-b border-white/10 pb-3">
                     <h3 className={sectionTitleClassName}>04 / Technology stack</h3>

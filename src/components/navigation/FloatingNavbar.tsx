@@ -1,5 +1,6 @@
 'use client';
 
+import { GlassAction } from '@/components/glass/PublicGlass';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -12,8 +13,8 @@ interface NavItem {
 const navItems: NavItem[] = [
   { label: 'Home', href: '/' },
   { label: 'About', href: '/#about' },
-  { label: 'Experience', href: '#experience' },
-  { label: 'Skills', href: '#skills' },
+  { label: 'Experience', href: '/#experience' },
+  { label: 'Skills', href: '/#skills' },
   { label: 'Projects', href: '/projects' },
   { label: 'Certificates', href: '/#certificates' },
   { label: 'Contact', href: '/#contact' },
@@ -35,29 +36,9 @@ export function FloatingNavbar() {
       prevPathnameRef.current = pathname;
       setActiveSection(pathname.startsWith('/projects') ? '/projects' : '/');
     }
-  }, [pathname]);
-
-  // Cross-page anchor scroll handler on homepage after navigation from /projects or other routes
-  useEffect(() => {
-    if (pathname !== '/') {
-      return;
+    if (pathname === '/' && window.location.hash && window.scrollY === 0) {
+      document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
     }
-
-    const hash = window.location.hash;
-    if (!hash) {
-      return;
-    }
-
-    const sectionId = hash.substring(1);
-    const timer = setTimeout(() => {
-      setActiveSection(hash);
-      const element = document.getElementById(sectionId);
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }, 50);
-
-    return () => clearTimeout(timer);
   }, [pathname]);
 
   // Scroll spy for active section tracking
@@ -67,6 +48,7 @@ export function FloatingNavbar() {
       return;
     }
 
+    let previous = '';
     const updateActiveSection = () => {
       const activationLine = 200;
       let currentSection = '/';
@@ -102,7 +84,10 @@ export function FloatingNavbar() {
         currentSection = '#contact';
       }
 
-      setActiveSection(currentSection);
+      if (previous !== currentSection) {
+        previous = currentSection;
+        setActiveSection(currentSection);
+      }
     };
 
     updateActiveSection();
@@ -161,31 +146,14 @@ export function FloatingNavbar() {
     };
   }, []);
 
-  const getResolvedHref = (href: string) => {
-    if (href === '/projects' || href === '/') return href;
-    if (href.startsWith('/#')) return href;
-    if (href.startsWith('#')) return pathname === '/' ? href : `/${href}`;
-    return href;
-  };
-
-  const handleNavigation = (href: string) => {
-    const sectionHash = href.startsWith('/#') ? href.slice(1) : href;
-    if (href === '/projects') {
-      setActiveSection('/projects');
-    } else if (href === '/') {
-      setActiveSection('/');
-    } else if (sectionHash.startsWith('#')) {
-      setActiveSection(sectionHash);
-      if (pathname === '/') {
-        const element = document.getElementById(sectionHash.substring(1));
-        if (element) element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }
-    setIsMenuOpen(false);
+  const navigateHome = (event: { preventDefault(): void }) => {
+    if (pathname !== '/' || window.location.hash) return;
+    event.preventDefault();
+    window.scrollTo({ top: 0 });
   };
 
   return (
-    <header className="fixed top-4 md:top-6 left-0 right-0 z-50 flex justify-center px-4 pointer-events-none">
+    <header className="fixed top-4 md:top-6 left-0 right-0 z-40 flex justify-center px-4 pointer-events-none">
       <nav
         ref={navRef}
         aria-label="Main navigation"
@@ -240,16 +208,16 @@ export function FloatingNavbar() {
           <div className="flex flex-col gap-1">
             {navItems.map((item) => {
               const sectionHash = item.href.startsWith('/#') ? item.href.slice(1) : item.href;
-              const isActive = activeSection === sectionHash || activeSection === item.href;
-              const resolvedHref = getResolvedHref(item.href);
+              const isActive = activeSection === sectionHash;
 
               return (
                 <Link
                   key={item.label}
-                  href={resolvedHref}
+                  href={item.href}
+                  onNavigate={item.href === '/' ? navigateHome : undefined}
                   tabIndex={isMenuOpen ? 0 : -1}
                   aria-current={isActive ? 'location' : undefined}
-                  onClick={() => handleNavigation(item.href)}
+                  onClick={() => setIsMenuOpen(false)}
                   className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-all duration-200 ${
                     isActive
                       ? 'border border-[rgba(220,206,255,0.25)] bg-[rgba(220,206,255,0.16)] text-[#DCCEFF]'
@@ -268,18 +236,19 @@ export function FloatingNavbar() {
         </div>
 
         {/* DESKTOP NAVBAR */}
+        <GlassAction active={navItems.findIndex(item => item.href.replace(/^\/#/, '#') === activeSection)}>
         <div className="hidden md:flex items-center gap-1 sm:gap-2 rounded-full border border-[rgba(203,213,225,0.30)] bg-[rgba(255,255,255,0.08)] px-3 py-2 shadow-[0_8px_32px_rgba(0,0,0,0.37)] backdrop-blur-xl">
           {navItems.map((item) => {
             const sectionHash = item.href.startsWith('/#') ? item.href.slice(1) : item.href;
-            const isActive = activeSection === sectionHash || activeSection === item.href;
-            const resolvedHref = getResolvedHref(item.href);
+            const isActive = activeSection === sectionHash;
 
             return (
               <Link
                 key={item.label}
-                href={resolvedHref}
+                href={item.href}
+                  onNavigate={item.href === '/' ? navigateHome : undefined}
                 aria-current={isActive ? 'location' : undefined}
-                onClick={() => handleNavigation(item.href)}
+                onClick={() => setIsMenuOpen(false)}
                 className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-all duration-200 lg:text-sm ${
                   isActive
                     ? 'border-[rgba(220,206,255,0.30)] bg-[rgba(220,206,255,0.18)] text-[#DCCEFF] shadow-inner'
@@ -291,6 +260,7 @@ export function FloatingNavbar() {
             );
           })}
         </div>
+        </GlassAction>
       </nav>
     </header>
   );

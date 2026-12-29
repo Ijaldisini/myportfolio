@@ -1,3 +1,4 @@
+import { MapPin } from 'lucide-react';
 import { getExperience } from '../queries/getExperience';
 
 export async function ExperienceSection() {
@@ -19,7 +20,7 @@ export async function ExperienceSection() {
           <p className="text-[#B8C3D3] font-['Inter',sans-serif]">No experience records available at the moment.</p>
         </div>
       ) : (
-        <div className="relative border-l border-[rgba(203,213,225,0.20)] ml-4 sm:ml-8 space-y-12">
+        <div className="portfolio-timeline space-y-8">
           {experiences.map((exp) => {
             const formatMonthYear = (dateInput: Date | string | null) => {
               if (!dateInput) return '';
@@ -38,33 +39,17 @@ export async function ExperienceSection() {
 
             return (
               <div key={exp.id} className="relative pl-8 sm:pl-10 group">
-                {/* Timeline node dot */}
-                <div className="absolute -left-[5px] top-1.5 w-3 h-3 rounded-full bg-[#DCCEFF] border-2 border-[#091A2F] shadow-md group-hover:scale-125 transition-transform" />
 
                 <div className="rounded-2xl border border-[rgba(203,213,225,0.30)] bg-[rgba(255,255,255,0.08)] backdrop-blur-xl p-6 sm:p-8 shadow-xl transition-all duration-300 hover:border-[rgba(220,206,255,0.40)]">
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
-                    <div>
-                      <h3 className="text-xl font-semibold text-[#F8FAFC] font-['General_Sans',sans-serif]">
-                        {exp.title}
-                      </h3>
-                      <p className="text-base font-medium text-[#DCCEFF] font-['Inter',sans-serif] mt-0.5">
-                        {exp.company}
-                        {exp.employmentType && <span className="text-[#B8C3D3] font-normal"> • {exp.employmentType}</span>}
-                      </p>
-                    </div>
-                    {dateRange && (
-                      <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-[rgba(220,206,255,0.1)] text-[#DCCEFF] border border-[rgba(220,206,255,0.2)] w-fit">
-                        {dateRange}
-                      </span>
-                    )}
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 className="flex-1 basis-48 text-xl font-semibold">{exp.title}</h3>
+                    {exp.employmentType && <span className="text-sm">{exp.employmentType}</span>}
                   </div>
-
-                  {exp.location && (
-                    <p className="text-sm text-[#94A3B8] font-['Inter',sans-serif] mb-4">
-                      📍 {exp.location}
-                    </p>
-                  )}
-
+                  <p className="mt-1 text-(--portfolio-accent)">{exp.company}</p>
+                  <div className="mt-2 flex flex-wrap justify-between gap-2 text-sm text-(--portfolio-muted)">
+                    {exp.location && <span className="flex items-center gap-2"><MapPin aria-hidden="true" className="size-4 shrink-0" />{exp.location}</span>}
+                    {dateRange && <span className="ml-auto">{dateRange}</span>}
+                  </div>
                   {exp.description && (
                     <div className="text-sm sm:text-base text-[#E2E8F0] font-['Inter',sans-serif] leading-relaxed whitespace-pre-line mt-4 pt-4 border-t border-[rgba(203,213,225,0.15)]">
                       {exp.description}

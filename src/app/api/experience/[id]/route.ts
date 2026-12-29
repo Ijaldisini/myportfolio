@@ -1,3 +1,4 @@
+import { rejectUntrustedOrigin } from '@/lib/csrf';
 import { revalidatePath } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -47,11 +48,11 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
       success: true,
       data,
     });
-  } catch (error: unknown) {
+  } catch {
     return NextResponse.json(
       {
         success: false,
-        message: error instanceof Error ? error.message : 'Failed to fetch experience.',
+        message: 'Failed to fetch experience.',
       },
       { status: 500 },
     );
@@ -61,6 +62,8 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
 export async function PUT(request: NextRequest, { params }: RouteContext) {
   const auth = await verifyAdmin();
   if (auth.response) return auth.response;
+  const rejected = rejectUntrustedOrigin(request);
+  if (rejected) return rejected;
 
   try {
     const { id } = await params;
@@ -129,6 +132,8 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
 export async function DELETE(request: NextRequest, { params }: RouteContext) {
   const auth = await verifyAdmin();
   if (auth.response) return auth.response;
+  const rejected = rejectUntrustedOrigin(request);
+  if (rejected) return rejected;
 
   try {
     const { id } = await params;

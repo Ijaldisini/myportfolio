@@ -1,3 +1,4 @@
+import { GlassAction } from '@/components/glass/PublicGlass';
 import { getProject } from '../queries/getProject';
 import { GlassCard } from '@/components/cards';
 import { ProjectCard } from './ProjectCard';
@@ -29,7 +30,7 @@ export async function ProjectSection() {
           </GlassCard>
         ) : (
           <div className="space-y-12">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 w-full">
+            <div className="portfolio-card-grid">
               {projects.map((project) => (
                 <ProjectCard key={project.id} project={project} />
               ))}
@@ -37,13 +38,13 @@ export async function ProjectSection() {
 
             {/* View All Projects Button */}
             <div className="flex justify-center pt-4">
-              <Link
+              <GlassAction><Link
                 href="/projects"
                 className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-[rgba(220,206,255,0.08)] border border-[rgba(220,206,255,0.2)] text-[#DCCEFF] font-semibold hover:bg-[rgba(220,206,255,0.15)] hover:border-[rgba(220,206,255,0.4)] transition-all duration-300 shadow-[0_4px_20px_rgba(110,89,165,0.1)] group"
               >
                 <span>View All Projects</span>
                 <ArrowUpRight className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </Link>
+              </Link></GlassAction>
             </div>
           </div>
         )}

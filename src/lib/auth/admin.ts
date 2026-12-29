@@ -21,10 +21,15 @@ export async function verifyAdmin(): Promise<{
     return { session: null, response: NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 }) };
   }
 
-  const adminUser = await prisma.adminUser.findUnique({
-    where: { supabaseUserId: user.id },
-    select: { id: true },
-  });
+  let adminUser;
+  try {
+    adminUser = await prisma.adminUser.findUnique({
+      where: { supabaseUserId: user.id },
+      select: { id: true },
+    });
+  } catch {
+    return { session: null, response: adminError('Unable to verify admin access', 500) };
+  }
 
   if (!adminUser) {
     return { session: null, response: NextResponse.json({ success: false, message: 'Forbidden: Admin access required' }, { status: 403 }) };

@@ -1,4 +1,4 @@
-# Product Requirement Document (PRD)
+﻿# Product Requirement Document (PRD)
 
 ---
 
@@ -8,7 +8,7 @@
 | ------------ | ---------------- |
 | Project Name | MyPortfolio      |
 | Document ID  | MP-PRD-001       |
-| Version      | 1.1.0            |
+| Version      | 1.2.0            |
 | Status       | Draft for Review          |
 | Author       | Raditya Fahrizal |
 | Created Date | July 2026        |
@@ -23,6 +23,7 @@
 | 0.1.0   | July 2026     | Initial Draft                                    | Raditya Fahrizal |
 | 1.0.0   | July 2026     | Final PRD Approved                               | Raditya Fahrizal |
 | 1.1.0   | December 2026 | Aligned public-page requirements with supplied Figma references | Raditya Fahrizal |
+| 1.2.0   | December 2026 | TASK 10D.2 database and storage security closeout: migration hardening, owner-executed storage policy removal, live catalog verification, checksum consistency, automated and manual QA (22/22), authorized compatibility, anonymous rejection, owner-confirmed cleanup | Raditya Fahrizal |
 
 ---
 
@@ -528,7 +529,7 @@ This identifier will be referenced by Architecture, Database Design, and API Spe
 | FR-HERO-002 | The administrator shall be able to edit Hero content.               |
 | FR-HERO-003 | The system shall display two CTA buttons.                           |
 | FR-HERO-004 | The system shall display GitHub, LinkedIn, and Instagram shortcuts. |
-| FR-HERO-005 | The primary `Download CV` CTA shall link to the active CV file when one is available. |
+| FR-HERO-005 | The primary `Download CV` CTA shall open a chooser listing all CMS-managed CVs with individual downloads. |
 
 ---
 
@@ -632,19 +633,19 @@ This identifier will be referenced by Architecture, Database Design, and API Spe
 Public Website
 
 Home
-│
-├── Hero
-├── About
-├── Experience
-├── Skills & Tech Stack
-├── Current Projects
-├── Certificates
-├── Contact
-└── Footer
+â”‚
+â”œâ”€â”€ Hero
+â”œâ”€â”€ About
+â”œâ”€â”€ Experience
+â”œâ”€â”€ Skills & Tech Stack
+â”œâ”€â”€ Current Projects
+â”œâ”€â”€ Certificates
+â”œâ”€â”€ Contact
+â””â”€â”€ Footer
 
 Separate routes:
-├── /projects (Projects Listing: category filters and pagination)
-└── /projects/[slug] (Project Detail)
+â”œâ”€â”€ /projects (Projects Listing: category filters and pagination)
+â””â”€â”€ /projects/[slug] (Project Detail)
 
 --------------------------------------------------
 
@@ -654,16 +655,16 @@ Login
 
 Dashboard
 
-├── Hero
-├── About
-├── Experience
-├── Projects
-├── Certificates
-├── Skills
-├── Social Links
-├── Media Library
-├── Settings
-└── Logout
+â”œâ”€â”€ Hero
+â”œâ”€â”€ About
+â”œâ”€â”€ Experience
+â”œâ”€â”€ Projects
+â”œâ”€â”€ Certificates
+â”œâ”€â”€ Skills
+â”œâ”€â”€ Social Links
+â”œâ”€â”€ Media Library
+â”œâ”€â”€ Settings
+â””â”€â”€ Logout
 ```
 
 ---
@@ -702,17 +703,17 @@ It introduces the portfolio owner, highlights their professional identity, and e
 
 | Field             | Required | Database Field |
 | ----------------- | -------- | -------------- |
-| Greeting / Name Title | ✅ | `title` |
-| Role Subtitle | ✅ | `subtitle` |
-| Short Introduction | ✅ | `description` |
-| Hero Profile Image | ✅ | `hero_image_url` |
-| Primary CTA Text (`Download CV`) | ✅ | `primary_cta` |
-| Primary CTA URL | ✅ | CV URL |
-| Secondary CTA Text (`Projects`) | ✅ | `secondary_cta` |
-| Secondary CTA URL | ✅ | `/projects` |
-| GitHub URL | ✅ | `github_url` |
-| LinkedIn URL | ✅ | `linkedin_url` |
-| Instagram URL | ✅ | `instagram_url` |
+| Greeting / Name Title | âœ… | `title` |
+| Role Subtitle | âœ… | `subtitle` |
+| Short Introduction | âœ… | `description` |
+| Hero Profile Image | âœ… | `hero_image_url` |
+| Primary CTA Text (`Download CV`) | âœ… | `primary_cta` |
+| Primary CTA URL | âœ… | CV URL |
+| Secondary CTA Text (`Projects`) | âœ… | `secondary_cta` |
+| Secondary CTA URL | âœ… | `/projects` |
+| GitHub URL | âœ… | `github_url` |
+| LinkedIn URL | âœ… | `linkedin_url` |
+| Instagram URL | âœ… | `instagram_url` |
 
 ---
 
@@ -730,7 +731,7 @@ It introduces the portfolio owner, highlights their professional identity, and e
 
 - Title, subtitle, and description cannot be empty.
 - Hero image must be an image file.
-- CTA destinations must resolve to a valid internal path or an available external URL. The Download CV destination resolves to the active CV file.
+- CTA destinations must resolve to a valid internal path or an available external URL. Download CV opens a list of all CMS-managed CVs, newest first with a deterministic tie break.
 - Social links must use valid URLs.
 
 ---
@@ -781,12 +782,12 @@ This section presents the owner's name, professional headline, and biography bes
 
 | Field         | Required |
 | ------------- | -------- |
-| Full Name     | ✅       |
-| Headline      | ✅       |
-| Biography     | ✅       |
-| Profile Photo | ✅       |
+| Full Name     | âœ…       |
+| Headline      | âœ…       |
+| Biography     | âœ…       |
+| Profile Photo | âœ…       |
 | Location      | Optional |
-| Email         | ✅       |
+| Email         | âœ…       |
 
 ---
 
@@ -851,12 +852,12 @@ Experiences are displayed in descending chronological order.
 
 | Field        | Required |
 | ------------ | -------- |
-| Position / Title | ✅       |
-| Organization     | ✅       |
-| Category         | ✅       |
-| Start Date       | ✅       |
+| Position / Title | âœ…       |
+| Organization     | âœ…       |
+| Category         | âœ…       |
+| Start Date       | âœ…       |
 | End Date         | Optional |
-| Description      | ✅       |
+| Description      | âœ…       |
 
 ---
 
@@ -918,21 +919,21 @@ Status is maintained as project metadata but is not displayed as a badge on the 
 
 | Field             | Required    |
 | ----------------- | ----------- |
-| Title             | ✅          |
-| Slug              | ✅          |
-| Short Description | ✅          |
-| Full Description  | ✅          |
-| Category          | ✅          |
-| Thumbnail         | ✅          |
+| Title             | âœ…          |
+| Slug              | âœ…          |
+| Short Description | âœ…          |
+| Full Description  | âœ…          |
+| Category          | âœ…          |
+| Thumbnail         | âœ…          |
 | Gallery           | Optional    |
-| Tech Stack        | ✅          |
-| Architecture      | ✅          |
-| Role              | ✅          |
-| Timeline          | ✅          |
+| Tech Stack        | âœ…          |
+| Architecture      | âœ…          |
+| Role              | âœ…          |
+| Timeline          | âœ…          |
 | GitHub URL        | Optional    |
 | Live Demo URL     | Optional    |
 | Lessons Learned   | Recommended |
-| Status            | ✅          |
+| Status            | âœ…          |
 | Featured          | Optional    |
 | Display Order     | Optional    |
 
@@ -1029,11 +1030,11 @@ Certificates complement projects by providing evidence of ongoing self-developme
 
 | Field            | Required |
 | ---------------- | -------- |
-| Title            | ✅       |
-| Issuer           | ✅       |
-| Issue Date       | ✅       |
-| Certificate Image | ✅      |
-| Certificate Image | ✅       |
+| Title            | âœ…       |
+| Issuer           | âœ…       |
+| Issue Date       | âœ…       |
+| Certificate Image | âœ…      |
+| Certificate Image | âœ…       |
 
 ---
 
@@ -1102,11 +1103,11 @@ Skills are categorized to improve readability.
 
 | Field           | Required |
 | --------------- | -------- |
-| Technology Name | ✅       |
-| Category        | ✅       |
+| Technology Name | âœ…       |
+| Category        | âœ…       |
 | Category Description | Optional |
-| Icon            | ✅       |
-| Display Order   | ✅       |
+| Icon            | âœ…       |
+| Display Order   | âœ…       |
 
 ---
 
@@ -1153,7 +1154,7 @@ Provide multiple communication channels for visitors, recruiters, and collaborat
 - Contact information is globally managed.
 - Social links appear in Hero and Footer.
 - Email address is clickable.
-- The Hero Download CV CTA is shown when an active CV is available.
+- The Hero Download CV chooser supports multiple published CVs and shows an empty state when none are available.
 - The footer brand name and tagline are managed through Site Settings.
 
 ---
@@ -1172,8 +1173,8 @@ Provide multiple communication channels for visitors, recruiters, and collaborat
 
 | Field             | Required |
 | ----------------- | -------- |
-| Brand name        | ✅       |
-| Tagline           | ✅       |
+| Brand name        | âœ…       |
+| Tagline           | âœ…       |
 | Footer description| Optional |
 | Contact email     | Optional |
 | GitHub URL        | Optional |
@@ -1286,11 +1287,9 @@ Centralized storage management for all uploaded assets.
 
 ## Supported Files
 
-Images
+New image uploads: JPG/JPEG, PNG, and WEBP. Existing SVG assets remain available.
 
-PDF
-
-SVG
+CV uploads: PDF.
 
 ---
 
@@ -1307,6 +1306,10 @@ SVG
 
 - Images only for image uploads.
 - PDF only for documents.
+- TASK 10D deployment follow-up: verify ingress limits for multipart requests. App caps are 5 MiB per image or 10 MiB per CV, plus 64 KiB of request overhead; upstream limits may be lower.
+- Contact validation does not enforce a distributed sending quota. Configure and verify shared throttling in TASK 10D.
+- Multiple public CVs are intentional. Public responses omit internal timestamps while keeping the fields needed to preview and download each CV.
+- CV storage and database writes are not atomic. Failed storage deletion retains the row for retry; a database failure after storage deletion can temporarily leave a broken link. Failed cleanup after replacement may leave an old public object. No persistent retry queue or automatic orphan recovery is provided; concurrent operations on legacy shared objects can also leave an orphan.
 
 ---
 
@@ -1363,13 +1366,13 @@ Footer brand name and tagline cannot be empty.
 
 ---
 
-## TASK 09 Closeout — CONDITIONALLY READY
+## TASK 09 Closeout â€” CONDITIONALLY READY
 
 - The Prisma baseline was recorded and both Site Settings migrations were applied. PostgreSQL singleton constraints were verified.
 - Public GET returned HTTP 200. Unauthenticated PUT returned HTTP 401. Invalid admin requests returned HTTP 400. Valid and repeated admin saves returned HTTP 200 and preserved the same singleton record ID.
 - Manual checks passed for admin settings persistence and the desktop and mobile Footer. Empty social links stayed hidden. The Footer showed six unique navigation links and no WhatsApp link. CV management displayed normally; no CV data was changed.
 - The temporary QA record was removed and the original empty Site Settings state was verified.
-- **TASK 10 — Security Hardening (pending):** With an authorized authenticated non-admin session, verify that `PUT /api/settings` returns HTTP 403 and leaves Site Settings unchanged. This scenario was not run. Full security verification is not claimed.
+- **TASK 10 â€” Security Hardening (pending):** With an authorized authenticated non-admin session, verify that `PUT /api/settings` returns HTTP 403 and leaves Site Settings unchanged. This scenario was not run. Full security verification is not claimed.
 - **Recovery limitation:** The public-schema backup archive was inspected, but backup restoration has not been tested.
 
 ---
@@ -1399,6 +1402,52 @@ The application shall implement the following security requirements.
 | SEC-005 | Uploaded files shall be validated before storage.                      |
 | SEC-006 | Public users shall not have access to CMS routes.                      |
 | SEC-007 | Database access shall follow Row Level Security (RLS).                 |
+
+## 14.1 TASK 10B Closeout â€” CLOSED â€” CONDITIONALLY READY
+
+- **10A-02 â€” CMS authorization:** Protected CMS layout verifies Supabase identity and current `admin_users` membership on a fresh server render. Hero PUT uses the shared `verifyAdmin` guard; protected APIs retain their authorization checks.
+- **10A-03 â€” Login session protection:** Login returns only `success` and `message`, with `Cache-Control: no-store`. Session cookie writes are staged until admin membership is verified; rejected logins do not publish newly issued credentials.
+- **10A-09 â€” Session lifecycle:** Proxy preserves refreshed session cookies and SDK cache headers on the final response, including redirects. Logout returns an error if sign-out fails; the UI shows an error and stays on the current page on HTTP or network failure.
+
+**Verification evidence (not rerun at closeout):**
+
+- **Mocked regressions:** 14/14 passed; baseline was 12 failures and 2 passes. Run `node --import tsx --test tests/auth.test.cjs`. Authenticated non-admin `PUT /api/settings` returned 403 before body parsing or mutation in the mocked test only.
+- **Static and local checks:** TypeScript, production build with a loopback database fixture, and implementation diff check passed. ESLint had 0 errors and 2 pre-existing warnings. Targeted source review found no additional confirmed defects.
+- **User-confirmed live browser QA:** 15/15 passed. Anonymous access redirected without showing protected content; existing admin login succeeded with a minimal response body and `no-store`. Dashboard, Hero, and Settings navigation worked. Hard refresh preserved the session. Logout succeeded and direct protected access redirected back to login.
+
+**Carry forward to TASK 10E:** Live authenticated non-admin `PUT /api/settings` remains blocked until an authorized non-admin session is available; verify 403 and unchanged data. Verify actual token rotation, client navigation after admin membership revocation, and live logout failure handling. Session persistence is not proof of token rotation. Backup restoration and isolated Prisma migration replay remain untested.
+
+**Open release blockers:** 10A-01 (Next.js dependency advisories), 10A-10 (Supabase grants and RLS verification), and 10A-11 (remaining dependency advisories). This closeout does not establish production security readiness.
+
+---
+
+## 14.2 TASK 10C Closeout â€” CLOSED â€” CONDITIONALLY READY
+
+- **10A-04 â€” PARTIAL (Contact):** Zod input validation, a streamed 32 KiB request limit, malformed JSON rejection, header-injection prevention, HTML escaping, fixed sender and recipient addresses, and stable errors are implemented. Distributed rate limiting is deferred to TASK 10D. No real test emails were sent.
+- **10A-05 â€” PASS (Local Verification):** `GET /api/projects/[id]`, `GET /api/cv`, `GET /api/experience/[id]`, and `GET /api/skills/[id]` return stable public errors. Detail routes validate UUIDs and distinguish malformed identifiers, missing records, and internal failures. Tested failures did not disclose raw exceptions.
+- **10A-06 â€” PASS (Local Verification):** Multiple publicly downloadable CVs are intentional, not a security defect. The multi-CV modal, individual downloads, deterministic newest-first ordering, minimal public metadata, and protected admin management are preserved. Failed storage deletion retains the database row; retry can proceed if the object is already absent. Conditional database mutations protect against a concurrent replacement. If replacement succeeds but old-object cleanup fails, the new CV remains available and the CMS shows a warning. Database and storage operations are not atomic, and orphan recovery is not guaranteed.
+- **10A-07 â€” PASS (Local Verification):** HTTP(S) and managed storage origin and bucket validation are implemented. Supported external links and legitimate local asset paths remain valid. No existing stored URLs were rewritten.
+- **10A-08 â€” PASS (Local Verification):** Admin authorization precedes parsing. Multipart requests and files are bounded; MIME, extension, and signature checks run before storage. New SVG uploads are rejected; existing SVG assets are preserved. JPG/JPEG, PNG, WEBP, and CV PDFs remain supported. These checks do not establish complete malware detection or deployment ingress protection.
+
+**Verification evidence (not rerun at closeout):**
+
+- **Mocked automated regressions:** 51/51 passed: 37/37 TASK 10C and 14/14 existing TASK 10B authentication tests. RED runs reproduced contact validation, error disclosure, CV cleanup, URL validation, and upload defects; the final suite passed after the fixes.
+- **Static checks:** TypeScript and `git diff --check` passed. ESLint reported 0 errors and 2 pre-existing warnings.
+- **Build:** Production build passed using a safe loopback database fixture. This was not live runtime verification.
+- **Project-owner-confirmed live browser QA: 17/17 passed.**
+  - **Public CV (5/5):** Download CV button worked; all available CVs appeared; newest-first ordering worked; individual downloads worked; the mobile modal displayed correctly.
+  - **Contact form (3/3):** Form displayed correctly; empty fields and invalid email were rejected.
+  - **Admin CV management (4/4):** Settings loaded after login; all existing CVs remained visible; preview/download worked; edit and delete dialogs opened and could be cancelled.
+  - **Image upload and portfolio (5/5):** Hero and About pickers excluded SVG; Project and Certificate pickers excluded SVG; JPG, PNG, and WEBP remained selectable; existing images and assets rendered correctly; social, project, and certificate links worked.
+  - Browser QA did not exercise successful email delivery, live uploads, CV replacement/deletion, or storage failure recovery. File picker checks did not verify server-side upload enforcement.
+
+**Carry forward to TASK 10D:** Configure and verify reliable distributed contact rate limiting, subject to platform and plan support. Verify deployment ingress request limits and reconcile them with application caps: 5 MiB per image and 10 MiB per CV PDF, plus 64 KiB multipart overhead. All other TASK 10D scope remains unchanged.
+
+**Carry forward to TASK 10E:** Preserve every verification item in Â§14.1. Verify live contact delivery and abuse controls with approved safe fixtures. Verify live uploads and CV mutations with authorized isolated fixtures, including storage deletion retry and replacement partial-failure recovery. Review existing public storage URL exposure and orphan recovery limitations.
+
+**Residual CV risks:** A database failure after storage deletion can leave a broken link until retry. Failed replacement cleanup can leave an old public object. Concurrent deletion of legacy records that share an object can leave an orphan. An ambiguous database response can report replacement failure after commit; admins should reload and inspect the current CV before retrying. No persistent orphan recovery queue exists.
+
+**Open release blockers:** 10A-01 (Next.js dependency advisories), 10A-10 (Supabase grants and RLS verification), and 10A-11 (remaining dependency advisories). This closeout does not establish production security readiness.
 
 ---
 
@@ -1548,8 +1597,288 @@ The project will be considered successful if:
 | Functional Requirements     | Approved |
 | Non-Functional Requirements | Approved |
 | Design Philosophy           | Approved |
-| Development Ready           | ✅ Yes   |
+| Development Ready           | âœ… Yes   |
 
 ---
+
+
+---
+
+# 25. TASK 10D.1 â€” Conditional Closeout (Dependency Remediation)
+
+**Status:** CONDITIONALLY COMPLETE â€” LOCAL VERIFICATION PASSED; RESIDUAL SECURITY RISKS AND RELEASE BLOCKERS REMAIN.
+
+## Accepted Results
+- CSRF protection and route-level verification.
+- Supabase Auth and server configuration validation.
+- Security headers (CSP report-only; HSTS deferred to verified HTTPS ingress).
+- Next.js 16.5.3 historical advisory remediation.
+- Critical and compatible transitive dependency remediation (cross-spawn 7.1.2, proxy-addr 2.0.8, body-parser 2.4.0, ip-address 10.7.8, brace-expansion 5.1.6/1.1.22, systeminformation 5.33.42, undici 7.30.5, fast-uri 3.1.9, js-yaml 4.3.3, nanoid 3.3.20, source-map-js 1.3.0).
+- shadcn 4.24.1 upgrade (devDependencies placement approved).
+- Prisma and Prisma Client retained at 7.9.0 (temporary deferral).
+- 103/103 regression tests passing.
+- TypeScript, ESLint, git diff --check, and safe loopback production build passing.
+- Two pre-existing ESLint warnings (react-hooks/incompatible-library).
+
+## Audit History Correction
+- Original TASK 10A production audit: 3 critical, 21 high, 9 moderate (total 33).
+- Final TASK 10D.1 production audit: 0 critical, 7 high, 1 moderate (total 8).
+- Final full audit: 0 critical, 7 high, 9 moderate (total 16).
+- Production entry count decreased by 75.76%. This is not a quantified security-risk reduction.
+
+## Residual Risks
+- Finding 11 remains open.
+- Prisma 7.10.1 provides partial remediation but retains vulnerable effect and mysql2 dependencies.
+- Retaining Prisma 7.9.0 is a temporary deferral, not permanent risk acceptance.
+- Exact advisory-level residual exposure and runtime reachability remain incompletely verified.
+- CSP remains report-only.
+- HSTS remains deferred to verified HTTPS ingress.
+- Finding 10 Supabase permissions remains a release blocker.
+- Shared contact rate limiting and upload ingress verification remain pending hosting capabilities.
+- TASK 10E live verification remains pending.
+
+## Documented Scope Deviations
+- Dependency version overshoots during compatible remediation (npm update resolved above approved targets), subsequently approved by owner.
+- shadcn placement moved from devDependencies to dependencies by npm install, then restored to devDependencies.
+
+## Note
+TASK 10D is not complete. MyPortfolio is not release-ready. Residual security risks and release blockers remain. TASK 10D.2 has not begun.
+
+## Manual QA Closeout (Owner-Confirmed)
+- Manual browser QA: 19/19 PASS.
+- Security correction and retest: 9/9 PASS.
+- Admin login, Site Settings save, logout, and post-logout CMS access denial work correctly.
+- No new browser runtime errors.
+- All five expected browser security headers present.
+- Exposed admin session revoked.
+- Exposed database password rotated; local connection configuration updated.
+
+### Logout Regression Resolution
+- Root cause: missing trusted-origin configuration (`NEXT_PUBLIC_SITE_URL` and `CSRF_DEVELOPMENT_ORIGINS` unset) in local `.env`, not application logic.
+- Correction: set `CSRF_DEVELOPMENT_ORIGINS=http://localhost:3000` in `.env` and restart `next dev`.
+- Redundant `Content-Type` workaround in `LogoutButton.tsx` reverted; CSRF helper unchanged.
+
+### Required Trusted-Origin Configuration
+- Development: `CSRF_DEVELOPMENT_ORIGINS=http://localhost:3000` (comma-separated exact origins, no trailing slash).
+- Production: `NEXT_PUBLIC_SITE_URL=https://<production-origin>` (exact origin, no trailing slash).
+- `.env` must remain ignored and never committed.
+
+### Credential Remediation (Owner-Confirmed)
+- Exposed admin session revoked; exposed database password rotated and local connection configuration updated.
+- No credential values, tokens, connection strings, or complete environment contents recorded.
+
+---
+
+# 26. TASK 10D.2 — Final Database Security Verification and Closeout
+
+**Status:** CONDITIONALLY COMPLETE — CONDITIONAL READINESS; NOT UNCONDITIONAL PRODUCTION READY.
+
+## 26.1 Database Audit and Findings
+
+- 16 approved public tables: RLS enabled 16, FORCE RLS 0.
+- Effective anon table privileges: 0/128.
+- Effective authenticated table privileges: 0/128.
+- Effective postgres table privileges: 128/128.
+- Effective service_role table privileges: 128/128.
+- Explicit column ACL count: 0.
+- Postgres schema-specific default ACL remediation verified: tables `{postgres=arwdDxtm/postgres, service_role=arwdDxtm/postgres}`, sequences `{postgres=rwU/postgres, service_role=rwU/postgres}`, functions `{postgres=X/postgres, service_role=X/postgres}`.
+- supabase_admin default ACL entries unchanged (outside approved remediation scope).
+- Residual PUBLIC EXECUTE/USAGE and managed default privileges remain outside approved remediation scope.
+- Finding 10 remediated within approved scope; residual risks documented.
+
+## 26.2 Backup Scope, Structural Verification, and Recovery Limitations
+
+- Fresh backup archive structurally validated.
+- Isolated restoration and migration replay remain untested.
+- Storage object bytes are not backed up.
+- Strict TLS certificate-chain verification unresolved.
+- DIRECT_URL DNS resolution unresolved; Prisma configuration uses DATABASE_URL (session pooler).
+
+## 26.3 Approved Application-Schema Hardening Migration
+
+- Migration `20261227213000_hardening_public_objects` applied successfully.
+- Four migrations total: all with `finished_at` populated, `rolled_back_at` null.
+- Migration checksums verified (SHA-256 on raw bytes, all 4 match live Prisma checksums exactly).
+- No FORCE RLS applied.
+- No storage policy changes in migration.
+- No global default revocations.
+- Migration file uncommitted in git (untracked).
+
+## 26.4 Owner-Executed Storage Policy Removal
+
+- Owner removed `Allow upload portfolio` INSERT policy via Supabase Dashboard Storage Policies interface (successful deletion notification).
+- `Allow read portfolio` SELECT policy retained (PERMISSIVE, SELECT, roles public, USING bucket_id='portfolio', WITH CHECK null).
+- No other storage policy changes authorized.
+- storage.objects RLS enabled, FORCE disabled.
+- No unexpected storage write policies remain.
+- certificates, cv, and portfolio buckets remain public with null file_size_limit and null allowed_mime_types.
+
+## 26.5 Live Catalog Verification
+
+- 16 public tables: RLS enabled 16, FORCE RLS 0.
+- Effective anon/authenticated table privileges: 0/128 each.
+- Effective postgres/service_role table privileges: 128/128 each.
+- Explicit column ACL count: 0.
+- storage.objects RLS enabled, FORCE disabled.
+- Direct anonymous storage upload rejected with HTTP 403 in all three buckets (portfolio, certificates, cv) — RLS violation "new row violates row-level security policy".
+- Anonymous CMS image upload rejected with HTTP 401 (POST /api/upload).
+- Anonymous CMS CV upload rejected with HTTP 401 (POST /api/cv).
+
+## 26.6 Migration Checksum Consistency
+
+All four migration checksums match exactly between live Prisma and local SHA-256:
+
+| Migration | Match |
+|---|---|
+| `0_init` | yes |
+| `20261227000000_add_site_settings` | yes |
+| `20261227000001_enforce_site_settings_singleton` | yes |
+| `20261227213000_hardening_public_objects` | yes |
+
+No applied migration modified. No `migrate resolve` or redeploy executed.
+
+## 26.7 Automated and Manual QA Results
+
+**Automated regression (not rerun at closeout):** 103/103 passed.
+- auth.test.cjs: 20/20
+- cv-security.test.cjs: 16/16
+- input-security.test.cjs: 14/14
+- public-api.test.cjs: 9/9
+- server-config.test.cjs: 12/12
+- task-10d-env.test.cjs: 19/19
+- task-10d-headers.test.cjs: 1/1
+- task-10d.test.cjs: 12/12
+
+**Static checks (not rerun at closeout):** TypeScript exit 0; ESLint 0 errors, 2 pre-existing warnings (react-hooks/incompatible-library); production build exit 0 (37/37 static pages).
+
+**Manual QA:** 22/22 passed.
+- Previous 16/16: public-page, CMS-read, login/logout, and download checks.
+- Final 6/6: CMS Settings write/persistence/restoration, authorized image upload, authorized PDF/CV upload, public CV visibility and download, disposable CV deletion, disposable image cleanup.
+
+**Live verification (agent-executed):** Server reachability (200), GET /api/cv public read (200), public CV PDF download (200), anonymous upload rejection (401 x2), direct anon storage upload rejection (403 x3).
+
+## 26.8 Authorized Application Compatibility
+
+Owner-confirmed live browser QA:
+- CMS Settings write, persistence, and restoration: PASS.
+- Authorized image upload: PASS.
+- Authorized PDF/CV upload: PASS.
+- Public CV visibility and download: PASS.
+- Disposable CV deletion: PASS.
+- Disposable image cleanup: PASS.
+
+Authorized application compatibility verified via owner-reported live browser evidence.
+
+## 26.9 Anonymous Upload Rejection
+
+- POST /api/upload (anonymous): 401 Unauthorized.
+- POST /api/cv (anonymous): 401 Unauthorized.
+- Direct anon storage upload — portfolio: 403 RLS violation.
+- Direct anon storage upload — certificates: 403 RLS violation.
+- Direct anon storage upload — cv: 403 RLS violation.
+
+## 26.10 Owner-Confirmed Fixture Cleanup
+
+- Disposable CV row and storage object removed (owner-confirmed).
+- Disposable image object removed from portfolio bucket (owner-confirmed).
+- No residual disposable fixtures remain (owner-confirmed).
+- Fixture absence not independently verified by database or storage catalog queries.
+
+## 26.11 Remaining Limitations and Release Verification Requirements
+
+Retain as outstanding (carry into TASK 10E):
+- Strict TLS certificate-chain verification unresolved.
+- DIRECT_URL DNS resolution unresolved.
+- Isolated backup restoration and migration replay untested.
+- Storage object bytes not backed up.
+- Authenticated non-admin direct storage upload test blocked (no authorized non-admin session).
+- Live authenticated untrusted-origin upload rejection unverified.
+- Independent fixture absence verification not performed (owner-confirmed only).
+- Data API remains enabled.
+- Managed supabase_admin defaults and residual PUBLIC privileges remain outside approved scope.
+- Bucket-level MIME and size restrictions unchanged (null limits).
+- Earlier migration execution skipped some requested preflight corrections.
+- Remaining Prisma dependency advisories from TASK 10D.1.
+- Shared contact rate limiting and hosting ingress constraints remain for TASK 10D.3.
+- Do not claim unconditional production readiness.
+
+**Final TASK 10D.2 status:** CONDITIONALLY COMPLETE.
+
+---
+
+## 27. TASK 10D.3B.2B — Isolated Contact Rate-Limiter Verification
+
+**Status: CONDITIONALLY COMPLETE.** PostgreSQL 17.12 and real PrismaPg passed in an isolated loopback fixture. This does not authorize live migration or deployment. See the [security runbook and 10D.3B.2C handoff](../security/task-10d-3b/rollback-runbook.md#task-10d3b2b--isolated-verification-closeout).
+
+- **Migration defect:** The ownership query alias `r` collided with the declared PL/pgSQL `r RECORD`, raising `record "r" is not assigned yet`. Renamed only the query alias to `owner_role`. Final SHA-256 for `20261227220000_add_contact_rate_limit`: `b56248e7c1d8c70a72f3b8b5c2fb8712e73166e55efa121f2933bed21f05921f`. All five migrations replayed in order; history and file checksums matched. Four historical migrations unchanged.
+- **PrismaPg defect:** RED: UTC passed (exit 0), but `Asia/Jakarta` admitted an expected daily denial (exit 1). The adapter discarded the offset on reads and serialized offset-free Date parameters. GREEN: database epoch milliseconds and explicit UTC ISO timestamp parameters restored correct window matching under `Asia/Jakarta` (exit 0).
+- **Security:** `postgres` ownership; RLS on, FORCE off; no policies or column ACLs; composite PK, expiry index and nonnegative check present. Default ACL hardening retained. Effective privileges including `MAINTAIN`: anon/authenticated 0/8 each, postgres/service_role 8/8 each. Both unprivileged roles were denied SELECT.
+- **Runtime:** Basic 5/IP hourly, 20 global hourly and 50 global daily quotas passed; latest blocked reset wins and denials do not write. Concurrent admitted/denied: 5/4 same client, 20/6 distinct, 1/7 at daily 49. Lock visibility, timeout and release passed; injected second-increment and cleanup failures rolled back. Cleanup removed 100 expired rows, skipped locked rows and preserved active rows. Rollback SQL removed only the intended table and dependents in isolation; Prisma history was not edited.
+- **Final checks:** Targeted 27/27; full 130/130; TypeScript passed; ESLint zero errors and two existing warnings; fixture production build 37/37 static pages. All exited 0. Graceful shutdown exited 0; readiness probe exited 2, and the postmaster, listener and disposable workspace were absent.
+- **Gate D and Gate E complete (development only):** Standard Prisma deploy exited 0 after a verified fresh archive. Read-only Gate E verification at `2026-12-28T04:51:21.716Z` used portable `psql` 17.12 over strict TLS and exited 0. Five migration entries matched local raw-byte checksums; all were finished and none rolled back. The new table matched the pinned migration and was empty. All 17 public tables, 544 effective privilege checks, default ACLs and Storage baseline matched. See the [readiness plan](../security/task-10d-3b/readiness-plan.md) for evidence.
+- **TASK 10D.3B conditionally complete:** Production HMAC provisioning, live contact and abuse testing, and deployment remain pending. Actual UTC boundary crossings and backup restoration were not tested. Storage object bytes are excluded from backup. `DIRECT_URL` DNS remains unresolved. Prisma CLI hostname verification is source-qualified; no runtime mismatch test ran. TASK 10D.3C was not started at that handoff.
+
+### TASK 10D.3C — Upload ingress hardening
+
+New image and PDF uploads share a 4 MiB (4,194,304-byte) file cap. The 65,536-byte multipart allowance gives a 4,259,840-byte request cap, 240,160 bytes below the assessed Vercel Hobby function limit. Actual hosted ingress behavior remains pending.
+
+Image upload, CV creation, and CV replacement retain authorization and CSRF checks before body parsing, streamed byte counting, HTTP 413 rejection, and MIME, extension, and signature checks. JPEG, PNG, WEBP, and PDF support are unchanged; new SVG uploads remain unsupported. Storage authorization and CV replacement and deletion safeguards are unchanged. The cap applies only to new uploads, not stored files, public download links, multiple public CVs, or metadata-only edits.
+
+CMS upload coverage: Hero image, About profile image, project thumbnail, certificate image, and CV creation and replacement. Project gallery, Skills, and Tech Stack have no multipart file upload. The CMS checks new file size before submission, handles non-JSON HTTP 413 responses, and rejects invalid success payloads.
+
+**Status: CONDITIONALLY COMPLETE.** Hosted Vercel ingress boundaries and actual platform-generated HTTP 413 behavior remain pending deployment verification on the authorized custom domain.
+
+Automated verification: baseline Node suite 130/130, focused 39/39, and full 139/139 across 11 test files. Local TypeScript, ESLint, and isolated Webpack build exited 0. ESLint reported two existing React Hook Form warnings. The build generated 37/37 static pages using a physical dependency copy, dummy environment values, and the established Node TCP guard. Tracked CRLF-aware diff and new-file whitespace checks passed. All five applied migrations matched their recorded raw SHA-256 values.
+
+Process deviations: The original TDD RED phase was skipped. The recovery client test initially failed to load its not-yet-created helper, not on a behavioral assertion. The earlier in-tree build lacked environment and network isolation controls. No evidence establishes whether it accessed live services. Exact-limit CV creation was verified through owner manual QA, not a dedicated API-level regression test.
+
+**Owner-reported localhost manual QA: 21/21 PASS.**
+
+- **CMS image upload (7/7):** Hero, About profile, project thumbnail, and certificate image each display the 4 MiB limit. A valid image exactly 4 MiB uploaded successfully. A file one byte over was rejected. SVG was rejected.
+- **CMS CV upload (7/7):** CV creation and replacement each display the 4 MiB limit. A valid PDF exactly 4 MiB uploaded successfully. A PDF one byte over was rejected. Oversized replacement preserved the original CV. Metadata-only rename and valid PDF replacement succeeded.
+- **Public compatibility (4/4):** Existing images remained visible. The Download CV modal displayed all CVs. Individual downloads succeeded. The owner reported that existing files larger than 4 MiB remained accessible where available.
+- **Cleanup and session (3/3):** The owner reported deleting only disposable QA files, restoring original data, and confirming original CVs remained available. Logout succeeded and unauthenticated CMS access was denied.
+
+Fixture cleanup and the existence of legacy oversized files were not independently verified.
+
+---
+
+### TASK 10D.3D.2A — Runtime database TLS and pooling
+
+PrismaPg runtime requires a trusted CA and DNS hostname for strict TLS. The pool starts at one connection per pool with a 2,000 ms connection/acquisition timeout and 10,000 ms idle eviction. These are provisional, not deployment-wide limits. Prisma CLI configuration and applied migrations are unchanged. Supavisor transaction mode remains a qualification candidate, not an approved runtime endpoint. See the [runtime qualification runbook](../security/task-10d-3d/runtime-database.md) for owner configuration and release gates.
+
+Initial Webpack preload failed before Next.js startup on a Windows path. The corrected, quoted forward-slash path retained the TCP guard and passed (exit 0, 37/37 static pages). Final review added required database identity fields, single percent-decoding of the database name, and current CA validity checks. Final review RED: 8/39 expected failures; GREEN: 51/51 focused and 178/178 full. TypeScript and ESLint exited 0; two existing React Hook Form warnings remain. The post-review guarded Webpack build also exited 0 with 37/37 static pages. The isolated build does not qualify the live endpoint or hosted connection budgets.
+
+### TASK 10D.3D — Simplified production configuration
+
+1. **TASK 10D.3D — Conditionally complete.** The owner confirmed that a read-only `SELECT 1` passed through the application’s PrismaPg runtime over strict TLS against the Supabase transaction pooler on port 6543. This confirms basic connectivity only. Hosted configuration remains pending; see the [owner checklist](../security/task-10d-3d/production.md). No automatic fallback.
+2. **TASK 10E:** Local functional and security QA complete, subject to hosted smoke testing.
+3. **Deployment and launch:** Proceed after owner configuration and QA sign-off. Leave Preview unused initially.
+
+The app retains strict runtime TLS, explicit pooling, CSRF checks, CSP Report-Only and existing security headers. Production auth cookies use `Secure`. The build runs no migrations or seeds.
+
+Closeout evidence (reused): 180/180 automated tests passed. TypeScript and ESLint passed with two existing React Hook Form warnings from ESLint. The isolated production build generated 37/37 static pages. All five migrations are unchanged.
+
+**Backlog, not launch gates:** Advanced TLS integration tests, database stress and connection-budget testing, a dedicated least-privilege runtime role, backup restoration drills, and advanced CSP enforcement. No restore drill or load qualification is claimed; CSP remains report-only.
+
+### TASK 10E - Final QA closeout
+
+**Status: Complete, subject to hosted smoke testing.** Owner-reported local QA: **22/22 passed** — public website 5/5, CV 3/3, CMS 5/5, file uploads 4/4, contact form 2/2, and basic security 3/3.
+
+The contact form returned HTTP 503 because `RATE_LIMIT_HMAC_SECRET` was missing or invalid. The owner corrected the local environment and confirmed the form worked. No application code change was required.
+
+Reused evidence: 180/180 automated tests passed; TypeScript and ESLint passed with two existing ESLint warnings; the isolated production build generated 37/37 static pages; the owner confirmed basic strict-TLS PrismaPg connectivity on port 6543. No checks were rerun for this closeout. Advanced security enhancements remain in the backlog above.
+
+#### Deployment checklist
+
+- **Vercel Hobby:** Use Node.js 22.x and `npm run build`, with no migration or seed hooks. Set [Production variables](../security/task-10d-3d/production.md), including a valid `RATE_LIMIT_HMAC_SECRET`. Keep Preview unused.
+- **Supabase Free:** Confirm the target project has the existing schema and Storage buckets. Configure the port 6543 runtime URL and trusted CA. Set Auth Site URL to the canonical HTTPS origin; keep public signup disabled.
+- **Resend Free:** Publish the DNS records Resend provides and confirm the sending domain is verified. Set the Production sending key, verified sender, and owner recipient.
+- **Custom domain:** Add the domain to Vercel and configure DNS. Confirm HTTPS and redirect alternate hostnames to the canonical domain. Set `NEXT_PUBLIC_SITE_URL` to the exact canonical origin, without a trailing slash.
+- **Before launch:** On the custom domain, smoke-test public pages and CVs, CMS sign-in and sign-out, one disposable upload, and one approved contact delivery. Confirm anonymous admin access is denied and clean up disposable data.
+
+## UI Finalization
+
+**Status: Pending owner visual approval.** Match the public portfolio to the supplied Figma at 1440px and preserve responsive layouts at 1024px, 768px, and 390px. Keep CMS content, public interactions, and backend behavior unchanged. Owner visual approval is required before deployment.
 
 # End of Document

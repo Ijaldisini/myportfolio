@@ -1,5 +1,7 @@
 'use client';
 
+import { UPLOAD_FILE_MAX_BYTES } from '@/lib/upload-limits';
+import { isImageUploadData, readUploadResponse } from '@/lib/upload-response';
 import Image from 'next/image';
 import { useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -88,6 +90,10 @@ export default function HeroForm() {
 
     try {
       if (selectedImage) {
+        if (selectedImage.size > UPLOAD_FILE_MAX_BYTES) {
+          setStatusMessage({ type: 'error', text: 'Image must be 4 MiB or smaller.' });
+          return;
+        }
         setUploading(true);
         const formData = new FormData();
         formData.append('file', selectedImage);
@@ -97,17 +103,8 @@ export default function HeroForm() {
           body: formData,
         });
 
-        const uploadResult = await uploadRes.json();
+        const uploadResult = await readUploadResponse(uploadRes, isImageUploadData, 'Failed to upload hero image.');
         setUploading(false);
-
-        if (!uploadRes.ok || !uploadResult.success) {
-          setStatusMessage({
-            type: 'error',
-            text: uploadResult.message || 'Failed to upload hero image.',
-          });
-          return;
-        }
-
         heroImageUrl = uploadResult.data;
       }
 
@@ -302,12 +299,12 @@ export default function HeroForm() {
 
       <div className="space-y-3">
         <label htmlFor="hero-image-file" className={labelClassName}>
-          Hero Image
+          Hero Image (max 4 MiB)
         </label>
         <input
           id="hero-image-file"
           type="file"
-          accept="image/jpeg,image/png,image/webp,image/svg+xml"
+          accept="image/jpeg,image/png,image/webp"
           disabled={uploading || isSubmitting}
           onChange={(e) => {
             const file = e.target.files?.[0];

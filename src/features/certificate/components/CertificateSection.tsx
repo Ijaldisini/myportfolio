@@ -27,7 +27,7 @@ export async function CertificateSection() {
             <p className="text-[#B8C3D3]">Certificates are currently being updated. Please check back soon!</p>
           </GlassCard>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 w-full">
+          <div className="portfolio-card-grid">
             {certificates.map((certificate) => (
               <CertificateCard key={certificate.id} certificate={certificate} />
             ))}

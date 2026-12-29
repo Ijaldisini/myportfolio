@@ -224,6 +224,17 @@ model SiteSettings {
   @@map("site_settings")
 }
 
+model RateLimitCounter {
+  key         String   @map("key")
+  windowStart DateTime @map("window_start") @db.Timestamptz(6)
+  count       Int      @default(0)
+  expiresAt   DateTime @map("expires_at") @db.Timestamptz(6)
+
+  @@id([key, windowStart])
+  @@index([expiresAt])
+  @@map("rate_limit_counters")
+}
+
 enum ProjectStatus {
   COMPLETED   @map("Completed")
   IN_PROGRESS @map("In Progress")

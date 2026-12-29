@@ -18,4 +18,5 @@ export interface ProjectRequest {
   isFeatured: boolean;
   displayOrder: number;
   techStackIds?: string[];
+  images?: { id?: string; imageUrl: string; caption?: string | null }[];
 }

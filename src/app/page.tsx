@@ -1,3 +1,4 @@
+import { PublicGlass } from '@/components/glass/PublicGlass';
 export const dynamic = 'force-dynamic';
 
 import { FloatingNavbar } from '@/components/navigation/FloatingNavbar';
@@ -37,30 +38,20 @@ export default async function HomePage() {
   const contactInfo = await getContact();
 
   return (
-    <div className="relative min-h-screen bg-[#091A2F] text-[#F8FAFC]">
+    <PublicGlass home>
       <FloatingNavbar />
-      <div id="home">
-        <HeroSection initialData={heroData} />
-      </div>
-      <div id="about">
+      <main>
+        <div id="home">
+          <HeroSection initialData={heroData} />
+        </div>
         <AboutSection />
-      </div>
-      <div id="experience">
         <ExperienceSection />
-      </div>
-      <div id="skills">
         <SkillSection />
-      </div>
-      <div id="projects">
         <ProjectSection />
-      </div>
-      <div id="certificates">
         <CertificateSection />
-      </div>
-      <div id="contact">
         <ContactSection contactInfo={contactInfo} />
-      </div>
+      </main>
       <Footer />
-    </div>
+    </PublicGlass>
   );
 }

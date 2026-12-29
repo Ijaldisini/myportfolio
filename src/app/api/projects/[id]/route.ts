@@ -1,3 +1,4 @@
+import { rejectUntrustedOrigin } from '@/lib/csrf';
 import { NextResponse } from 'next/server';
 
 import { deleteProjectController, updateProjectController } from '@/controllers/project.controller';
@@ -9,6 +10,9 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   try {
     const params = await Promise.resolve(context.params);
     const { id } = params;
+    if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) {
+      return NextResponse.json({ success: false, message: 'Invalid project ID.' }, { status: 400 });
+    }
     const project = await prisma.project.findUnique({
       where: { id },
       include: {
@@ -36,11 +40,11 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
       success: true,
       data: project,
     });
-  } catch (error: unknown) {
+  } catch {
     return NextResponse.json(
       {
         success: false,
-        message: error instanceof Error ? error.message : 'Failed to fetch project.',
+        message: 'Failed to fetch project.',
       },
       { status: 500 },
     );
@@ -50,6 +54,8 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
 export async function PUT(request: Request, context: { params: Promise<{ id: string }> }) {
   const auth = await verifyAdmin();
   if (auth.response) return auth.response;
+  const rejected = rejectUntrustedOrigin(request);
+  if (rejected) return rejected;
 
   try {
     const params = await Promise.resolve(context.params);
@@ -95,6 +101,8 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
 export async function DELETE(request: Request, context: { params: Promise<{ id: string }> }) {
   const auth = await verifyAdmin();
   if (auth.response) return auth.response;
+  const rejected = rejectUntrustedOrigin(request);
+  if (rejected) return rejected;
 
   try {
     const params = await Promise.resolve(context.params);

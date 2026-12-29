@@ -1,5 +1,7 @@
 'use client';
 
+import { UPLOAD_FILE_MAX_BYTES } from '@/lib/upload-limits';
+import { isCvUploadData, readUploadResponse } from '@/lib/upload-response';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ExternalLink, FileText, Layout, Loader2, Mail, Settings, Share2, Upload, AlertTriangle } from 'lucide-react';
@@ -156,6 +158,11 @@ export default function SettingsAdminPage() {
       setError('Select a PDF file to upload.');
       return;
     }
+    if (file.size > UPLOAD_FILE_MAX_BYTES) {
+      setError('PDF must be 4 MiB or smaller.');
+      setNotice('');
+      return;
+    }
     setUploading(true);
     setError('');
     setNotice('');
@@ -166,8 +173,7 @@ export default function SettingsAdminPage() {
         method: 'POST',
         body: formData,
       });
-      const result = await res.json();
-      if (!res.ok) throw new Error(result.message || 'Upload failed');
+      await readUploadResponse(res, isCvUploadData, 'Failed to upload CV.');
       setNotice('CV uploaded successfully.');
       if (fileInput) fileInput.value = '';
       await loadState();
@@ -201,6 +207,11 @@ export default function SettingsAdminPage() {
   const handleEditSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editTarget) return;
+    if (editFile && editFile.size > UPLOAD_FILE_MAX_BYTES) {
+      setError('PDF must be 4 MiB or smaller.');
+      setNotice('');
+      return;
+    }
     setEditSaving(true);
     setError('');
     setNotice('');
@@ -212,9 +223,8 @@ export default function SettingsAdminPage() {
         method: 'PUT',
         body: formData,
       });
-      const result = await res.json();
-      if (!res.ok) throw new Error(result.message || 'Update failed');
-      setNotice('CV updated successfully.');
+      const result = await readUploadResponse(res, isCvUploadData, 'Failed to update CV.');
+      setNotice(result.warning ? `CV updated successfully. ${result.warning}` : 'CV updated successfully.');
       setEditTarget(null);
       setEditFileName('');
       setEditFile(null);
@@ -495,7 +505,7 @@ export default function SettingsAdminPage() {
           <form onSubmit={handleUpload} className="mt-4 space-y-3 border-t border-white/10 pt-4">
             <div>
               <label className="mb-1 block text-sm text-slate-300" htmlFor="cv-upload">
-                Upload CV (PDF only, max 10 MB)
+                Upload CV (PDF only, max 4 MiB)
               </label>
               <input
                 id="cv-upload"
@@ -548,7 +558,7 @@ export default function SettingsAdminPage() {
               </div>
               <div>
                 <label className="mb-1 block text-sm text-slate-300" htmlFor="edit-file">
-                  Replace PDF (optional)
+                  Replace PDF (optional, max 4 MiB)
                 </label>
                 <input
                   id="edit-file"

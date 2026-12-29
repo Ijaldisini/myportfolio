@@ -1,18 +1,14 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
-const publicSupabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-);
+import { validateSupabaseConfig } from '@/lib/env';
+import { managedObjectPath } from '@/lib/managed-storage-url';
 
 // Server-only client using SUPABASE_SERVICE_ROLE_KEY.
 // Never exposed to client components.
 function createServiceClient(): SupabaseClient {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) {
-    throw new Error('Server storage upload requires SUPABASE_SERVICE_ROLE_KEY.');
-  }
+  const [url, serviceKey] = validateSupabaseConfig(
+    process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, 'SUPABASE_SERVICE_ROLE_KEY',
+  );
   return createClient(url, serviceKey, {
     auth: {
       autoRefreshToken: false,
@@ -59,27 +55,7 @@ export async function uploadImage(file: File, extension: string, purpose: string
 }
 
 export function extractObjectPath(url: string): string | null {
-  try {
-    const parsed = new URL(url);
-    const configuredUrl = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!);
-    if (parsed.hostname !== configuredUrl.hostname) return null;
-    if (!parsed.pathname.startsWith('/storage/v1/object/public/')) return null;
-    const match = parsed.pathname.match(/^\/storage\/v1\/object\/public\/([^/]+)\/(.+)$/);
-    if (!match) return null;
-    const bucket = match[1];
-    const objectPath = match[2];
-    // Only certificates bucket cleanup
-    if (bucket !== 'certificates') return null;
-    if (!objectPath || objectPath.startsWith('/')) return null;
-    // Reject traversal and suspicious segments
-    const segments = objectPath.split('/');
-    if (segments.some((seg) => seg === '..' || seg === '.' || seg.includes('\x00') || seg.includes('%00'))) {
-      return null;
-    }
-    return objectPath;
-  } catch {
-    return null;
-  }
+  return managedObjectPath(url, 'certificates');
 }
 
 export async function deleteObject(objectPath: string): Promise<{ success: boolean; error?: string }> {
@@ -108,5 +84,3 @@ export async function deleteObject(objectPath: string): Promise<{ success: boole
     return { success: false, error: err instanceof Error ? err.message : 'Unknown error' };
   }
 }
-
-export { publicSupabase };

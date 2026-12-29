@@ -1,3 +1,4 @@
+import { rejectUntrustedOrigin } from '@/lib/csrf';
 import { NextResponse } from 'next/server';
 
 import {
@@ -28,6 +29,8 @@ export async function GET() {
 export async function POST(request: Request) {
   const auth = await verifyAdmin();
   if (auth.response) return auth.response;
+  const rejected = rejectUntrustedOrigin(request);
+  if (rejected) return rejected;
 
   try {
     const result = certificateSchema.safeParse(await request.json());

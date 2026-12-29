@@ -14,7 +14,34 @@ if (supabaseUrl) {
   }
 }
 
+const supabaseOrigin = supabaseHostname ? ` https://${supabaseHostname}` : '';
+
+const securityHeaders = [
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+  {
+    key: 'Content-Security-Policy-Report-Only',
+    value: [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline'",
+      "style-src 'self' 'unsafe-inline'",
+      `img-src 'self' data: blob:${supabaseOrigin}`,
+      "font-src 'self' data:",
+      `connect-src 'self'${supabaseOrigin}`,
+      "frame-ancestors 'none'",
+      "object-src 'none'",
+      "base-uri 'self'",
+    ].join('; '),
+  },
+];
+
 const nextConfig: NextConfig = {
+  async headers() {
+    // HSTS belongs at the verified HTTPS ingress.
+    return [{ source: '/:path*', headers: securityHeaders }];
+  },
   images: {
     remotePatterns: [
       ...['portfolio', 'certificates'].map((bucket) => ({

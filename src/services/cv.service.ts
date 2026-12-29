@@ -1,6 +1,8 @@
+import { validateSupabaseConfig } from '@/lib/env';
+import { managedObjectPath } from '@/lib/managed-storage-url';
+import { UPLOAD_FILE_MAX_BYTES } from '@/lib/upload-limits';
 import { prisma } from '@/lib/prisma/client';
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const CV_BUCKET = 'cv';
 const PDF_SIGNATURE = [0x25, 0x50, 0x44, 0x46, 0x2d]; // %PDF-
 
@@ -18,8 +20,8 @@ async function validatePdf(file: File): Promise<void> {
   if (file.type !== 'application/pdf') {
     throw new CvUploadError('File must be a PDF.', 415);
   }
-  if (file.size > MAX_FILE_SIZE) {
-    throw new CvUploadError('File must be 10 MB or smaller.', 413);
+  if (file.size > UPLOAD_FILE_MAX_BYTES) {
+    throw new CvUploadError('File must be 4 MiB or smaller.', 413);
   }
 
   const fileName = file.name;
@@ -46,36 +48,14 @@ async function validatePdf(file: File): Promise<void> {
 }
 
 function extractObjectPath(url: string): string | null {
-  try {
-    const parsed = new URL(url);
-    if (parsed.protocol !== 'https:') return null;
-    const configuredUrl = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!);
-    if (parsed.hostname !== configuredUrl.hostname) return null;
-    if (!parsed.pathname.startsWith('/storage/v1/object/public/')) return null;
-    const match = parsed.pathname.match(/^\/storage\/v1\/object\/public\/([^/]+)\/(.+)$/);
-    if (!match) return null;
-    const bucket = match[1];
-    const objectPath = match[2];
-    // Only the cv bucket may be touched by CV cleanup.
-    if (bucket !== CV_BUCKET) return null;
-    if (!objectPath || objectPath.startsWith('/')) return null;
-    // Reject traversal and suspicious segments.
-    const segments = objectPath.split('/');
-    if (
-      segments.some(
-        (seg) =>
-          seg === '..' ||
-          seg === '.' ||
-          seg.includes('\x00') ||
-          seg.includes('%00'),
-      )
-    ) {
-      return null;
-    }
-    return objectPath;
-  } catch {
-    return null;
-  }
+  const path = managedObjectPath(url, CV_BUCKET);
+  return path && /\.pdf$/i.test(path) ? path : null;
+}
+
+function cvStorageConfig() {
+  return validateSupabaseConfig(
+    process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, 'SUPABASE_SERVICE_ROLE_KEY',
+  );
 }
 
 export async function uploadCvFile(
@@ -83,12 +63,14 @@ export async function uploadCvFile(
 ): Promise<{ fileName: string; fileUrl: string; fileSize: number }> {
   await validatePdf(file);
 
-  const { createClient } = await import('@supabase/supabase-js');
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) {
-    throw new CvUploadError('Server storage upload requires SUPABASE_SERVICE_ROLE_KEY.', 500);
+  let config: ReturnType<typeof validateSupabaseConfig>;
+  try {
+    config = cvStorageConfig();
+  } catch {
+    throw new CvUploadError('Server storage upload is not configured.', 500);
   }
+  const [url, serviceKey] = config;
+  const { createClient } = await import('@supabase/supabase-js');
   const supabase = createClient(url, serviceKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
@@ -102,7 +84,7 @@ export async function uploadCvFile(
   });
 
   if (error) {
-    throw new CvUploadError('Upload failed: ' + (error.message || 'Unknown error'), 500);
+    throw new CvUploadError('CV storage upload failed.', 502);
   }
 
   const { data } = supabase.storage.from(CV_BUCKET).getPublicUrl(storagePath);
@@ -116,33 +98,32 @@ export async function deleteCvFile(fileUrl: string): Promise<{ success: boolean;
     return { success: false, error: 'Invalid or unsafe CV file URL.' };
   }
 
-  const { createClient } = await import('@supabase/supabase-js');
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) {
-    console.error('CV storage cleanup skipped: SUPABASE_SERVICE_ROLE_KEY missing.');
+  let config: ReturnType<typeof validateSupabaseConfig>;
+  try {
+    config = cvStorageConfig();
+  } catch {
+    console.error('CV storage cleanup skipped: invalid configuration.');
     return { success: false, error: 'Storage cleanup unavailable.' };
   }
 
   try {
+    const [url, serviceKey] = config;
+    const { createClient } = await import('@supabase/supabase-js');
     const supabase = createClient(url, serviceKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
     const { error } = await supabase.storage.from(CV_BUCKET).remove([objectPath]);
-    if (error) {
-      console.error('CV storage cleanup failed for path %s: %s', objectPath, error.message);
-      return { success: false, error: error.message || 'Unknown error' };
-    }
-    return { success: true };
-  } catch (err) {
-    console.error('CV storage cleanup failed for path %s', objectPath);
-    return { success: false, error: err instanceof Error ? err.message : 'Unknown error' };
+    // Removing an absent object returns an empty successful result.
+    if (!error) return { success: true };
+  } catch {
+    // Transport failures are not proof that the object is absent.
   }
+  return { success: false, error: 'Storage cleanup failed.' };
 }
 
 export function getCvService() {
   return prisma.cv.findMany({
-    orderBy: [{ uploadedAt: 'desc' }],
+    orderBy: [{ uploadedAt: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }],
   });
 }
 
@@ -163,12 +144,8 @@ export async function createCvService(data: { fileName: string; fileUrl: string;
 
 export async function updateCvService(
   id: string,
-  data: { fileName?: string; fileUrl?: string; fileSize?: number },
+  data: { fileName?: string; fileUrl?: string; fileSize?: number; previousFileUrl?: string },
 ) {
-  const existing = await prisma.cv.findUnique({ where: { id } });
-  if (!existing) {
-    throw new Error('CV not found.');
-  }
 
   const updateData: Record<string, unknown> = {};
   if (data.fileName !== undefined) updateData.fileName = data.fileName;
@@ -180,23 +157,41 @@ export async function updateCvService(
   if (data.fileSize !== undefined) updateData.fileSize = BigInt(data.fileSize);
 
   return prisma.cv.update({
-    where: { id },
+    where: { id, ...(data.previousFileUrl !== undefined ? { fileUrl: data.previousFileUrl } : {}) },
     data: updateData,
   });
 }
 
+export async function cleanupRetiredCvFile(fileUrl: string): Promise<string | undefined> {
+  try {
+    // Legacy rows can point at the same object. Mutations only introduce fresh upload URLs.
+    const reference = await prisma.cv.findFirst({ where: { fileUrl }, select: { id: true } });
+    if (reference) return;
+    const cleanup = await deleteCvFile(fileUrl);
+    if (cleanup.success) return;
+    console.error('Retired CV cleanup skipped or failed: %s', cleanup.error);
+  } catch {
+    console.error('Retired CV cleanup failed.');
+  }
+  return 'CV metadata was saved, but storage cleanup could not be completed.';
+}
+
 export async function deleteCvService(id: string) {
   const existing = await prisma.cv.findUnique({ where: { id } });
-  if (!existing) {
-    throw new Error('CV not found.');
-  }
+  if (!existing) throw new CvUploadError('CV not found.', 404);
 
-  const deleted = await prisma.cv.delete({ where: { id } });
-  if (existing.fileUrl) {
-    const cleanup = await deleteCvFile(existing.fileUrl);
-    if (!cleanup.success) {
-      console.error('CV file cleanup failed after deleting CV %s: %s', id, cleanup.error);
+  const { fileUrl } = existing;
+  if (fileUrl) {
+    const reference = await prisma.cv.findFirst({
+      where: { fileUrl, id: { not: id } },
+      select: { id: true },
+    });
+    if (!reference) {
+      const cleanup = await deleteCvFile(fileUrl);
+      if (!cleanup.success) throw new CvUploadError('Storage cleanup failed; CV metadata was retained.', 502);
     }
   }
-  return deleted;
+
+  // Avoid deleting a replacement installed while storage cleanup was in flight.
+  await prisma.cv.delete({ where: { id, fileUrl } });
 }

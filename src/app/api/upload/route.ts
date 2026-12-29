@@ -1,15 +1,20 @@
+import { rejectUntrustedOrigin } from '@/lib/csrf';
 import { NextResponse } from 'next/server';
 
 import { uploadImageController } from '@/controllers/storage.controller';
 import { verifyAdmin } from '@/lib/auth/admin';
+import { BodyError, boundedFormData } from '@/lib/bounded-body';
+import { MULTIPART_MAX_BYTES } from '@/lib/upload-limits';
 import { ImageUploadError, ImageUploadPurpose } from '@/services/storage.service';
 
 export async function POST(request: Request) {
   const auth = await verifyAdmin();
   if (auth.response) return auth.response;
+  const rejected = rejectUntrustedOrigin(request);
+  if (rejected) return rejected;
 
   try {
-    const formData = await request.formData();
+    const formData = await boundedFormData(request, MULTIPART_MAX_BYTES);
 
     const file = formData.get('file');
     const rawPurpose = formData.get('purpose');
@@ -37,14 +42,14 @@ export async function POST(request: Request) {
       data: imageUrl,
     });
   } catch (error) {
-    if (error instanceof ImageUploadError) {
+    if (error instanceof ImageUploadError || error instanceof BodyError) {
       return NextResponse.json(
         { success: false, message: error.message },
         { status: error.status },
       );
     }
 
-    console.error('UPLOAD ERROR =>', error);
+    console.error('Image upload failed.');
 
     return NextResponse.json(
       {

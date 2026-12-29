@@ -1,41 +1,89 @@
-import { NextResponse } from 'next/server';
+﻿import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
+import { z } from 'zod';
+
+import { BodyError, boundedJson } from '@/lib/bounded-body';
+import { extractClientIp, createClientIdentifier } from '@/lib/client-ip';
+import { contactSchema } from '@/validations/contact.validation';
+import { reserveQuota, validateHmacSecret } from '@/services/rate-limiter.service';
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const { name, email, message } = body;
-
-    // Basic validation
-    if (!name || !email || !message) {
+    // 1. Bounded body parse + Zod validation (before consuming quota)
+    const parsed = contactSchema.safeParse(await boundedJson(request, 32 * 1024));
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: 'Name, email, and message are required.' },
-        { status: 400 }
+        { error: 'Enter a valid name, email, and message.' },
+        { status: 400, headers: { 'Cache-Control': 'no-store' } }
       );
     }
 
+    // 2. Validate HMAC secret (fail closed)
+    let hmacSecret: string;
+    try {
+      hmacSecret = validateHmacSecret(process.env.RATE_LIMIT_HMAC_SECRET);
+    } catch {
+      console.error('Rate limiter configuration is unavailable.');
+      return NextResponse.json(
+        { error: 'Service temporarily unavailable. Please try again later.' },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+
+    // 3. Extract client IP and create pseudonymous identifier
+    const clientIp = extractClientIp(request.headers);
+    const clientKey = createClientIdentifier(clientIp, hmacSecret);
+
+    // 4. Reserve quota (fail closed on DB error)
+    let rateLimitResult;
+    try {
+      rateLimitResult = await reserveQuota(clientKey);
+    } catch {
+      console.error('Rate limiter database operation failed.');
+      return NextResponse.json(
+        { error: 'Service temporarily unavailable. Please try again later.' },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+
+    if (!rateLimitResult.allowed) {
+      return NextResponse.json(
+        { error: 'Too many requests. Please try again later.' },
+        {
+          status: 429,
+          headers: {
+            'Retry-After': String(rateLimitResult.retryAfterSeconds),
+            'Cache-Control': 'no-store',
+          },
+        }
+      );
+    }
+
+    // 5. Validate email configuration
+    const { name, email, message } = parsed.data;
     const apiKey = process.env.RESEND_API_KEY;
-    if (!apiKey) {
+    if (!apiKey || /[\s\u0000-\u001f\u007f-\u009f]/u.test(apiKey)) {
       console.error('RESEND_API_KEY is not configured in environment variables.');
       return NextResponse.json(
         { error: 'Email service is not configured.' },
-        { status: 500 }
+        { status: 500, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+
+    const recipientEmail = process.env.CONTACT_RECEIVER_EMAIL?.trim() || '';
+    const senderEmail = process.env.CONTACT_FROM_EMAIL?.trim() || '';
+
+    const senderAddress = /^(?:[^<>\u0000-\u001f\u007f-\u009f]+)\s*<([^<>]+)>$/u.exec(senderEmail)?.[1] ?? senderEmail;
+    const mailbox = z.email();
+    if (!mailbox.safeParse(recipientEmail).success || !mailbox.safeParse(senderAddress).success) {
+      console.error('CONTACT_RECEIVER_EMAIL or CONTACT_FROM_EMAIL is not configured.');
+      return NextResponse.json(
+        { error: 'Email service is not configured.' },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } }
       );
     }
 
     const resend = new Resend(apiKey);
-
-    // Fetch recipient email from environment variables exclusively
-    const recipientEmail = process.env.CONTACT_RECEIVER_EMAIL?.trim() || '';
-    const senderEmail = process.env.CONTACT_FROM_EMAIL?.trim() || '';
-
-    if (!recipientEmail || !senderEmail) {
-      console.error('CONTACT_RECEIVER_EMAIL or CONTACT_FROM_EMAIL is not configured.');
-      return NextResponse.json(
-        { error: 'Email service is not configured.' },
-        { status: 503 }
-      );
-    }
 
     // Escape inputs to prevent HTML injection in emails
     const sanitizeHtml = (str: string) =>
@@ -69,22 +117,28 @@ export async function POST(request: Request) {
     });
 
     if (emailResponse.error) {
-      console.error('Resend API Error:', emailResponse.error);
+      console.error('Contact email delivery failed.');
       return NextResponse.json(
         { error: 'Unable to send your message. Please try again later.' },
-        { status: 500 }
+        { status: 500, headers: { 'Cache-Control': 'no-store' } }
       );
     }
 
     return NextResponse.json(
       { success: true, data: emailResponse.data },
-      { status: 200 }
+      { status: 200, headers: { 'Cache-Control': 'no-store' } }
     );
   } catch (error: unknown) {
-    console.error('Contact API error:', error);
+    if (error instanceof BodyError) {
+      return NextResponse.json(
+        { error: error.message },
+        { status: error.status, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+    console.error('Contact submission failed.');
     return NextResponse.json(
       { error: 'Unable to send your message. Please try again later.' },
-      { status: 500 }
+      { status: 500, headers: { 'Cache-Control': 'no-store' } }
     );
   }
 }
