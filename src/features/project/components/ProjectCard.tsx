@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ExternalLink, GitBranch, ArrowUpRight } from 'lucide-react';
-import { GlassCard } from '@/components/cards';
+
 
 interface Project {
   id: string;
@@ -29,7 +29,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
   const imageUrl = isPlaceholderUrl || imgError ? null : rawUrl;
 
   return (
-    <GlassCard className="group flex flex-col overflow-hidden rounded-2xl border border-[rgba(220,206,255,0.12)] bg-[rgba(15,23,42,0.6)] backdrop-blur-xl transition-all duration-300 hover:border-[rgba(220,206,255,0.3)] hover:shadow-[0_12px_40px_rgba(110,89,165,0.15)] hover:-translate-y-1">
+    <article className="portfolio-card portfolio-project-card group flex flex-col overflow-hidden transition-colors">
       {/* Thumbnail Container (16:9 ratio) */}
       <div className="relative aspect-video w-full overflow-hidden bg-gradient-to-br from-[#1E1B4B]/80 via-[#0F172A] to-[#090D16]">
         {imageUrl ? (
@@ -38,7 +38,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
             alt={project.title}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+            className="object-cover object-center"
             onError={() => setImgError(true)}
             unoptimized={imageUrl.includes('supabase.co') || imageUrl.startsWith('http')}
           />
@@ -55,8 +55,6 @@ export function ProjectCard({ project }: ProjectCardProps) {
           </div>
         )}
 
-        {/* Dark gradient overlay at the bottom of thumbnail */}
-        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0F172A] via-[#0F172A]/60 to-transparent pointer-events-none" />
       </div>
 
       {/* Content Container */}
@@ -112,6 +110,6 @@ export function ProjectCard({ project }: ProjectCardProps) {
           </div>
         </div>
       </div>
-    </GlassCard>
+    </article>
   );
 }

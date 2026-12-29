@@ -1,5 +1,6 @@
 'use client';
 
+import { GlassAction } from '@/components/glass/PublicGlass';
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
@@ -111,8 +112,6 @@ export function ContactSection({ contactInfo }: ContactSectionProps) {
 
   return (
     <section id="contact" className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden scroll-mt-28">
-      {/* Background Aurora / Glow Effects */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#171A4A]/30 rounded-full blur-[140px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto relative z-10">
         {/* Section Heading */}
@@ -123,27 +122,20 @@ export function ContactSection({ contactInfo }: ContactSectionProps) {
           <p className="text-[#B8C3D3] text-base sm:text-lg max-w-2xl mx-auto font-sans">
             Let&apos;s work together
           </p>
-          <div className="w-16 h-1 bg-[#DCCEFF] mx-auto rounded-full opacity-60 mt-4" />
+          <p className="mx-auto mt-2 max-w-3xl text-(--portfolio-muted)">
+            I&apos;m open to new projects, collaborations, and opportunities. Feel free to reach out.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div className="portfolio-contact-layout">
           {/* Left Column: Contact Information */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="p-8 rounded-[24px] bg-[rgba(255,255,255,0.03)] border border-[rgba(203,213,225,0.15)] backdrop-blur-2xl shadow-xl space-y-8">
-              <div>
-                <h3 className="text-xl font-semibold text-[#F8FAFC] font-sans mb-2">
-                  Let&apos;s Connect
-                </h3>
-                <p className="text-[#94A3B8] text-sm leading-relaxed font-sans">
-                  I am currently available for new opportunities, freelance projects, and collaborations. Drop a message and I&apos;ll get back to you promptly.
-                </p>
-              </div>
-
-              <div className="space-y-6">
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-2">
                 {contactInfo.email && (
                   <a
                     href={`mailto:${contactInfo.email}`}
-                    className="flex items-center gap-4 p-4 rounded-2xl bg-[rgba(255,255,255,0.02)] border border-[rgba(203,213,225,0.08)] hover:bg-[rgba(220,206,255,0.06)] hover:border-[rgba(220,206,255,0.2)] transition-all group"
+                    className="portfolio-contact-row group"
                   >
                     <div className="w-12 h-12 rounded-xl bg-[rgba(220,206,255,0.1)] flex items-center justify-center text-[#DCCEFF] group-hover:scale-110 transition-transform">
                       <Mail className="w-5 h-5" />
@@ -158,13 +150,13 @@ export function ContactSection({ contactInfo }: ContactSectionProps) {
                 )}
 
                 {contactInfo.location && (
-                  <div className="flex items-center gap-4 p-4 rounded-2xl bg-[rgba(255,255,255,0.02)] border border-[rgba(203,213,225,0.08)]">
+                  <div className="portfolio-contact-row">
                     <div className="w-12 h-12 rounded-xl bg-[rgba(220,206,255,0.1)] flex items-center justify-center text-[#DCCEFF]">
                       <MapPin className="w-5 h-5" />
                     </div>
                     <div>
                       <span className="block text-xs uppercase tracking-wider text-[#94A3B8] font-medium">Location</span>
-                      <span className="text-sm font-semibold text-[#E2E8F0]">
+                      <span className="text-sm font-normal text-[#E2E8F0]">
                         {contactInfo.location}
                       </span>
                     </div>
@@ -178,19 +170,20 @@ export function ContactSection({ contactInfo }: ContactSectionProps) {
                   <span className="block text-xs uppercase tracking-wider text-[#94A3B8] font-medium mb-4">
                     Social Profiles
                   </span>
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-col gap-2">
                     {contactInfo.githubUrl && (
                       <a
                         href={contactInfo.githubUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-11 h-11 rounded-xl bg-[rgba(255,255,255,0.03)] border border-[rgba(203,213,225,0.1)] flex items-center justify-center text-[#B8C3D3] hover:text-[#DCCEFF] hover:bg-[rgba(220,206,255,0.1)] hover:border-[rgba(220,206,255,0.3)] transition-all"
+                        className="portfolio-contact-row"
                         aria-label="GitHub Profile"
                       >
                         <svg role="img" viewBox="0 0 24 24" className="w-5 h-5 fill-current" xmlns="http://www.w3.org/2000/svg">
                           <title>GitHub</title>
                           <path d={siGithub.path} />
                         </svg>
+                        <span className="text-sm text-white">GitHub</span>
                       </a>
                     )}
                     {contactInfo.linkedinUrl && (
@@ -198,13 +191,14 @@ export function ContactSection({ contactInfo }: ContactSectionProps) {
                         href={contactInfo.linkedinUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-11 h-11 rounded-xl bg-[rgba(255,255,255,0.03)] border border-[rgba(203,213,225,0.1)] flex items-center justify-center text-[#B8C3D3] hover:text-[#DCCEFF] hover:bg-[rgba(220,206,255,0.1)] hover:border-[rgba(220,206,255,0.3)] transition-all"
+                        className="portfolio-contact-row"
                         aria-label="LinkedIn Profile"
                       >
                         <svg role="img" viewBox="0 0 24 24" className="w-5 h-5 fill-current" xmlns="http://www.w3.org/2000/svg">
                           <title>LinkedIn</title>
                           <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451c.979 0 1.778-.773 1.778-1.729V1.73C24 .774 23.205 0 22.225 0z" />
                         </svg>
+                        <span className="text-sm text-white">LinkedIn</span>
                       </a>
                     )}
                     {contactInfo.instagramUrl && (
@@ -212,13 +206,14 @@ export function ContactSection({ contactInfo }: ContactSectionProps) {
                         href={contactInfo.instagramUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-11 h-11 rounded-xl bg-[rgba(255,255,255,0.03)] border border-[rgba(203,213,225,0.1)] flex items-center justify-center text-[#B8C3D3] hover:text-[#DCCEFF] hover:bg-[rgba(220,206,255,0.1)] hover:border-[rgba(220,206,255,0.3)] transition-all"
+                        className="portfolio-contact-row"
                         aria-label="Instagram Profile"
                       >
                         <svg role="img" viewBox="0 0 24 24" className="w-5 h-5 fill-current" xmlns="http://www.w3.org/2000/svg">
                           <title>Instagram</title>
                           <path d={siInstagram.path} />
                         </svg>
+                        <span className="text-sm text-white">Instagram</span>
                       </a>
                     )}
                   </div>
@@ -229,9 +224,9 @@ export function ContactSection({ contactInfo }: ContactSectionProps) {
 
           {/* Right Column: Contact Form */}
           <div className="lg:col-span-7">
-            <div className="p-8 sm:p-10 rounded-[24px] bg-[rgba(255,255,255,0.03)] border border-[rgba(203,213,225,0.15)] backdrop-blur-2xl shadow-xl">
+            <div className="min-w-0">
               <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 gap-4">
                   {/* Name Input */}
                   <div className="space-y-2">
                     <label htmlFor="name" className="block text-sm font-medium text-[#E2E8F0]">
@@ -300,10 +295,10 @@ export function ContactSection({ contactInfo }: ContactSectionProps) {
                 )}
 
                 {/* Submit Button */}
-                <button
+                <GlassAction wide><button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-4 px-6 rounded-xl bg-[#DCCEFF] hover:bg-[#c9b7ff] text-[#0A0D14] font-semibold flex items-center justify-center gap-2 shadow-lg shadow-[#DCCEFF]/10 hover:shadow-[#DCCEFF]/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  className="portfolio-action portfolio-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? (
                     <>
@@ -316,7 +311,7 @@ export function ContactSection({ contactInfo }: ContactSectionProps) {
                       <span>Send Message</span>
                     </>
                   )}
-                </button>
+                </button></GlassAction>
               </form>
             </div>
           </div>

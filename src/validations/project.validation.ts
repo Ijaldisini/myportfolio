@@ -34,6 +34,7 @@ export const projectSchema = z.object({
 
   displayOrder: z.number().int(),
 
+  images: z.array(z.object({ id: z.string().uuid().optional(), imageUrl: httpUrl, caption: z.string().nullable().optional() })).optional(),
   techStackIds: z.array(z.string().uuid()).optional().default([]),
 });
 

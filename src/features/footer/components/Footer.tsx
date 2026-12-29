@@ -74,7 +74,7 @@ export async function Footer() {
           {/* Column 1 — Brand & Bio (span 4.5 -> lg:col-span-5) */}
           <div className="lg:col-span-5 space-y-5">
             <Link
-              href="#hero"
+              href="/#home"
               className="inline-block text-4xl font-extrabold tracking-tight text-white hover:text-[#DCCEFF] transition-colors font-sans"
             >
               {settings.brandName}

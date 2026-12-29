@@ -1,8 +1,9 @@
 "use client";
 
+import { GlassAction } from '@/components/glass/PublicGlass';
 import React, { useCallback, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, Download, Sparkles, X, FileText, Eye } from "lucide-react";
+import { ArrowRight, Download, X, FileText, Eye } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 
@@ -95,30 +96,15 @@ export function HeroSection({ initialData }: HeroSectionProps) {
   };
 
   return (
-    <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden bg-background text-foreground py-20 px-4 sm:px-6 lg:px-8">
-      {/* Background Aurora / Gradient Glow */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[350px] sm:w-[550px] lg:w-[700px] h-[350px] sm:h-[550px] lg:h-[700px] bg-gradient-to-tr from-primary/20 via-purple-500/10 to-blue-500/20 rounded-full blur-[120px] pointer-events-none -z-10" />
-
+    <section className="relative portfolio-hero portfolio-grid">
       <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
         {/* Left Column: Text Content & CTA */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: "easeOut" }}
           className="lg:col-span-7 space-y-6 text-center lg:text-left"
         >
-          {/* Availability Badge */}
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/10 bg-white/5 backdrop-blur-md text-xs sm:text-sm font-medium">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-            <span className="flex items-center gap-1.5 text-muted-foreground">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-              Available for new projects
-            </span>
-          </div>
-
           {/* Title & Subtitle */}
           <div className="space-y-2">
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight">
@@ -138,26 +124,19 @@ export function HeroSection({ initialData }: HeroSectionProps) {
 
           {/* CTA Row */}
           <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
-            <Link
-              href="/projects"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-primary-foreground font-medium shadow-lg hover:opacity-95 transition-all group"
-            >
-              {data.primaryCta || "View Projects"}
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </Link>
-
-            <button
-              type="button"
-              onClick={() => void openModal()}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 backdrop-blur-md font-medium transition-all"
-            >
-              <Download className="w-4 h-4" />
+            <GlassAction><button type="button" onClick={() => void openModal()} className="portfolio-action portfolio-primary">
+              <Download aria-hidden="true" />
               {data.secondaryCta || "Download CV"}
-            </button>
+            </button></GlassAction>
+            <GlassAction><Link href="/projects" className="portfolio-action">
+              {data.primaryCta || "Projects"}
+              <ArrowRight aria-hidden="true" />
+            </Link></GlassAction>
           </div>
 
           {/* Compact Social Links with Inline Brand SVGs */}
-          <div className="flex items-center justify-center lg:justify-start gap-4 pt-4 text-muted-foreground">
+          <div className="flex items-center justify-center lg:justify-start gap-4 pt-4 portfolio-hero-socials">
+            {(data.githubUrl || data.linkedinUrl || data.instagramUrl) && <span>Find me on:</span>}
             {data.githubUrl && (
               <Link
                 href={data.githubUrl}
@@ -202,12 +181,12 @@ export function HeroSection({ initialData }: HeroSectionProps) {
 
         {/* Right Column: Profile Image / Rounded Glass Frame */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
+          initial={false}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
           className="lg:col-span-5 flex justify-center"
         >
-          <div className="relative w-72 h-72 sm:w-80 sm:h-80 lg:w-[400px] lg:h-[400px]">
+          <div className="portfolio-hero-portrait">
             <div className="absolute inset-0 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-md shadow-2xl overflow-hidden">
               <div className="absolute inset-0 bg-gradient-to-tr from-primary/10 via-transparent to-blue-500/10 pointer-events-none" />
               <div className="relative w-full h-full flex items-center justify-center">

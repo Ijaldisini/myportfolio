@@ -10,7 +10,7 @@ export function getProjects() {
           techStack: true,
         },
       },
-      images: true,
+      images: { orderBy: { displayOrder: 'asc' } },
     },
     orderBy: {
       displayOrder: 'asc',
@@ -51,6 +51,15 @@ export async function createProject(data: ProjectRequest) {
       });
     }
 
+    if (data.images) {
+      const ids = data.images.flatMap(image => image.id ? [image.id] : []);
+      await tx.projectImage.deleteMany({ where: { projectId: project.id, id: { notIn: ids } } });
+      for (const [index, image] of data.images.entries()) {
+        const fields = { imageUrl: image.imageUrl, caption: image.caption ?? null, displayOrder: index + 1 };
+        if (image.id) await tx.projectImage.update({ where: { id: image.id, projectId: project.id }, data: fields });
+        else await tx.projectImage.create({ data: { ...fields, projectId: project.id } });
+      }
+    }
     return project;
   });
 }
@@ -93,6 +102,15 @@ export async function updateProject(id: string, data: ProjectRequest) {
       });
     }
 
+    if (data.images) {
+      const ids = data.images.flatMap(image => image.id ? [image.id] : []);
+      await tx.projectImage.deleteMany({ where: { projectId: project.id, id: { notIn: ids } } });
+      for (const [index, image] of data.images.entries()) {
+        const fields = { imageUrl: image.imageUrl, caption: image.caption ?? null, displayOrder: index + 1 };
+        if (image.id) await tx.projectImage.update({ where: { id: image.id, projectId: project.id }, data: fields });
+        else await tx.projectImage.create({ data: { ...fields, projectId: project.id } });
+      }
+    }
     return project;
   });
 }

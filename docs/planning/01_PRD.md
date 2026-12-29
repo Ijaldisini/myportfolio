@@ -1877,4 +1877,8 @@ Reused evidence: 180/180 automated tests passed; TypeScript and ESLint passed wi
 - **Custom domain:** Add the domain to Vercel and configure DNS. Confirm HTTPS and redirect alternate hostnames to the canonical domain. Set `NEXT_PUBLIC_SITE_URL` to the exact canonical origin, without a trailing slash.
 - **Before launch:** On the custom domain, smoke-test public pages and CVs, CMS sign-in and sign-out, one disposable upload, and one approved contact delivery. Confirm anonymous admin access is denied and clean up disposable data.
 
+## UI Finalization
+
+**Status: Pending owner visual approval.** Match the public portfolio to the supplied Figma at 1440px and preserve responsive layouts at 1024px, 768px, and 390px. Keep CMS content, public interactions, and backend behavior unchanged. Owner visual approval is required before deployment.
+
 # End of Document

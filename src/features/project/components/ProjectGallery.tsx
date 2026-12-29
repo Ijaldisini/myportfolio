@@ -51,11 +51,8 @@ export function ProjectGallery({ initialProjects, categories }: ProjectGalleryPr
   };
 
   return (
-    <div className="space-y-10">
-      {/* Filters Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-center bg-[rgba(15,23,42,0.6)] backdrop-blur-md p-4 sm:p-6 rounded-2xl border border-[rgba(220,206,255,0.1)] shadow-[0_8px_32px_rgba(0,0,0,0.37)] max-w-2xl mx-auto">
-        {/* Categories Filter Tabs */}
-        <div className="flex items-center gap-2 overflow-x-auto w-full justify-center pb-2 sm:pb-0 scrollbar-none flex-wrap">
+    <div className="listing-gallery">
+      <div className="listing-filters flex flex-wrap justify-center gap-3">
           <button
             onClick={() => handleCategoryChange('all')}
             className={`px-5 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition-all duration-300 ${
@@ -79,7 +76,6 @@ export function ProjectGallery({ initialProjects, categories }: ProjectGalleryPr
               {cat.name}
             </button>
           ))}
-        </div>
       </div>
 
       {/* Projects Grid */}
@@ -88,11 +84,11 @@ export function ProjectGallery({ initialProjects, categories }: ProjectGalleryPr
           <FolderGit2 className="w-12 h-12 text-[#DCCEFF] mx-auto mb-4 opacity-60" />
           <h3 className="text-xl font-bold text-[#F8FAFC] mb-2">No Projects Found</h3>
           <p className="text-[#B8C3D3]">
-            No projects match your selected category or search query. Try broadening your criteria!
+            No projects match this category.
           </p>
         </GlassCard>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 w-full">
+        <div className="portfolio-grid listing-grid portfolio-card-grid">
           {paginatedProjects.map((project) => (
             <ProjectCard key={project.id} project={project} />
           ))}
@@ -101,7 +97,7 @@ export function ProjectGallery({ initialProjects, categories }: ProjectGalleryPr
 
       {/* Pagination Controls */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2 pt-8">
+        <div className="listing-pages flex flex-wrap items-center justify-center gap-2">
           <button
             onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
             disabled={currentPage === 1}
@@ -109,7 +105,7 @@ export function ProjectGallery({ initialProjects, categories }: ProjectGalleryPr
           >
             Previous
           </button>
-          <div className="flex items-center gap-1.5 px-2">
+          <div className="flex flex-wrap justify-center gap-1.5">
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
               <button
                 key={page}

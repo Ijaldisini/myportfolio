@@ -67,7 +67,7 @@ export function CertificateCard({ certificate }: CertificateCardProps) {
             setIsPreviewOpen(true);
           }
         }}
-        className="group flex flex-col overflow-hidden rounded-2xl border border-[rgba(220,206,255,0.12)] bg-[rgba(15,23,42,0.6)] backdrop-blur-xl transition-all duration-300 hover:border-[rgba(220,206,255,0.3)] hover:shadow-[0_12px_40px_rgba(110,89,165,0.15)] hover:-translate-y-1 cursor-pointer p-6"
+        className="portfolio-card portfolio-certificate-card group flex w-full flex-col overflow-hidden transition-colors cursor-pointer"
       >
         {/* Certificate Image Container (16:9 ratio) */}
         <div className="relative aspect-video w-full overflow-hidden bg-gradient-to-br from-[#1E1B4B]/80 via-[#0F172A] to-[#090D16]">
@@ -77,7 +77,7 @@ export function CertificateCard({ certificate }: CertificateCardProps) {
               alt={certificate.title}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+              className="object-cover object-center"
               onError={() => setImgError(true)}
               unoptimized={imageUrl.includes('supabase.co') || imageUrl.startsWith('http')}
             />

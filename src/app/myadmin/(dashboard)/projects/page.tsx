@@ -1,5 +1,6 @@
 'use client';
 
+import { Screenshots, type Shot } from '@/components/forms/Screenshots';
 import { UPLOAD_FILE_MAX_BYTES } from '@/lib/upload-limits';
 import { isImageUploadData, readUploadResponse } from '@/lib/upload-response';
 import Image from 'next/image';
@@ -177,6 +178,7 @@ export default function ProjectsAdminPage() {
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
   const [thumbnailPreview, setThumbnailPreview] = useState<string | null>(null);
   const thumbnailPreviewRef = useRef<string | null>(null);
+  const [shots, setShots] = useState<Shot[]>([]);
   const [uploadingThumbnail, setUploadingThumbnail] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
@@ -303,6 +305,7 @@ export default function ProjectsAdminPage() {
 
   const handleOpenCreate = () => {
     clearThumbnailSelection();
+    setShots([]);
     setIsEditing(false);
     setCurrentId(null);
     setFormData({
@@ -331,6 +334,7 @@ export default function ProjectsAdminPage() {
 
   const handleOpenEdit = (project: Project) => {
     clearThumbnailSelection();
+    setShots((project.images ?? []).map(image => ({...image, key: image.id})));
     setIsEditing(true);
     setCurrentId(project.id);
     setFormData({
@@ -473,6 +477,7 @@ export default function ProjectsAdminPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (saving || uploadingThumbnail) return;
+    if (shots.some(s => !s.imageUrl)) { setFormError('Finish uploads or remove failed screenshots before saving.'); return; }
     if (!validateForm()) return;
     setSaving(true);
     setFormError('');
@@ -494,6 +499,8 @@ export default function ProjectsAdminPage() {
 
         const uploadData = await readUploadResponse(uploadRes, isImageUploadData, 'Failed to upload thumbnail.');
         thumbnailUrl = uploadData.data;
+        setFormData(current => ({...current, thumbnailUrl}));
+        clearThumbnailSelection();
       }
 
       if (!thumbnailUrl) {
@@ -502,6 +509,7 @@ export default function ProjectsAdminPage() {
 
       const payload = {
         ...formData,
+        images: shots.map(({id, imageUrl, caption}) => ({id, imageUrl, caption})),
         thumbnailUrl,
         githubUrl: formData.githubUrl.trim() || null,
         demoUrl: formData.demoUrl.trim() || null,
@@ -890,6 +898,7 @@ export default function ProjectsAdminPage() {
                   </div>
                 </section>
 
+                <Screenshots items={shots} change={setShots} saving={saving} />
                 <section className="space-y-4">
                   <div className="border-b border-white/10 pb-3">
                     <h3 className={sectionTitleClassName}>04 / Technology stack</h3>

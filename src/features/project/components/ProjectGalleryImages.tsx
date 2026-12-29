@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { X } from 'lucide-react';
 import Image from 'next/image';
 
 interface ProjectImage {
@@ -10,87 +11,62 @@ interface ProjectImage {
   displayOrder: number;
 }
 
-interface ProjectGalleryImagesProps {
+export function ProjectGalleryImages({ thumbnail, images, projectTitle, children }: {
+  thumbnail: string;
   images: ProjectImage[];
   projectTitle: string;
-}
-
-export function ProjectGalleryImages({ images, projectTitle }: ProjectGalleryImagesProps) {
-  const [selectedImage, setSelectedImage] = useState<string | null>(images[0]?.imageUrl || null);
-  const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
-
-  if (!images || images.length === 0) {
-    return null;
-  }
-
-  const handleImageError = (url: string) => {
-    setImgErrors((prev) => ({ ...prev, [url]: true }));
-  };
-
+  children: React.ReactNode;
+}) {
+  const [failed, setFailed] = useState<string[]>([]);
+  const [selected, setSelected] = useState<{ src: string; alt: string }>();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const primary = thumbnail;
+  const gallery = images.filter(i => !primary || i.imageUrl !== primary);
+  const preview = primary;
+  const renderImage = (src: string | undefined, alt: string, priority = false) =>
+    src && !failed.includes(src) ? (
+      <Image src={src} alt={alt} fill priority={priority} unoptimized className="object-cover"
+        onError={() => setFailed(list => [...list, src])} />
+    ) : <span className="p-4 text-center">{alt} — Image unavailable</span>;
+  const frame = 'portfolio-card relative grid aspect-[1040/508] w-full place-items-center overflow-hidden rounded-[20px]';
   return (
-    <div className="space-y-4">
-      {/* Main Preview */}
-      {selectedImage && !imgErrors[selectedImage] ? (
-        <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-[rgba(220,206,255,0.2)] bg-[rgba(15,23,42,0.8)] shadow-[0_12px_40px_rgba(0,0,0,0.4)]">
-          <Image
-            src={selectedImage}
-            alt={projectTitle}
-            fill
-            priority
-            className="object-cover object-center transition-transform duration-500 hover:scale-[1.02]"
-            onError={() => handleImageError(selectedImage)}
-            unoptimized={selectedImage.includes('supabase.co') || selectedImage.startsWith('http')}
-          />
-        </div>
-      ) : (
-        <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-[rgba(220,206,255,0.2)] bg-gradient-to-br from-[#1E1B4B]/80 via-[#0F172A] to-[#090D16] flex items-center justify-center p-6 text-center">
-          <div>
-            <div className="w-16 h-16 rounded-2xl bg-[rgba(220,206,255,0.1)] border border-[rgba(220,206,255,0.2)] flex items-center justify-center mx-auto mb-3 text-[#DCCEFF] font-bold text-xl">
-              {projectTitle.charAt(0)}
-            </div>
-            <span className="text-sm font-medium text-[#B8C3D3] tracking-wide uppercase">
-              {projectTitle} Showcase
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* Thumbnails row if more than 1 image */}
-      {images.length > 1 && (
-        <div className="grid grid-cols-4 sm:grid-cols-6 gap-3 pt-2">
-          {images.map((img) => {
-            const isInvalid = !img.imageUrl || img.imageUrl.includes('example.com') || imgErrors[img.imageUrl];
-            const isSelected = selectedImage === img.imageUrl;
-
-            return (
-              <button
-                key={img.id}
-                onClick={() => setSelectedImage(img.imageUrl)}
-                className={`relative aspect-video rounded-xl overflow-hidden border transition-all duration-300 ${
-                  isSelected
-                    ? 'border-[#DCCEFF] ring-2 ring-[#DCCEFF]/40 shadow-[0_0_15px_rgba(220,206,255,0.3)] scale-105'
-                    : 'border-[rgba(220,206,255,0.1)] opacity-70 hover:opacity-100 hover:border-[rgba(220,206,255,0.3)]'
-                }`}
-              >
-                {!isInvalid ? (
-                  <Image
-                    src={img.imageUrl}
-                    alt={img.caption || projectTitle}
-                    fill
-                    className="object-cover"
-                    onError={() => handleImageError(img.imageUrl)}
-                    unoptimized={img.imageUrl.includes('supabase.co') || img.imageUrl.startsWith('http')}
-                  />
-                ) : (
-                  <div className="absolute inset-0 bg-[#0F172A] flex items-center justify-center text-xs text-[#B8C3D3]">
-                    Img
-                  </div>
-                )}
-              </button>
-            );
+    <>
+      <div className={frame + ' my-10'}>{renderImage(preview, projectTitle, true)}</div>
+      {children}
+      {gallery.length > 0 && <section className="mt-14">
+        <h2 className="mb-5 text-xl font-semibold sm:text-2xl">Screenshots</h2>
+        <div className="grid gap-8 sm:grid-cols-2 lg:gap-x-20">
+          {gallery.map((img, index) => {
+            const alt = img.caption || projectTitle + ' screenshot ' + (index + 1);
+            return <button key={img.id} type="button" className={frame + ' enabled:cursor-pointer focus-visible:outline-2'}
+              aria-haspopup="dialog" disabled={!img.imageUrl?.trim() || failed.includes(img.imageUrl)}
+              onClick={() => {
+                setSelected({ src: img.imageUrl, alt });
+                dialog.current?.showModal();
+              }}>
+              {renderImage(img.imageUrl?.trim(), alt)}
+            </button>;
           })}
         </div>
-      )}
-    </div>
+      </section>}
+      <dialog ref={dialog} aria-label={selected?.alt} onClose={() => setSelected(undefined)}
+        onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}
+        className="m-auto w-[calc(100%-2rem)] max-w-5xl overflow-hidden rounded-2xl border border-[#DCCEFF]/20 bg-[#0F172A] text-[#F8FAFC] shadow-2xl backdrop:bg-black/80 backdrop:backdrop-blur-md motion-safe:animate-fadeIn">
+        {selected && <>
+          <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
+            <h3 className="line-clamp-1 text-lg font-bold">{selected.alt}</h3>
+            <button type="button" aria-label="Close preview" onClick={() => dialog.current?.close()}
+              className="grid size-11 shrink-0 place-items-center rounded-xl border border-[#DCCEFF]/20 text-[#DCCEFF] hover:bg-[#DCCEFF]/20">
+              <X aria-hidden="true" />
+            </button>
+          </div>
+          <div className="relative grid h-[65dvh] place-items-center bg-black/60 sm:h-[70dvh]">
+            {failed.includes(selected.src) ? <span>Image unavailable</span> :
+              <Image src={selected.src} alt={selected.alt} fill unoptimized className="object-contain"
+                onError={() => setFailed(list => [...list, selected.src])} />}
+          </div>
+        </>}
+      </dialog>
+    </>
   );
 }

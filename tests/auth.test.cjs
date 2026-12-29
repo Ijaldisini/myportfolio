@@ -43,6 +43,14 @@ const login = require('../src/app/api/auth/login/route.ts').POST;
 const logout = require('../src/app/api/auth/logout/route.ts').POST;
 const settings = require('../src/app/api/settings/route.ts').PUT;
 const hero = require('../src/app/api/hero/route.ts').PUT;
+const upload = require('../src/app/api/upload/route.ts').POST;
+test('upload rejects anonymous and foreign-origin requests before reading the body', async () => {
+  const request = () => new Request('https://example.test/api/upload', {method:'POST', headers:{origin:'https://evil.test'}, body:'invalid'});
+  user = null;
+  assert.equal((await upload(request())).status, 401);
+  user = {id:'user-fixture'};
+  assert.equal((await upload(request())).status, 403);
+});
 const { proxy } = require('../src/proxy.ts');
 Module._load = originalLoad;
 
