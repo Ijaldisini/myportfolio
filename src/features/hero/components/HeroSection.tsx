@@ -1,5 +1,6 @@
 "use client";
 
+import { Recess } from '@/components/glass/Recess';
 import { GlassAction } from '@/components/glass/PublicGlass';
 import React, { useCallback, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -106,7 +107,7 @@ export function HeroSection({ initialData }: HeroSectionProps) {
           className="lg:col-span-7 space-y-6 text-center lg:text-left"
         >
           {/* Title & Subtitle */}
-          <div className="space-y-2">
+          <div data-hero="title" className="space-y-2">
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight">
               {data.title}
             </h1>
@@ -118,12 +119,12 @@ export function HeroSection({ initialData }: HeroSectionProps) {
           </div>
 
           {/* Description */}
-          <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+          <p data-hero="bio" className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto lg:mx-0 leading-relaxed">
             {data.description}
           </p>
 
           {/* CTA Row */}
-          <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
+          <div data-hero="actions" className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
             <GlassAction><button type="button" onClick={() => void openModal()} className="portfolio-action portfolio-primary">
               <Download aria-hidden="true" />
               {data.secondaryCta || "Download CV"}
@@ -184,9 +185,9 @@ export function HeroSection({ initialData }: HeroSectionProps) {
           initial={false}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
-          className="lg:col-span-5 flex justify-center"
+          data-hero="portrait" className="lg:col-span-5 flex justify-center"
         >
-          <div className="portfolio-hero-portrait">
+          <Recess className="portfolio-hero-portrait">
             <div className="absolute inset-0 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-md shadow-2xl overflow-hidden">
               <div className="absolute inset-0 bg-gradient-to-tr from-primary/10 via-transparent to-blue-500/10 pointer-events-none" />
               <div className="relative w-full h-full flex items-center justify-center">
@@ -200,7 +201,7 @@ export function HeroSection({ initialData }: HeroSectionProps) {
                 />
               </div>
             </div>
-          </div>
+          </Recess>
         </motion.div>
       </div>
 

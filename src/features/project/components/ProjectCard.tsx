@@ -1,5 +1,6 @@
 'use client';
 
+import { Recess } from '@/components/glass/Recess';
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -29,7 +30,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
   const imageUrl = isPlaceholderUrl || imgError ? null : rawUrl;
 
   return (
-    <article className="portfolio-card portfolio-project-card group flex flex-col overflow-hidden transition-colors">
+    <Recess><article className="portfolio-card portfolio-project-card group flex flex-col overflow-hidden transition-colors">
       {/* Thumbnail Container (16:9 ratio) */}
       <div className="relative aspect-video w-full overflow-hidden bg-gradient-to-br from-[#1E1B4B]/80 via-[#0F172A] to-[#090D16]">
         {imageUrl ? (
@@ -110,6 +111,6 @@ export function ProjectCard({ project }: ProjectCardProps) {
           </div>
         </div>
       </div>
-    </article>
+    </article></Recess>
   );
 }

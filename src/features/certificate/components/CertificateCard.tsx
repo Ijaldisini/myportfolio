@@ -1,5 +1,6 @@
 'use client';
 
+import { Recess } from '@/components/glass/Recess';
 import { useState } from 'react';
 import Image from 'next/image';
 import { Award } from 'lucide-react';
@@ -57,7 +58,7 @@ export function CertificateCard({ certificate }: CertificateCardProps) {
 
   return (
     <>
-      <div
+      <Recess><div
         role={imageUrl ? 'button' : undefined}
         tabIndex={imageUrl ? 0 : undefined}
         onClick={() => imageUrl && setIsPreviewOpen(true)}
@@ -114,7 +115,7 @@ export function CertificateCard({ certificate }: CertificateCardProps) {
             )}
           </div>
         </div>
-      </div>
+      </div></Recess>
 
       {/* Image Preview Modal / Lightbox */}
       {isPreviewOpen && imageUrl && (

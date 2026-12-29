@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 
 import { loginSchema } from '@/validations/auth.validation';
-import { Button } from '@/components/ui/Button';
+import { Mail, LockKeyhole } from 'lucide-react';
 import { Input } from '@/components/ui/Input';
 
 type LoginFormData = z.infer<typeof loginSchema>;
@@ -50,7 +50,7 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+    <form aria-busy={isSubmitting} onSubmit={handleSubmit(onSubmit)} className="space-y-5">
       {authError && (
         <div role="alert" className="rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-sm text-red-200">
           {authError}
@@ -58,29 +58,32 @@ export function LoginForm() {
       )}
 
       <div>
-        <Input placeholder="Email" aria-label="Email" {...register('email')} />
+        <div className="login-field">
+          <Mail aria-hidden="true" size={18} />
+          <Input id="email" autoComplete="username" placeholder=" " aria-invalid={!!errors.email} {...register('email')} />
+          <label htmlFor="email">Email</label>
+        </div>
 
         {errors.email && (
-          <p className="mt-1 text-sm text-red-400">{errors.email.message}</p>
+          <p role="alert" className="mt-1 text-sm text-red-200">{errors.email.message}</p>
         )}
       </div>
 
       <div>
-        <Input
-          type="password"
-          placeholder="Password"
-          aria-label="Password"
-          {...register('password')}
-        />
+        <div className="login-field">
+          <LockKeyhole aria-hidden="true" size={18} />
+          <Input id="password" type="password" autoComplete="current-password" placeholder=" " aria-invalid={!!errors.password} {...register('password')} />
+          <label htmlFor="password">Password</label>
+        </div>
 
         {errors.password && (
-          <p className="mt-1 text-sm text-red-400">{errors.password.message}</p>
+          <p role="alert" className="mt-1 text-sm text-red-200">{errors.password.message}</p>
         )}
       </div>
 
-      <Button className="w-full" disabled={isSubmitting}>
+      <div className="public-action w-full"><button type="submit" className="portfolio-action portfolio-primary w-full disabled:opacity-50" disabled={isSubmitting}>
         {isSubmitting ? 'Signing in...' : 'Sign In'}
-      </Button>
+      </button></div>
     </form>
   );
 }

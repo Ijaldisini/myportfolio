@@ -1,3 +1,5 @@
+import { Recess } from '@/components/glass/Recess';
+import { GlassAction } from '@/components/glass/PublicGlass';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Metadata } from 'next';
@@ -56,12 +58,12 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
   ] as const;
   const technologies = [...new Set(project.techStacks.map(t => t.techStack?.name).filter(Boolean))];
   const heading = 'text-xl sm:text-2xl font-semibold leading-tight';
-  const badge = 'inline-flex items-center gap-2 rounded-xl border border-(--portfolio-edge) bg-white/5 px-3 py-1 text-[13px]';
+  const badge = 'inline-flex items-center gap-2 rounded-xl border border-(--portfolio-edge) bg-(--portfolio-glass) text-(--portfolio-accent) px-3 py-1 text-[13px]';
   return (
     <div className="portfolio-grid min-h-screen bg-(--portfolio-navy) text-white">
       <FloatingNavbar />
       <main className="mx-auto max-w-[1080px] px-5 pt-36 pb-24 wrap-anywhere">
-        <Link href="/projects" className="inline-flex min-h-11 items-center gap-3 text-sm text-(--portfolio-muted) hover:text-white">
+        <Link href="/projects" className="portfolio-action rounded-[25px] text-sm">
           <ArrowLeft /> Back to Projects
         </Link>
         <h1 className={'mt-8 text-2xl sm:text-3xl font-semibold leading-tight'}>{project.title}</h1>
@@ -69,7 +71,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
         <div className="mt-6 flex flex-wrap gap-5">
           {([[project.demoUrl, Globe, 'Live Demo'], [project.githubUrl, Code, 'View Code']] as const).map(([url, Icon, label]) => {
             if (!url || !/^https?:\/\//i.test(url) || !URL.canParse(url)) return null;
-            return <a key={label} href={url} target="_blank" rel="noopener noreferrer" className={badge + ' min-h-11 text-sm bg-(--portfolio-glass) hover:bg-white/15'}><Icon size={20} />{label}</a>;
+            return <GlassAction key={label}><a href={url} target="_blank" rel="noopener noreferrer" className={`portfolio-action ${label === 'Live Demo' ? 'portfolio-primary' : ''}`}><Icon size={20} />{label}</a></GlassAction>;
           })}
         </div>
         <ProjectGalleryImages thumbnail={project.thumbnailUrl} images={project.images} projectTitle={project.title}>
@@ -80,14 +82,14 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
               ))}
             </div>
             <aside className="space-y-6">
-              <section className="portfolio-card p-6">
+              <Recess><section className="portfolio-card p-6">
                 <h2 className="mb-4 text-base sm:text-lg font-semibold">Tech Stack</h2>
                 <div className="flex flex-wrap gap-3">{technologies.length ? technologies.map(name => <span key={name} className={badge}>{name}</span>) : 'No tech stacks specified.'}</div>
-              </section>
-              {info.some(([, value]) => value) && <section className="portfolio-card p-6">
+              </section></Recess>
+              {info.some(([, value]) => value) && <Recess><section className="portfolio-card p-6">
                 <h2 className="mb-4 text-base sm:text-lg font-semibold">Project Information</h2>
                 <dl className="space-y-3">{info.map(([label, value, Icon]) => value && <div key={label}><dt className="sr-only">{label}</dt><dd className={badge}><Icon size={16} className="shrink-0" />{value}</dd></div>)}</dl>
-              </section>}
+              </section></Recess>}
             </aside>
           </div>
         </ProjectGalleryImages>

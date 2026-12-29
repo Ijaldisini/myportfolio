@@ -11,7 +11,7 @@ export async function CertificateSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center mb-16">
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#F8FAFC] tracking-tight">
+          <h2 data-reveal="up" className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#F8FAFC] tracking-tight">
             Certificates
           </h2>
           <p className="mt-4 text-[#B8C3D3] text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
@@ -27,7 +27,7 @@ export async function CertificateSection() {
             <p className="text-[#B8C3D3]">Certificates are currently being updated. Please check back soon!</p>
           </GlassCard>
         ) : (
-          <div className="portfolio-card-grid">
+          <div data-reveal-grid className="portfolio-card-grid">
             {certificates.map((certificate) => (
               <CertificateCard key={certificate.id} certificate={certificate} />
             ))}

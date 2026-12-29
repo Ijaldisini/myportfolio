@@ -51,3 +51,12 @@ test('skill track travels right at constant speed with a static reduced-motion a
   assert.match(css, /linear infinite/);
   assert.match(css, /prefers-reduced-motion: reduce[^}]*animation: none/s);
 });
+test('Hero has one CSS entrance owner per group and no observer targets', () => {
+  const hero = readFileSync('src/features/hero/components/HeroSection.tsx', 'utf8');
+  const reveal = readFileSync('src/components/glass/ScrollReveal.tsx', 'utf8');
+  assert.deepEqual([...hero.matchAll(/data-hero="(\w+)"/g)].map(m => m[1]), ['title', 'bio', 'actions', 'portrait']);
+  assert.doesNotMatch(hero, /data-reveal/);
+  assert.doesNotMatch(reveal, /portfolio-hero|data-hero|:has\(/);
+  assert.match(reveal, /useRef\(new WeakSet/);
+  assert.match(css, /\[data-hero\] \{ animation: hero-entrance/);
+});

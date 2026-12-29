@@ -1,3 +1,4 @@
+import { ScrollReveal } from '@/components/glass/ScrollReveal';
 import { PublicGlass } from '@/components/glass/PublicGlass';
 export const dynamic = 'force-dynamic';
 
@@ -41,6 +42,7 @@ export default async function HomePage() {
     <PublicGlass home>
       <FloatingNavbar />
       <main>
+        <ScrollReveal />
         <div id="home">
           <HeroSection initialData={heroData} />
         </div>

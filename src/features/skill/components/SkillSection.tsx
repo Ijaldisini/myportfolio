@@ -1,3 +1,4 @@
+import { Recess } from '@/components/glass/Recess';
 import { getSkill } from '../queries/getSkill';
 import { SkillIcon } from './SkillIcon';
 import { SkillMarquee } from './SkillMarquee';
@@ -22,17 +23,17 @@ export async function SkillSection() {
   return (
     <section id="skills">
       <div>
-        <h2 className="mb-10 text-center sm:mb-20">Skills &amp; Tech</h2>
+        <h2 data-reveal="up" className="mb-10 text-center sm:mb-20">Skills &amp; Tech</h2>
         {skills.length === 0 ? (
           <p className="portfolio-card mx-auto max-w-xl p-8 text-center">No skills recorded at the moment.</p>
         ) : (
           <>
-            <div className="portfolio-card-grid">
+            <div data-reveal-grid className="portfolio-card-grid">
               {Array.from(categories, ([name, group]) => (
-                <article key={name} className="portfolio-card portfolio-skill-card">
+                <Recess key={name}><article className="portfolio-card portfolio-skill-card">
                   <h3 className="mb-6 text-xl font-semibold">{name}</h3>
                   <ul className="grid grid-cols-3 gap-3">{group.map(tile)}</ul>
-                </article>
+                </article></Recess>
               ))}
             </div>
             <h3 className="mb-5 mt-14 text-center text-xl font-medium sm:mt-20">All Skills &amp; Tech</h3>

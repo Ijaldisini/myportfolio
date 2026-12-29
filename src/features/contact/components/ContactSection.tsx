@@ -116,7 +116,7 @@ export function ContactSection({ contactInfo }: ContactSectionProps) {
       <div className="max-w-7xl mx-auto relative z-10">
         {/* Section Heading */}
         <div className="text-center mb-16">
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#F8FAFC] font-sans mb-3">
+          <h2 data-reveal="up" className="text-3xl sm:text-4xl font-bold tracking-tight text-[#F8FAFC] font-sans mb-3">
             Contact Me
           </h2>
           <p className="text-[#B8C3D3] text-base sm:text-lg max-w-2xl mx-auto font-sans">
@@ -129,7 +129,7 @@ export function ContactSection({ contactInfo }: ContactSectionProps) {
 
         <div className="portfolio-contact-layout">
           {/* Left Column: Contact Information */}
-          <div className="lg:col-span-5 space-y-6">
+          <div data-reveal="left" className="lg:col-span-5 space-y-6">
             <div className="flex flex-col gap-2">
               <div className="flex flex-col gap-2">
                 {contactInfo.email && (
@@ -223,7 +223,7 @@ export function ContactSection({ contactInfo }: ContactSectionProps) {
           </div>
 
           {/* Right Column: Contact Form */}
-          <div className="lg:col-span-7">
+          <div data-reveal="right" className="lg:col-span-7">
             <div className="min-w-0">
               <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
                 <div className="grid grid-cols-1 gap-4">

@@ -7,7 +7,7 @@ export async function ExperienceSection() {
   return (
     <section id="experience" className="py-24 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto scroll-mt-28">
       <div className="text-center mb-16">
-        <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#F8FAFC] font-['General_Sans',sans-serif]">
+        <h2 data-reveal="up" className="text-3xl sm:text-4xl font-bold tracking-tight text-[#F8FAFC] font-['General_Sans',sans-serif]">
           Experience
         </h2>
         <p className="mt-3 text-base text-[#B8C3D3] max-w-2xl mx-auto font-['Inter',sans-serif]">
@@ -40,7 +40,7 @@ export async function ExperienceSection() {
             return (
               <div key={exp.id} className="relative pl-8 sm:pl-10 group">
 
-                <div className="rounded-2xl border border-[rgba(203,213,225,0.30)] bg-[rgba(255,255,255,0.08)] backdrop-blur-xl p-6 sm:p-8 shadow-xl transition-all duration-300 hover:border-[rgba(220,206,255,0.40)]">
+                <div data-reveal="up" className="rounded-2xl border border-[rgba(203,213,225,0.30)] bg-[rgba(255,255,255,0.08)] backdrop-blur-xl p-6 sm:p-8 shadow-xl transition-all duration-300 hover:border-[rgba(220,206,255,0.40)]">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h3 className="flex-1 basis-48 text-xl font-semibold">{exp.title}</h3>
                     {exp.employmentType && <span className="text-sm">{exp.employmentType}</span>}

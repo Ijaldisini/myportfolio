@@ -55,11 +55,7 @@ export function ProjectGallery({ initialProjects, categories }: ProjectGalleryPr
       <div className="listing-filters flex flex-wrap justify-center gap-3">
           <button
             onClick={() => handleCategoryChange('all')}
-            className={`px-5 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition-all duration-300 ${
-              selectedCategory === 'all'
-                ? 'bg-[#DCCEFF] text-[#0B0F17] shadow-[0_0_20px_rgba(220,206,255,0.3)] font-semibold'
-                : 'text-[#B8C3D3] hover:text-[#F8FAFC] hover:bg-[rgba(220,206,255,0.06)]'
-            }`}
+            aria-pressed={selectedCategory === 'all'} className={`portfolio-action whitespace-nowrap ${selectedCategory === 'all' ? 'portfolio-primary' : ''}`}
           >
             All
           </button>
@@ -67,11 +63,7 @@ export function ProjectGallery({ initialProjects, categories }: ProjectGalleryPr
             <button
               key={cat.id}
               onClick={() => handleCategoryChange(cat.id)}
-              className={`px-5 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition-all duration-300 ${
-                selectedCategory === cat.id
-                  ? 'bg-[#DCCEFF] text-[#0B0F17] shadow-[0_0_20px_rgba(220,206,255,0.3)] font-semibold'
-                  : 'text-[#B8C3D3] hover:text-[#F8FAFC] hover:bg-[rgba(220,206,255,0.06)]'
-              }`}
+              aria-pressed={selectedCategory === cat.id} className={`portfolio-action whitespace-nowrap ${selectedCategory === cat.id ? 'portfolio-primary' : ''}`}
             >
               {cat.name}
             </button>
@@ -101,7 +93,7 @@ export function ProjectGallery({ initialProjects, categories }: ProjectGalleryPr
           <button
             onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
             disabled={currentPage === 1}
-            className="px-4 py-2 rounded-xl bg-[rgba(220,206,255,0.06)] border border-[rgba(220,206,255,0.15)] text-[#DCCEFF] text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[rgba(220,206,255,0.12)] transition-all"
+            className="portfolio-action disabled:opacity-40 disabled:cursor-not-allowed"
           >
             Previous
           </button>
@@ -110,11 +102,7 @@ export function ProjectGallery({ initialProjects, categories }: ProjectGalleryPr
               <button
                 key={page}
                 onClick={() => setCurrentPage(page)}
-                className={`w-9 h-9 rounded-xl font-medium text-sm transition-all ${
-                  currentPage === page
-                    ? 'bg-[#DCCEFF] text-[#0B0F17] shadow-[0_0_15px_rgba(220,206,255,0.3)] font-semibold'
-                    : 'text-[#B8C3D3] hover:text-[#F8FAFC] hover:bg-[rgba(220,206,255,0.06)]'
-                }`}
+                aria-current={currentPage === page} className={`portfolio-action whitespace-nowrap ${currentPage === page ? 'portfolio-primary' : ''}`}
               >
                 {page}
               </button>
@@ -123,7 +111,7 @@ export function ProjectGallery({ initialProjects, categories }: ProjectGalleryPr
           <button
             onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
             disabled={currentPage === totalPages}
-            className="px-4 py-2 rounded-xl bg-[rgba(220,206,255,0.06)] border border-[rgba(220,206,255,0.15)] text-[#DCCEFF] text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[rgba(220,206,255,0.12)] transition-all"
+            className="portfolio-action disabled:opacity-40 disabled:cursor-not-allowed"
           >
             Next
           </button>
