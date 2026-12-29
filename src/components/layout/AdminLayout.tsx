@@ -1,6 +1,7 @@
 'use client';
 
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, useState } from 'react';
+import './admin.css';
 
 import { AdminContent } from './AdminContent';
 import { AdminHeader } from './AdminHeader';
@@ -13,17 +14,8 @@ type AdminLayoutProps = {
 export function AdminLayout({ children }: AdminLayoutProps) {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
-  useEffect(() => {
-    if (!isMobileSidebarOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsMobileSidebarOpen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isMobileSidebarOpen]);
-
   return (
-    <div className="flex min-h-screen bg-slate-950 text-white lg:h-screen lg:overflow-hidden">
+    <div className="cms-shell flex min-h-dvh text-white lg:h-dvh lg:overflow-hidden">
       <AdminSidebar
         mobileOpen={isMobileSidebarOpen}
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
