@@ -23,7 +23,7 @@ export default async function ProjectsPage() {
       <FloatingNavbar />
       <div className="text-center">
         <h1>Project Gallery</h1>
-        <p className="mt-3 font-medium text-(--portfolio-muted)">A collection of projects I?ve worked on</p>
+        <p className="mt-3 font-medium text-(--portfolio-muted)">A collection of projects I’ve worked on</p>
       </div>
       <ProjectGallery initialProjects={projects} categories={categories} />
     </main>

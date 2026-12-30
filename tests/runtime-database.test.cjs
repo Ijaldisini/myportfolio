@@ -6,7 +6,7 @@ const Module = require('node:module');
 const { createRequire } = Module;
 const { Client } = createRequire(require.resolve('@prisma/adapter-pg'))('pg');
 const { Socket } = require('node:net');
-const ca = readFileSync(`${__dirname}/fixtures/runtime-test-ca.pem.txt`, 'utf8').trim();
+const ca = readFileSync(`${__dirname}/fixtures/runtime-test-ca.pem.txt`, 'utf8').trim().replaceAll('\r\n', '\n');
 const remote = 'postgresql://fixture:dummy-private-marker@pooler.example.test:6543/app';
 const loopback = 'postgresql://fixture:dummy-private-marker@127.0.0.1:1/app';
 const path = require.resolve('../src/lib/prisma/client.ts');
@@ -42,7 +42,11 @@ function load({ url = remote, pem, env = 'production', plaintext } = {}) {
   } finally { Module._load = original; }
 }
 
-for (const [label, pem] of [['multiline', ca], ['escaped', ca.replaceAll('\n', '\\n')]]) {
+for (const [label, pem] of [
+  ['multiline LF', ca],
+  ['multiline CRLF', ca.replaceAll('\n', '\r\n')],
+  ['escaped', ca.replaceAll('\n', '\\n')],
+]) {
   test(`effective pg TLS and pool settings with ${label} PEM`, async (t) => {
     setup(t);
     const adapter = await load({ pem, url: `${remote}?application_name=myportfolio` }).adapter.connect();

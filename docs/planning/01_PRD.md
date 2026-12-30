@@ -1879,6 +1879,49 @@ Reused evidence: 180/180 automated tests passed; TypeScript and ESLint passed wi
 
 ## UI Finalization
 
-**Status: Pending owner visual approval.** Match the public portfolio to the supplied Figma at 1440px and preserve responsive layouts at 1024px, 768px, and 390px. Keep CMS content, public interactions, and backend behavior unchanged. Owner visual approval is required before deployment.
+**Status: Completed and owner-approved.** The owner approved the public portfolio, CMS login, and CMS dashboard. See §28 for accepted verification evidence, including owner-reported manual QA (40/40 passed).
+
+Design requirements: Match the public portfolio to the supplied Figma at 1440px and preserve responsive layouts at 1024px, 768px, and 390px. Keep CMS content, public interactions, and backend behavior unchanged.
+
+# 28. Final Regression & UI Verification
+
+**Owner accepted: CONDITIONALLY COMPLETE — Ready for Production Readiness Assessment.** This closes local regression review only. It does not authorize production configuration or deployment.
+
+## 28.1 Automated and isolated build evidence
+
+Baseline: `main` at `a35a565`, with the accepted correction in `tests/runtime-database.test.cjs`. The fixture now compares canonical LF certificate text strictly across LF, CRLF, and escaped-newline inputs. Production TLS behavior did not change. Explicit CRLF coverage increased the suite from 198 to 199 tests.
+
+- Full regression: 199/199 passed. Focused runtime TLS: 40/40 passed. TypeScript exited 0. Full ESLint reported zero errors and the two previously documented React Hook Form warnings.
+- Guarded isolated production build: exit 0. Next.js 16.5.3, Webpack compilation 57 seconds, TypeScript 25.8 seconds, static generation 37/37. Used the actual generated Prisma client and declarations, without a type-check bypass or real service credentials.
+- Both results predate the subtitle correction in `src/app/(public)/projects/page.tsx` from `I?ve` to `I’ve`. No layout or styling changed. Scoped ESLint and whitespace checks passed for both corrections. No full rerun for closeout.
+
+## 28.2 Browser observations and owner QA
+
+Isolated production browser checks used synthetic data. Homepage screenshots at 1440, 1024, 768, and 390px showed no horizontal overflow or hero overlap. Checks covered navigation, project filters and pagination, empty results, detail rendering, CV ordering, reduced motion, and unauthenticated CMS redirect. The read-only fixture lacked an authenticated session and usable gallery and certificate images. Automated CMS CRUD, gallery and certificate interactions remained blocked. These checks do not establish live integration.
+
+**Owner-reported local QA: 40/40 passed, zero failed or skipped.** These observations are separate from automated browser evidence.
+
+- **Public portfolio 10/10:** Homepage sections, smooth navigation and Home, cross-page navigation and history, lens gestures, project filters and pagination, details and gallery, lightbox and certificate preview, modal dismissal, CV downloads, and dynamic footer.
+- **Visual and responsive 9/9:** Hero reload without visible flash, ScrollReveal, Recess lighting return, desktop fit, tablet and mobile layouts, mobile navigation, keyboard focus, reduced motion, and acceptable physical-device scrolling.
+- **CMS 15/15:** Dashboard counts, nine destinations, sidebar and drawer, Hero and About editing, experience, project, certificate, skill and category CRUD, screenshot management, CV management, rejection above 4 MiB, preservation after failed replacement, settings and footer synchronization, confirmation, cancellation and validation.
+- **Authentication 6/6:** Anonymous redirect, incorrect password rejection, admin login redirect, smoke and loader, logout, and access rejection after logout.
+
+## 28.3 Performance and remaining checks
+
+Headless Edge on Windows, 1440×850, DPR 1. Three approximately four-second programmatic homepage scrolls. Frame intervals in milliseconds:
+
+| Run | Intervals | Median | P95 | P99 | Worst |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 240 | 16.7 | 17.1 | 17.2 | 17.3 |
+| 2 | 239 | 16.7 | 17.0 | 17.4 | 33.4 |
+| 3 | 240 | 16.7 | 16.9 | 17.3 | 18.4 |
+
+One interval exceeded 25 ms; none exceeded 50 ms. No long tasks or non-input layout shifts were recorded in these windows. Owner feedback is qualitative. These traces do not establish universal 60 FPS or rule out intermittent stutter. No further animation optimization is authorized.
+
+Retain the [production checklist](../security/task-10d-3d/production.md), [runtime qualification](../security/task-10d-3d/runtime-database.md), and existing security limitations. Prior basic TLS connectivity does not qualify hosted configuration.
+
+- **Hosted verification pending:** Authentication and session lifecycle, live non-admin rejection and membership revocation, refresh and logout failure, upload ingress and platform errors, database connectivity and TLS, contact delivery and shared rate limiting.
+- **Not independently verified:** Contact browser feedback, browser lifecycle edge cases, fixture cleanup and restoration of edited records.
+- **Deferred:** Remaining dependency advisories, backup restoration and storage object recovery. Preserve existing backlog and release-gate distinctions.
 
 # End of Document
