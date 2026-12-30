@@ -1942,4 +1942,20 @@ Retain the [production checklist](../security/task-10d-3d/production.md), [runti
 
 This decision authorizes neither deployment nor public launch. Other security and recovery gates remain unchanged. PR.3 — Recovery and Target Database Baseline requires owner approval before work begins.
 
+# 30. PR.3 — Recovery and target database closeout
+
+**CONDITIONALLY COMPLETE — LOCAL DATABASE AND STORAGE RECOVERY VERIFIED**
+
+The [owner recovery runbook](../security/production-recovery/README.md) records the 2026-12-30 07:07:49 UTC paired backup, initial fingerprint mismatch, UTC resolution and successful local drill. All 17 tables and 26 objects recovered in 83.616 seconds including cleanup. Back up within 24 hours of mutable content changes and before consequential changes. Retain at least two verified generations. The four-hour local target was met; one business day for hosted recovery remains unverified.
+
+PR.3D verified target identity over strict TLS on session pooler 5432. Five completed migrations matched raw committed checksums. All 56 recorded relations, 128 column definitions and 26 named constraints matched; every constraint was validated. Not every unique index definition was independently compared. Application row freshness was not checked.
+
+All 17 tables were owned by postgres with RLS enabled, FORCE disabled and no public policies. All 544 effective privilege checks and six scoped default ACL entries matched. No unexpected column access was found. The rate-limit table matched four required columns, count default zero, composite key, nonnegative check and expiry index.
+
+All 26 Storage metadata records matched. The three buckets remain public without bucket-level MIME or size limits. Storage objects retain RLS and only the portfolio SELECT policy, with no write policies. Catalog checks do not prove authenticated non-admin denial.
+
+Auth identity and managed-service recovery, hosted Storage restoration and an encrypted offline copy remain pending. The hosted runtime credential was not inspected; least privilege remains unresolved. Finding 11 remains open under §29 temporary acceptance, review due 2027-01-29. No new risk acceptance is granted.
+
+All hosted gates remain: packaging, canonical HTTPS and ingress, Preview isolation, runtime TLS and pooling, authentication and session lifecycle, non-admin denial, uploads, contact delivery and shared rate limiting. The next owner decision is domain acquisition, followed by PR.4 Provider and Environment Configuration. Neither deployment nor public launch is authorized.
+
 # End of Document
