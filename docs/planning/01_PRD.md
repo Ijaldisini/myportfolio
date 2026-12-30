@@ -1627,7 +1627,7 @@ The project will be considered successful if:
 - Production entry count decreased by 75.76%. This is not a quantified security-risk reduction.
 
 ## Residual Risks
-- Finding 11 remains open.
+- Finding 11 remains open. See §29 for the owner's temporary risk acceptance.
 - Prisma 7.10.1 provides partial remediation but retains vulnerable effect and mysql2 dependencies.
 - Retaining Prisma 7.9.0 is a temporary deferral, not permanent risk acceptance.
 - Exact advisory-level residual exposure and runtime reachability remain incompletely verified.
@@ -1923,5 +1923,23 @@ Retain the [production checklist](../security/task-10d-3d/production.md), [runti
 - **Hosted verification pending:** Authentication and session lifecycle, live non-admin rejection and membership revocation, refresh and logout failure, upload ingress and platform errors, database connectivity and TLS, contact delivery and shared rate limiting.
 - **Not independently verified:** Contact browser feedback, browser lifecycle edge cases, fixture cleanup and restoration of edited records.
 - **Deferred:** Remaining dependency advisories, backup restoration and storage object recovery. Preserve existing backlog and release-gate distinctions.
+
+# 29. Production Readiness — PR.2 Residual Dependency Decision
+
+**CONDITIONALLY COMPLETE — TEMPORARY RESIDUAL DEPENDENCY RISK ACCEPTED.** Owner decision: 2026-12-30. Review by 2027-01-29. Finding 11 remains open, not remediated.
+
+## 29.1 Investigation outcomes
+
+- **PR.2A:** `npm audit --omit=dev --json` exited 1: eight affected packages, zero critical, seven high and one moderate. These package ratings reflect seven underlying advisories across `deepmerge-ts`, `effect`, `find-my-way`, `valibot` and `mysql2`. `prisma`, `@prisma/config` and `@prisma/dev` inherit findings. No application-runtime exploit was demonstrated. This does not prove safety or hosted exclusion.
+- **PR.2B–C:** CLI isolation initially appeared feasible with conditions. Moving `prisma` to `devDependencies` failed: npm retained the optional peer chains through `@prisma/client` in the production-only install. The owner rejected and restored both manifest changes.
+- **PR.2D:** Separate CLI tooling was conditionally feasible but not recommended. It adds operational complexity, and cross-project client generation remains unverified. Prisma 7.10.1 offers partial remediation only. Prisma 8 compatibility and complete remediation were not established.
+
+## 29.2 Owner acceptance and launch conditions
+
+- Retain Prisma CLI, Client and PostgreSQL adapter at resolved version 7.9.0. Restrict CLI workflows to trusted inputs in private, owner-operated environments. Never expose Prisma Studio or development servers in production. No automatic migrations or client generation during hosted builds.
+- Before public launch, inspect hosted function artifacts for the CLI and affected packages. Local traces alone cannot establish exclusion. Stop and reassess before launch if hosted evidence contradicts the current exposure assessment.
+- Review advisories and supported fixes by **2027-01-29**. Reassess sooner if relevant advisories change, a coordinated fix becomes available, runtime packaging changes or MySQL is introduced. Any extension requires a new explicit owner decision. This is a maintenance deadline, not an application expiration date.
+
+This decision authorizes neither deployment nor public launch. Other security and recovery gates remain unchanged. PR.3 — Recovery and Target Database Baseline requires owner approval before work begins.
 
 # End of Document
