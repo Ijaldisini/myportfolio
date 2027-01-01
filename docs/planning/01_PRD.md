@@ -2014,4 +2014,67 @@ An administrator session credential was inadvertently included in shared request
 
 PR.6B records bounded evidence only. Deferred checks are not passes or final launch risk acceptance. Previous risk decisions remain unchanged. PR.6C, PR.6D, PR.6E, PR.6F and PR.7 remain open. No launch approval follows from this closeout.
 
+# 33. PR.6C - Hosted database and Storage verification
+
+## Recovery baseline (PR.6C.1B)
+
+The paired production backup at 2027-01-01 15:53:23.361 UTC took 41.746 seconds. Two verified generations were retained. The 45,134-byte custom archive had 123 numbered TOC entries, definitions and data for 17 public tables, and five completed migrations matching committed checksums. All 26 Storage objects (17,382,698 bytes) passed size, mapping and hash checks. Nine managed references resolved. Before and after backup, application fingerprints, schema, migration history, security metadata and Storage inventory matched. All three rate-limit rows were unchanged.
+
+The one-time exception allowed normal contact rate-limit counter changes while other writers paused. It does not amend recovery policy. PostgreSQL 17.12 source established native pg_dump repeatable-read, read-only transaction behavior. Separate inventory queries used explicit read-only transactions over the session pooler on port 5432 with TLS verify-full. The role itself was not restricted to reads.
+
+## Owner-reported hosted QA (PR.6C.2–4)
+
+After confirming the waiting period had passed, the owner completed Skill and Experience CRUD and deleted both QA-6C2-7F3D9A fixtures. The skill icon changed from react to typescript and the experience description changed. Exact counts and individual HTTP statuses were not supplied. Elapsed time does not establish token expiry, revocation or absence of misuse.
+
+The owner created QA 82F1 Temporary Certificate with a small PNG, verified CMS and public display, replaced it with a 4,194,304-byte PNG and verified both views again. The 4,194,305-byte selection was rejected. A 32-byte signature mismatch produced a broken preview. The owner cancelled without submitting it. The original image survived both checks. The owner deleted the fixture.
+
+The owner uploaded a small PDF, opened the public download and renamed it to QA-82F1 Temporary CV.pdf without replacing the file. Displayed date, order and content stayed unchanged. Exact uploadedAt equality and object identity during rename were not established. Oversized (4,194,305 bytes) and invalid PDF selections were rejected. The original remained intact. A 4,194,304-byte replacement downloaded and opened with updated content. The owner deleted the fixture and reported original CV count, order and downloads intact.
+
+## Independent comparison (PR.6C.5 - CONDITIONALLY COMPLETE)
+
+The original fingerprint procedure was unavailable. Offline pg_restore extracted COPY data into memory without a restore or database connection. Live JSONB rows came from an explicit UTC repeatable-read, read-only snapshot. Comparison decoded COPY escapes, normalized nulls, timestamps, integers and booleans, and matched every column by primary key, including composite keys. Archive counts, column coverage, key uniqueness, row-order independence and escape handling were checked. No new hashes were compared with historical fingerprints.
+
+All 17 counts matched. Fourteen of 15 application tables matched exactly. All five skill keys matched, with one existing row differing only in updated_at. A second snapshot confirmed this. The owner confirmed intentionally editing and saving an existing skill to correct its icon during QA and accepted the timestamp difference. This plausibly explains the difference, but the causal link was not independently established. Final visible fields, including the icon, matched the archive. No rollback was required.
+
+Five migration records matched the archive and all five checksums matched committed Git bytes. The scoped schema and security inventory matched, including 56 relations, 128 columns, 26 constraints, 39 indexes, 30 roles, 24 default ACL entries, one policy and 238 grants. Both original CV records and order by uploaded_at, created_at and ID descending matched. No known QA labels remained. Three rate-limit rows matched separately.
+
+Paginated HTTPS listings across portfolio, certificates and cv matched all 26 keys and 17,382,698 bytes, with no additions or omissions. Available metadata matched excluding last_accessed_at. All nine original managed references matched and resolved. The comparison took 4.809 seconds, with 2,676,495 bytes peak traced Python allocations, 259,287 SQL output bytes and three listing requests, excluding follow-up and client memory. No objects were downloaded. Inventory agreement does not prove byte equality or individual deletion history.
+
+## PR.6C.6 - CLOSED CONDITIONALLY COMPLETE
+
+Selection checks do not establish backend signature or oversized rejection, HTTP statuses or the Vercel ingress cutoff. Project and gallery upload lifecycles remain deferred pending a reliable cleanup workflow. Fresh restore, atomic cross-service consistency, managed Auth recovery, encrypted offline retention and hosted Storage restoration remain unverified. This closeout is neither full security qualification nor launch authorization. PR.6D and later gates remain open.
+
+# 34. PR.6D - Hosted contact and shared rate limiting
+
+**CLOSED CONDITIONALLY COMPLETE.** On 2027-01-01 at 16:33 UTC, an empty JSON object and an invalid email each returned HTTP 400, the same generic validation error and Cache-Control: no-store. No sensitive details appeared. Read-only PostgreSQL observations before and after showed zero active client, global hourly and global daily reservations.
+
+The owner reported HTTP 503 at about 16:36 UTC. Runtime logs indicated missing or invalid sender or recipient configuration. The owner corrected both Production secrets and redeployed the same revision without source changes. At about 16:46 UTC the owner confirmed Gmail delivery from contact@mail.bandit.my.id, subject New Message from QA PR6D 82F1 via Portfolio, correct name and message, and correct reply-to without sending a reply.
+
+At 16:50:53 UTC, independent read-only observation showed three reservations in one client bucket (3/5), three globally for 16:00–17:00 UTC (3/20) and three globally for the UTC day (3/50). All observed counts remained within limits. Source places quota reservation before sender and recipient validation. The known failure and success plausibly account for two reservations. The third remains unattributed. The owner recalls a possible retry but cannot confirm it. Concurrent traffic and shared fallback grouping remain possible. The owner accepts this attribution limitation.
+
+Prior local real-PostgreSQL integration evidence covers concurrency and failure paths, not hosted enforcement. Hosted 429 boundaries, concurrency and failure injection remain deferred. These observations do not establish exact request attribution or full hosted limiter qualification.
+
+# 35. PR.6E - Hosted runtime security
+
+**CLOSED CONDITIONALLY COMPLETE under revised owner acceptance.** Owner dashboard evidence showed Ready and Latest on main, commit message `docs(qa): record hosted authentication verification and deferred checks`, and a same-revision redeployment after Production contact configuration changes. Exact SHA was not independently displayed. Resources listed 44 functions and 90 static assets. Visible functions used Node.js 22.x with a displayed maximum duration of 300 seconds. Middleware matched `/myadmin/:path*`. The inspected view offered navigation, path copying, observability, logs and analytics, not complete function manifests or bundle inspection.
+
+Source specifies Node.js 22.x, a Next.js build without migration or seed hooks, and certificate verification for production database connections. Hosted workflows demonstrated connectivity, not the deployed TLS settings or pooler port. Prior owner-confirmed strict TLS transaction-pooler connectivity was separate. Preview credential exclusion was not independently established.
+
+The owner explicitly revised §29.2: actual hosted packaging inspection is deferred until **2027-01-29**, not passed. Prisma 7.9.0 remains temporarily accepted. Finding 11 stays open. Historical audit: zero critical, seven high and one moderate affected packages. The 98 local trace manifests do not prove hosted exclusion. No public exploit path was identified in the reviewed PostgreSQL application. Vulnerabilities are not claimed remediated. Review earlier if advisories, supported fixes, runtime exposure evidence or architecture change. No automatic extension; any extension requires a new owner decision. Other §29 safeguards remain in force.
+
+# 36. PR.6F and PR.7 - Final hosted smoke check and launch readiness
+
+**PR.6F CLOSED CONDITIONALLY COMPLETE.** Read-only checks at https://rdtyazall.bandit.my.id returned HTML 200 for `/` and `/projects`, JSON 200 for `/api/settings` and `/api/cv`, and generic JSON 401 for anonymous `/api/dashboard`. Both CV records exposed only ID, filename, URL and size. HTTP returned plain text 308 to the canonical HTTPS homepage. Basic response checks found no unexpected sensitive markers. CV and dashboard responses were rechecked after correcting smoke assertions to match the source response envelopes. This was not a comprehensive security scan.
+
+**PR.7 READY FOR OWNER LAUNCH APPROVAL.** No unresolved mandatory blocker remains under the revised acceptance. The owner retains the launch decision. Sections 31–35 document the custom domain, HTTPS, public pages, CMS authentication and representative CRUD, Certificate and CV uploads, database and Storage comparison with the accepted skill timestamp difference, actual email delivery and reply-to, shared reservations with incomplete attribution, and two retained recovery generations.
+
+Earlier limitations remain in force: deferred authentication checks and independent token revocation, dedicated least-privilege role assessment, CSP Report-Only, non-atomic Storage cleanup, project and gallery uploads, backend rejection and ingress limits, hosted quota boundaries and failure paths, packaging exclusion and recovery gaps. This is not full security or disaster recovery qualification. Availability and free-tier terms are not guaranteed.
+
+## Maintenance handover
+
+- Review Finding 11 and hosted packaging by 2027-01-29 or sooner on the triggers above.
+- Back up before consequential changes and within 24 hours of mutable content changes. Retain at least two verified generations.
+- Track domain renewal, Supabase inactivity, provider quotas and pricing. Monitor contact delivery and failures.
+- Revisit deferred security checks, orphan cleanup, encrypted offline retention and hosted recovery drills.
+
 # End of Document
