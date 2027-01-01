@@ -4,7 +4,7 @@ import Image from 'next/image';
 import React, { useState } from 'react';
 import { Terminal } from 'lucide-react';
 
-import { getContrastSafeHex, resolveSimpleIcon } from '../utils/skill-icons';
+import { getContrastSafeHex, resolveOption } from '../utils/skill-icons';
 
 interface SkillIconProps {
   iconName?: string | null;
@@ -16,17 +16,24 @@ export function SkillIcon({ iconName, skillName, size = 24 }: SkillIconProps) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
   const trimmed = iconName?.trim() ?? '';
-  const cleanName = trimmed.toLowerCase().replace(/\.(svg|png|ico)$/i, '').trim();
+  const cleanName = trimmed
+    .toLowerCase()
+    .replace(/\.(svg|png|ico)$/i, '')
+    .trim();
 
   const isDirectAsset = trimmed.startsWith('http') || trimmed.startsWith('/');
   const isLocalReactIcon = cleanName === 'react' || cleanName === 'sireact';
-  const simpleIcon = !isDirectAsset && !isLocalReactIcon ? resolveSimpleIcon(trimmed) : null;
+  const option =
+    !isDirectAsset && !isLocalReactIcon ? resolveOption(trimmed) : null;
 
+  const simpleIcon = option?.icon;
+  const Concept = option?.concept;
   const imageUrl: string | undefined = (() => {
     if (!trimmed) return undefined;
     if (isDirectAsset) return trimmed;
     if (isLocalReactIcon) return '/icons/react.svg';
-    if (simpleIcon) return undefined;
+    if (option?.asset) return `/icons/${option.asset}.svg`;
+    if (simpleIcon || Concept) return undefined;
     return `/icons/${cleanName}.svg`;
   })();
 
@@ -34,7 +41,14 @@ export function SkillIcon({ iconName, skillName, size = 24 }: SkillIconProps) {
 
   return (
     <div className="relative w-8 h-8 flex items-center justify-center shrink-0">
-      {simpleIcon ? (
+      {Concept ? (
+        <Concept
+          size={size}
+          role="img"
+          aria-label={skillName}
+          className="text-[#DCCEFF]"
+        />
+      ) : simpleIcon ? (
         <svg
           role="img"
           aria-label={skillName}

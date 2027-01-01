@@ -1,4 +1,66 @@
 import {
+  Database,
+  FileCode,
+  Network,
+  Smartphone,
+  Layers,
+  PanelsTopLeft,
+  AppWindow,
+  CreditCard,
+  ArrowLeftRight,
+  Boxes,
+  ListTree,
+  Workflow,
+  FolderTree,
+  Blocks,
+  Shapes,
+  Gamepad2,
+  Paintbrush,
+  Webcam,
+  TestTube,
+  type LucideIcon,
+} from 'lucide-react';
+import {
+  siC,
+  siCplusplus,
+  siAlpinedotjs,
+  siShadcnui,
+  siFramer,
+  siSass,
+  siFlask,
+  siAndroid,
+  siSqlite,
+  siMariadb,
+  siDotnet,
+  siElectron,
+  siTauri,
+  siGooglemaps,
+  siLeaflet,
+  siResend,
+  siStripe,
+  siSwagger,
+  siGitlab,
+  siNpm,
+  siPnpm,
+  siYarn,
+  siComposer,
+  siEslint,
+  siPrettier,
+  siGithubactions,
+  siWebgl,
+  siThreedotjs,
+  siOpencv,
+  siBlender,
+  siJest,
+  siVitest,
+  siCypress,
+  siPytest,
+  siNumpy,
+  siPandas,
+  siTensorflow,
+  siPytorch,
+  siJupyter,
+  siScikitlearn,
   siAngular,
   siAstro,
   siBootstrap,
@@ -48,7 +110,9 @@ import {
 export interface SkillIconOption {
   key: string;
   label: string;
-  icon: SimpleIcon;
+  icon?: SimpleIcon;
+  asset?: string;
+  concept?: LucideIcon;
 }
 
 export const SKILL_ICON_OPTIONS: SkillIconOption[] = [
@@ -95,9 +159,81 @@ export const SKILL_ICON_OPTIONS: SkillIconOption[] = [
   { key: 'vercel', label: 'Vercel', icon: siVercel },
   { key: 'figma', label: 'Figma', icon: siFigma },
   { key: 'postman', label: 'Postman', icon: siPostman },
+  { key: 'csharp', label: 'C#', asset: 'csharp' },
+  { key: 'sql', label: 'SQL', concept: Database },
+  { key: 'java', label: 'Java', asset: 'java' },
+  { key: 'clang', label: 'C', icon: siC },
+  { key: 'cplusplus', label: 'C++', icon: siCplusplus },
+  { key: 'css3logo', label: 'CSS3', asset: 'css3' },
+  { key: 'blade', label: 'Blade', concept: FileCode },
+  { key: 'alpinedotjs', label: 'Alpine.js', icon: siAlpinedotjs },
+  { key: 'shadcnui', label: 'shadcn/ui', icon: siShadcnui },
+  { key: 'framermotion', label: 'Framer Motion', icon: siFramer },
+  { key: 'sass', label: 'Sass', icon: siSass },
+  { key: 'restapi', label: 'REST API', concept: Network },
+  { key: 'flask', label: 'Flask', icon: siFlask },
+  { key: 'android', label: 'Android', icon: siAndroid },
+  { key: 'reactnative', label: 'React Native', concept: Smartphone },
+  { key: 'mvvm', label: 'MVVM', concept: Layers },
+  { key: 'sqlite', label: 'SQLite', icon: siSqlite },
+  { key: 'mariadb', label: 'MariaDB', icon: siMariadb },
+  { key: 'dotnet', label: '.NET', icon: siDotnet },
+  { key: 'winforms', label: 'Windows Forms', concept: PanelsTopLeft },
+  { key: 'wpf', label: 'WPF', concept: AppWindow },
+  { key: 'electron', label: 'Electron', icon: siElectron },
+  { key: 'tauri', label: 'Tauri', icon: siTauri },
+  { key: 'midtrans', label: 'Midtrans', concept: CreditCard },
+  { key: 'googlemaps', label: 'Google Maps', icon: siGooglemaps },
+  { key: 'leaflet', label: 'Leaflet', icon: siLeaflet },
+  { key: 'resend', label: 'Resend', icon: siResend },
+  { key: 'stripe', label: 'Stripe', icon: siStripe },
+  { key: 'websocket', label: 'WebSocket', concept: ArrowLeftRight },
+  { key: 'swagger', label: 'Swagger', icon: siSwagger },
+  { key: 'gitlab', label: 'GitLab', icon: siGitlab },
+  { key: 'npm', label: 'npm', icon: siNpm },
+  { key: 'pnpm', label: 'pnpm', icon: siPnpm },
+  { key: 'yarn', label: 'Yarn', icon: siYarn },
+  { key: 'composer', label: 'Composer', icon: siComposer },
+  { key: 'eslint', label: 'ESLint', icon: siEslint },
+  { key: 'prettier', label: 'Prettier', icon: siPrettier },
+  { key: 'vscode', label: 'VS Code', asset: 'vscode' },
+  { key: 'githubactions', label: 'GitHub Actions', icon: siGithubactions },
+  { key: 'oop', label: 'OOP', concept: Boxes },
+  { key: 'mvc', label: 'MVC', concept: Layers },
+  { key: 'datastructures', label: 'Data Structures', concept: ListTree },
+  { key: 'algorithms', label: 'Algorithms', concept: Workflow },
+  {
+    key: 'repositorypattern',
+    label: 'Repository Pattern',
+    concept: FolderTree,
+  },
+  { key: 'cleanarchitecture', label: 'Clean Architecture', concept: Layers },
+  { key: 'solid', label: 'SOLID', concept: Blocks },
+  { key: 'designpatterns', label: 'Design Patterns', concept: Shapes },
+  { key: 'uml', label: 'UML', concept: Network },
+  { key: 'pygame', label: 'Pygame', concept: Gamepad2 },
+  { key: 'canvasapi', label: 'Canvas API', concept: Paintbrush },
+  { key: 'reactwebcam', label: 'React Webcam', concept: Webcam },
+  { key: 'webgl', label: 'WebGL', icon: siWebgl },
+  { key: 'threedotjs', label: 'Three.js', icon: siThreedotjs },
+  { key: 'opencv', label: 'OpenCV', icon: siOpencv },
+  { key: 'blender', label: 'Blender', icon: siBlender },
+  { key: 'jest', label: 'Jest', icon: siJest },
+  { key: 'vitest', label: 'Vitest', icon: siVitest },
+  { key: 'playwright', label: 'Playwright', asset: 'playwright' },
+  { key: 'cypress', label: 'Cypress', icon: siCypress },
+  { key: 'phpunit', label: 'PHPUnit', concept: TestTube },
+  { key: 'pytest', label: 'Pytest', icon: siPytest },
+  { key: 'numpy', label: 'NumPy', icon: siNumpy },
+  { key: 'pandas', label: 'Pandas', icon: siPandas },
+  { key: 'tensorflow', label: 'TensorFlow', icon: siTensorflow },
+  { key: 'pytorch', label: 'PyTorch', icon: siPytorch },
+  { key: 'jupyter', label: 'Jupyter', icon: siJupyter },
+  { key: 'scikitlearn', label: 'scikit-learn', icon: siScikitlearn },
 ];
 
 const aliasToKey: Record<string, string> = {
+  c: 'clang',
   nextjs: 'nextdotjs',
   nodejs: 'nodedotjs',
   vue: 'vuedotjs',
@@ -109,21 +245,182 @@ const aliasToKey: Record<string, string> = {
   golang: 'go',
 };
 
-const iconLookup = new Map<string, SimpleIcon>(
-  SKILL_ICON_OPTIONS.map((item) => [item.key, item.icon]),
-);
-
-export function resolveSimpleIcon(iconName?: string | null): SimpleIcon | null {
-  if (!iconName) return null;
-  const normalized = iconName
-    .trim()
-    .toLowerCase()
-    .replace(/\.(svg|png|ico)$/i, '')
-    .replace(/^si/, '');
-  const resolvedKey = aliasToKey[normalized] ?? normalized;
-  return iconLookup.get(resolvedKey) ?? null;
+export const categories = {
+  'Programming Languages': [
+    'javascript',
+    'typescript',
+    'php',
+    'python',
+    'dart',
+    'csharp',
+    'sql',
+    'java',
+    'clang',
+    'cplusplus',
+    'kotlin',
+    'go',
+    'rust',
+    'swift',
+  ],
+  'Frontend Development': [
+    'html5',
+    'css',
+    'css3logo',
+    'react',
+    'nextdotjs',
+    'tailwindcss',
+    'blade',
+    'alpinedotjs',
+    'shadcnui',
+    'framermotion',
+    'vuedotjs',
+    'angular',
+    'bootstrap',
+    'svelte',
+    'sass',
+    'astro',
+    'redux',
+  ],
+  'Backend Development': [
+    'laravel',
+    'django',
+    'nodedotjs',
+    'restapi',
+    'prisma',
+    'express',
+    'fastapi',
+    'flask',
+    'nestjs',
+    'graphql',
+  ],
+  'Mobile Development': [
+    'flutter',
+    'dart',
+    'android',
+    'kotlin',
+    'swift',
+    'reactnative',
+    'mvvm',
+  ],
+  'Database and BaaS': [
+    'mysql',
+    'postgresql',
+    'sqlite',
+    'supabase',
+    'mongodb',
+    'firebase',
+    'redis',
+    'mariadb',
+  ],
+  'Desktop Development': ['dotnet', 'winforms', 'wpf', 'electron', 'tauri'],
+  'API and Integrations': [
+    'midtrans',
+    'googlemaps',
+    'leaflet',
+    'resend',
+    'stripe',
+    'websocket',
+    'postman',
+    'swagger',
+  ],
+  'DevOps and Tools': [
+    'git',
+    'github',
+    'gitlab',
+    'vercel',
+    'vite',
+    'npm',
+    'pnpm',
+    'yarn',
+    'composer',
+    'eslint',
+    'prettier',
+    'docker',
+    'linux',
+    'vscode',
+    'figma',
+    'githubactions',
+  ],
+  'Software Engineering': [
+    'oop',
+    'mvc',
+    'mvvm',
+    'datastructures',
+    'algorithms',
+    'repositorypattern',
+    'cleanarchitecture',
+    'solid',
+    'designpatterns',
+    'uml',
+  ],
+  'Multimedia and Graphics': [
+    'pygame',
+    'canvasapi',
+    'reactwebcam',
+    'webgl',
+    'threedotjs',
+    'opencv',
+    'blender',
+  ],
+  'Testing and QA': [
+    'jest',
+    'vitest',
+    'playwright',
+    'cypress',
+    'phpunit',
+    'pytest',
+  ],
+  'AI and Data Science': [
+    'numpy',
+    'pandas',
+    'tensorflow',
+    'pytorch',
+    'jupyter',
+    'scikitlearn',
+  ],
+} as Record<string, string[]>;
+const lookup = new Map(SKILL_ICON_OPTIONS.map((o) => [o.key, o]));
+const aliases = {
+  ...aliasToKey,
+  'react.js': 'react',
+  reactjs: 'react',
+  'next.js': 'nextdotjs',
+  'c#': 'csharp',
+  '.net': 'dotnet',
+  'tailwind css': 'tailwindcss',
+  'framer motion': 'framermotion',
+  motion: 'framermotion',
+  'express.js': 'express',
+  'node.js': 'nodedotjs',
+  'vue.js': 'vuedotjs',
+  'c++': 'cplusplus',
+  'visual studio code': 'vscode',
+  alpinejs: 'alpinedotjs',
+} as Record<string, string>;
+export function resolveOption(name?: string | null) {
+  const key =
+    name
+      ?.trim()
+      .toLowerCase()
+      .replace(/\.(svg|png|ico)$/i, '')
+      .replace(/^si/, '') ?? '';
+  return lookup.get(aliases[key] ?? key);
 }
-
+export function resolveSimpleIcon(name?: string | null) {
+  return resolveOption(name)?.icon ?? null;
+}
+export function filterIcons(query: string, category = '') {
+  const q = query.trim().toLowerCase();
+  return SKILL_ICON_OPTIONS.filter(
+    (o) =>
+      (!category || categories[category]?.includes(o.key)) &&
+      [
+        o.label,
+        o.key,
+        ...Object.keys(aliases).filter((a) => aliases[a] === o.key),
+      ].some((x) => x.toLowerCase().includes(q)),
+  );
+}
 export function getContrastSafeHex(hex: string): string {
   const clean = hex.replace('#', '');
   if (clean.length !== 6) return '#DCCEFF';

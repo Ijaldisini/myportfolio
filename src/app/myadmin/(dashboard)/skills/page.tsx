@@ -1,10 +1,22 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FolderTree, Layers, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
+import {
+  FolderTree,
+  Layers,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+  X,
+} from 'lucide-react';
 
 import { SkillIcon } from '@/features/skill/components/SkillIcon';
-import { SKILL_ICON_OPTIONS } from '@/features/skill/utils/skill-icons';
+import {
+  categories as iconCategories,
+  filterIcons,
+  resolveOption,
+} from '@/features/skill/utils/skill-icons';
 import type { SkillItem } from '@/types/skill';
 import type { SkillCategoryItem } from '@/types/skill-category';
 
@@ -23,9 +35,11 @@ const emptySkillForm: SkillFormValues = {
 const fieldClassName =
   'mt-2 block w-full rounded-lg border border-white/10 bg-[#111C30] px-4 py-3 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-violet-400 focus:ring-2 focus:ring-violet-400/20 disabled:cursor-not-allowed disabled:opacity-60';
 const labelClassName = 'block text-sm font-medium text-slate-200';
-const sectionTitleClassName = 'text-xs font-semibold uppercase tracking-[0.16em] text-violet-300';
+const sectionTitleClassName =
+  'text-xs font-semibold uppercase tracking-[0.16em] text-violet-300';
 
-const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const uuidRegex =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const skillFieldLabels: Record<string, string> = {
   categoryId: 'Category',
@@ -33,7 +47,9 @@ const skillFieldLabels: Record<string, string> = {
   iconName: 'Icon identifier',
 };
 
-const validateSkillValues = (values: SkillFormValues): Record<string, string> => {
+const validateSkillValues = (
+  values: SkillFormValues,
+): Record<string, string> => {
   const errors: Record<string, string> = {};
   const trimmedName = values.name.trim();
   const trimmedIcon = values.iconName.trim();
@@ -59,7 +75,12 @@ const validateSkillValues = (values: SkillFormValues): Record<string, string> =>
 
 const readArrayPayload = <T,>(payload: unknown): T[] | null => {
   if (Array.isArray(payload)) return payload as T[];
-  if (payload && typeof payload === 'object' && 'data' in payload && Array.isArray(payload.data)) {
+  if (
+    payload &&
+    typeof payload === 'object' &&
+    'data' in payload &&
+    Array.isArray(payload.data)
+  ) {
     return payload.data as T[];
   }
   return null;
@@ -68,7 +89,8 @@ const readArrayPayload = <T,>(payload: unknown): T[] | null => {
 export default function SkillsAdminPage() {
   const [skills, setSkills] = useState<SkillItem[]>([]);
   const [categories, setCategories] = useState<SkillCategoryItem[]>([]);
-  const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>('ALL');
+  const [selectedCategoryFilter, setSelectedCategoryFilter] =
+    useState<string>('ALL');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
@@ -76,6 +98,7 @@ export default function SkillsAdminPage() {
   const [isSkillModalOpen, setIsSkillModalOpen] = useState(false);
   const [editingSkill, setEditingSkill] = useState<SkillItem | null>(null);
   const [formValues, setFormValues] = useState<SkillFormValues>(emptySkillForm);
+  const [iconCategory, setIconCategory] = useState('');
   const [iconQuery, setIconQuery] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState('');
@@ -89,11 +112,17 @@ export default function SkillsAdminPage() {
   const [newCategoryName, setNewCategoryName] = useState('');
   const [categoryError, setCategoryError] = useState('');
   const [creatingCategory, setCreatingCategory] = useState(false);
-  const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
+  const [editingCategoryId, setEditingCategoryId] = useState<string | null>(
+    null,
+  );
   const [editingCategoryName, setEditingCategoryName] = useState('');
   const [savingCategoryEdit, setSavingCategoryEdit] = useState(false);
-  const [deletingCategoryId, setDeletingCategoryId] = useState<string | null>(null);
-  const [confirmDeleteCategoryId, setConfirmDeleteCategoryId] = useState<string | null>(null);
+  const [deletingCategoryId, setDeletingCategoryId] = useState<string | null>(
+    null,
+  );
+  const [confirmDeleteCategoryId, setConfirmDeleteCategoryId] = useState<
+    string | null
+  >(null);
 
   const fieldRefs = useRef<Record<string, HTMLElement | null>>({});
   const cancelDeleteButtonRef = useRef<HTMLButtonElement>(null);
@@ -110,7 +139,10 @@ export default function SkillsAdminPage() {
       const skillsPayload: unknown = await skillsRes.json();
       if (!skillsRes.ok) {
         const msg =
-          skillsPayload && typeof skillsPayload === 'object' && 'message' in skillsPayload && typeof skillsPayload.message === 'string'
+          skillsPayload &&
+          typeof skillsPayload === 'object' &&
+          'message' in skillsPayload &&
+          typeof skillsPayload.message === 'string'
             ? skillsPayload.message
             : 'Failed to load skills.';
         throw new Error(msg);
@@ -129,7 +161,8 @@ export default function SkillsAdminPage() {
       }
 
       const skillRows = readArrayPayload<SkillItem>(skillsPayload);
-      const categoryRows = readArrayPayload<SkillCategoryItem>(categoriesPayload);
+      const categoryRows =
+        readArrayPayload<SkillCategoryItem>(categoriesPayload);
       if (!skillRows || !categoryRows) {
         throw new Error('Invalid skills response format.');
       }
@@ -137,7 +170,9 @@ export default function SkillsAdminPage() {
       setSkills(skillRows);
       setCategories(categoryRows);
     } catch (error: unknown) {
-      setLoadError(error instanceof Error ? error.message : 'Failed to load skills.');
+      setLoadError(
+        error instanceof Error ? error.message : 'Failed to load skills.',
+      );
     } finally {
       setLoading(false);
     }
@@ -155,6 +190,7 @@ export default function SkillsAdminPage() {
     setFormError('');
     setFieldErrors({});
     setIconQuery('');
+    setIconCategory('');
   }, [savingSkill]);
 
   const closeDeleteSkillDialog = useCallback(() => {
@@ -219,25 +255,25 @@ export default function SkillsAdminPage() {
 
   const filteredSkills = useMemo(() => {
     if (selectedCategoryFilter === 'ALL') return skills;
-    return skills.filter((skill) => skill.categoryId === selectedCategoryFilter);
+    return skills.filter(
+      (skill) => skill.categoryId === selectedCategoryFilter,
+    );
   }, [selectedCategoryFilter, skills]);
 
-  const filteredIconOptions = useMemo(() => {
-    const query = iconQuery.trim().toLowerCase();
-    if (!query) return SKILL_ICON_OPTIONS;
-    return SKILL_ICON_OPTIONS.filter(
-      (option) =>
-        option.label.toLowerCase().includes(query) || option.key.toLowerCase().includes(query),
-    );
-  }, [iconQuery]);
+  const filteredIconOptions = useMemo(
+    () => filterIcons(iconQuery, iconCategory),
+    [iconQuery, iconCategory],
+  );
 
   const openCreateSkillModal = (preferredCategoryId?: string) => {
     const initialCategoryId =
-      preferredCategoryId && categories.some((c) => c.id === preferredCategoryId)
+      preferredCategoryId &&
+      categories.some((c) => c.id === preferredCategoryId)
         ? preferredCategoryId
-        : selectedCategoryFilter !== 'ALL' && categories.some((c) => c.id === selectedCategoryFilter)
+        : selectedCategoryFilter !== 'ALL' &&
+            categories.some((c) => c.id === selectedCategoryFilter)
           ? selectedCategoryFilter
-          : categories[0]?.id ?? '';
+          : (categories[0]?.id ?? '');
 
     setEditingSkill(null);
     setFormValues({
@@ -246,6 +282,7 @@ export default function SkillsAdminPage() {
       iconName: '',
     });
     setIconQuery('');
+    setIconCategory('');
     setFieldErrors({});
     setFormError('');
     setIsSkillModalOpen(true);
@@ -259,6 +296,7 @@ export default function SkillsAdminPage() {
       iconName: skill.iconName,
     });
     setIconQuery('');
+    setIconCategory('');
     setFieldErrors({});
     setFormError('');
     setIsSkillModalOpen(true);
@@ -278,7 +316,10 @@ export default function SkillsAdminPage() {
     const firstField = Object.keys(errors)[0];
     if (!firstField) return;
     requestAnimationFrame(() => {
-      fieldRefs.current[firstField]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      fieldRefs.current[firstField]?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
       fieldRefs.current[firstField]?.focus();
     });
   };
@@ -287,11 +328,21 @@ export default function SkillsAdminPage() {
     if (!Array.isArray(issues)) return false;
     const nextErrors: Record<string, string> = {};
     for (const issue of issues) {
-      if (!issue || typeof issue !== 'object' || !('path' in issue) || !Array.isArray(issue.path)) continue;
+      if (
+        !issue ||
+        typeof issue !== 'object' ||
+        !('path' in issue) ||
+        !Array.isArray(issue.path)
+      )
+        continue;
       const field = issue.path[0];
       if (typeof field !== 'string' || nextErrors[field]) continue;
-      const message = 'message' in issue && typeof issue.message === 'string' ? issue.message : 'Invalid value.';
-      nextErrors[field] = message || `${skillFieldLabels[field] ?? 'Field'} is invalid.`;
+      const message =
+        'message' in issue && typeof issue.message === 'string'
+          ? issue.message
+          : 'Invalid value.';
+      nextErrors[field] =
+        message || `${skillFieldLabels[field] ?? 'Field'} is invalid.`;
     }
     if (Object.keys(nextErrors).length === 0) return false;
     setFieldErrors(nextErrors);
@@ -301,7 +352,11 @@ export default function SkillsAdminPage() {
 
   const renderFieldError = (field: string) =>
     fieldErrors[field] ? (
-      <p id={`${field}-error`} role="alert" className="mt-1.5 text-xs text-red-300">
+      <p
+        id={`${field}-error`}
+        role="alert"
+        className="mt-1.5 text-xs text-red-300"
+      >
         {fieldErrors[field]}
       </p>
     ) : null;
@@ -327,7 +382,9 @@ export default function SkillsAdminPage() {
         iconName: formValues.iconName.trim(),
       };
 
-      const url = editingSkill ? `/api/skills/${editingSkill.id}` : '/api/skills';
+      const url = editingSkill
+        ? `/api/skills/${editingSkill.id}`
+        : '/api/skills';
       const method = editingSkill ? 'PUT' : 'POST';
 
       const response = await fetch(url, {
@@ -337,10 +394,22 @@ export default function SkillsAdminPage() {
       });
 
       const result: unknown = await response.json();
-      if (!response.ok || !result || typeof result !== 'object' || !('success' in result) || result.success !== true) {
-        const responseData = result && typeof result === 'object' ? (result as { message?: string; issues?: unknown }) : null;
+      if (
+        !response.ok ||
+        !result ||
+        typeof result !== 'object' ||
+        !('success' in result) ||
+        result.success !== true
+      ) {
+        const responseData =
+          result && typeof result === 'object'
+            ? (result as { message?: string; issues?: unknown })
+            : null;
         if (responseData && applyApiFieldErrors(responseData.issues)) {
-          setFormError(responseData.message || 'Please fix the highlighted fields and try again.');
+          setFormError(
+            responseData.message ||
+              'Please fix the highlighted fields and try again.',
+          );
           return;
         }
         throw new Error(responseData?.message || 'Failed to save skill.');
@@ -351,10 +420,17 @@ export default function SkillsAdminPage() {
       setFieldErrors({});
       setFormError('');
       setIconQuery('');
-      setSuccessMessage(editingSkill ? 'Skill updated successfully.' : 'Skill created successfully.');
+      setIconCategory('');
+      setSuccessMessage(
+        editingSkill
+          ? 'Skill updated successfully.'
+          : 'Skill created successfully.',
+      );
       await loadSkillsData();
     } catch (error: unknown) {
-      setFormError(error instanceof Error ? error.message : 'Failed to save skill.');
+      setFormError(
+        error instanceof Error ? error.message : 'Failed to save skill.',
+      );
     } finally {
       setSavingSkill(false);
     }
@@ -371,9 +447,18 @@ export default function SkillsAdminPage() {
         method: 'DELETE',
       });
       const result: unknown = await response.json();
-      if (!response.ok || !result || typeof result !== 'object' || !('success' in result) || result.success !== true) {
+      if (
+        !response.ok ||
+        !result ||
+        typeof result !== 'object' ||
+        !('success' in result) ||
+        result.success !== true
+      ) {
         const message =
-          result && typeof result === 'object' && 'message' in result && typeof result.message === 'string'
+          result &&
+          typeof result === 'object' &&
+          'message' in result &&
+          typeof result.message === 'string'
             ? result.message
             : 'Failed to delete skill.';
         throw new Error(message);
@@ -383,13 +468,17 @@ export default function SkillsAdminPage() {
       setSuccessMessage('Skill deleted successfully.');
       await loadSkillsData();
     } catch (error: unknown) {
-      setDeleteError(error instanceof Error ? error.message : 'Failed to delete skill.');
+      setDeleteError(
+        error instanceof Error ? error.message : 'Failed to delete skill.',
+      );
     } finally {
       setDeletingSkillLoading(false);
     }
   };
 
-  const handleCreateCategory = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleCreateCategory = async (
+    event: React.FormEvent<HTMLFormElement>,
+  ) => {
     event.preventDefault();
     if (creatingCategory) return;
     const trimmed = newCategoryName.trim();
@@ -411,16 +500,28 @@ export default function SkillsAdminPage() {
         body: JSON.stringify({ name: trimmed }),
       });
       const result: unknown = await response.json();
-      if (!response.ok || !result || typeof result !== 'object' || !('success' in result) || result.success !== true) {
+      if (
+        !response.ok ||
+        !result ||
+        typeof result !== 'object' ||
+        !('success' in result) ||
+        result.success !== true
+      ) {
         const message =
-          result && typeof result === 'object' && 'message' in result && typeof result.message === 'string'
+          result &&
+          typeof result === 'object' &&
+          'message' in result &&
+          typeof result.message === 'string'
             ? result.message
             : 'Failed to create category.';
         throw new Error(message);
       }
 
       const createdData =
-        'data' in result && result.data && typeof result.data === 'object' && 'id' in result.data
+        'data' in result &&
+        result.data &&
+        typeof result.data === 'object' &&
+        'id' in result.data
           ? (result.data as SkillCategoryItem)
           : null;
 
@@ -431,7 +532,9 @@ export default function SkillsAdminPage() {
         setSkillField('categoryId', createdData.id);
       }
     } catch (error: unknown) {
-      setCategoryError(error instanceof Error ? error.message : 'Failed to create category.');
+      setCategoryError(
+        error instanceof Error ? error.message : 'Failed to create category.',
+      );
     } finally {
       setCreatingCategory(false);
     }
@@ -458,9 +561,18 @@ export default function SkillsAdminPage() {
         body: JSON.stringify({ name: trimmed }),
       });
       const result: unknown = await response.json();
-      if (!response.ok || !result || typeof result !== 'object' || !('success' in result) || result.success !== true) {
+      if (
+        !response.ok ||
+        !result ||
+        typeof result !== 'object' ||
+        !('success' in result) ||
+        result.success !== true
+      ) {
         const message =
-          result && typeof result === 'object' && 'message' in result && typeof result.message === 'string'
+          result &&
+          typeof result === 'object' &&
+          'message' in result &&
+          typeof result.message === 'string'
             ? result.message
             : 'Failed to update category.';
         throw new Error(message);
@@ -471,7 +583,9 @@ export default function SkillsAdminPage() {
       setSuccessMessage('Skill category updated successfully.');
       await loadSkillsData();
     } catch (error: unknown) {
-      setCategoryError(error instanceof Error ? error.message : 'Failed to update category.');
+      setCategoryError(
+        error instanceof Error ? error.message : 'Failed to update category.',
+      );
     } finally {
       setSavingCategoryEdit(false);
     }
@@ -486,9 +600,18 @@ export default function SkillsAdminPage() {
         method: 'DELETE',
       });
       const result: unknown = await response.json();
-      if (!response.ok || !result || typeof result !== 'object' || !('success' in result) || result.success !== true) {
+      if (
+        !response.ok ||
+        !result ||
+        typeof result !== 'object' ||
+        !('success' in result) ||
+        result.success !== true
+      ) {
         const message =
-          result && typeof result === 'object' && 'message' in result && typeof result.message === 'string'
+          result &&
+          typeof result === 'object' &&
+          'message' in result &&
+          typeof result.message === 'string'
             ? result.message
             : 'Failed to delete category.';
         throw new Error(message);
@@ -501,7 +624,9 @@ export default function SkillsAdminPage() {
       setSuccessMessage('Skill category deleted successfully.');
       await loadSkillsData();
     } catch (error: unknown) {
-      setCategoryError(error instanceof Error ? error.message : 'Failed to delete category.');
+      setCategoryError(
+        error instanceof Error ? error.message : 'Failed to delete category.',
+      );
     } finally {
       setDeletingCategoryId(null);
     }
@@ -511,10 +636,15 @@ export default function SkillsAdminPage() {
     <main className="mx-auto max-w-7xl space-y-6 p-4 text-slate-100 sm:p-6 lg:p-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-300">Content management</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">Skills Management</h1>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-300">
+            Content management
+          </p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            Skills Management
+          </h1>
           <p className="mt-2 text-sm text-slate-400">
-            Manage technical skills, category groupings, and brand icons displayed on your portfolio.
+            Manage technical skills, category groupings, and brand icons
+            displayed on your portfolio.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -574,7 +704,11 @@ export default function SkillsAdminPage() {
       )}
 
       {!loading && !loadError && categories.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter skills by category">
+        <div
+          className="flex flex-wrap items-center gap-2"
+          role="group"
+          aria-label="Filter skills by category"
+        >
           <button
             type="button"
             onClick={() => setSelectedCategoryFilter('ALL')}
@@ -587,7 +721,9 @@ export default function SkillsAdminPage() {
             All ({skills.length})
           </button>
           {categories.map((category) => {
-            const count = skills.filter((skill) => skill.categoryId === category.id).length;
+            const count = skills.filter(
+              (skill) => skill.categoryId === category.id,
+            ).length;
             const active = selectedCategoryFilter === category.id;
             return (
               <button
@@ -608,7 +744,10 @@ export default function SkillsAdminPage() {
       )}
 
       {loading ? (
-        <div role="status" className="rounded-2xl border border-white/10 bg-[#0F172A] p-8 text-sm text-slate-400">
+        <div
+          role="status"
+          className="rounded-2xl border border-white/10 bg-[#0F172A] p-8 text-sm text-slate-400"
+        >
           Loading skills...
         </div>
       ) : filteredSkills.length === 0 ? (
@@ -617,7 +756,9 @@ export default function SkillsAdminPage() {
             <Layers className="h-5 w-5" aria-hidden="true" />
           </div>
           <h2 className="mt-4 text-lg font-semibold text-white">
-            {skills.length === 0 ? 'No skills yet' : 'No skills in this category'}
+            {skills.length === 0
+              ? 'No skills yet'
+              : 'No skills in this category'}
           </h2>
           <p className="mt-1 text-sm text-slate-400">
             {categories.length === 0
@@ -640,7 +781,11 @@ export default function SkillsAdminPage() {
               <button
                 type="button"
                 onClick={() =>
-                  openCreateSkillModal(selectedCategoryFilter !== 'ALL' ? selectedCategoryFilter : undefined)
+                  openCreateSkillModal(
+                    selectedCategoryFilter !== 'ALL'
+                      ? selectedCategoryFilter
+                      : undefined,
+                  )
                 }
                 className="inline-flex items-center gap-2 rounded-lg border border-violet-300/20 bg-violet-300/10 px-4 py-2 text-sm font-semibold text-violet-100 transition hover:bg-violet-300/15"
               >
@@ -661,10 +806,16 @@ export default function SkillsAdminPage() {
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#111C30]">
-                      <SkillIcon iconName={skill.iconName} skillName={skill.name} size={24} />
+                      <SkillIcon
+                        iconName={skill.iconName}
+                        skillName={skill.name}
+                        size={24}
+                      />
                     </div>
                     <div className="min-w-0">
-                      <h2 className="truncate text-base font-semibold text-white">{skill.name}</h2>
+                      <h2 className="truncate text-base font-semibold text-white">
+                        {skill.name}
+                      </h2>
                       <div className="mt-1 flex flex-wrap items-center gap-2">
                         <span className="inline-flex items-center rounded-full border border-violet-400/25 bg-violet-400/10 px-2.5 py-0.5 text-xs font-medium text-violet-200">
                           {skill.category?.name || 'Uncategorized'}
@@ -723,13 +874,22 @@ export default function SkillsAdminPage() {
                 </thead>
                 <tbody className="divide-y divide-white/10">
                   {filteredSkills.map((skill) => (
-                    <tr key={skill.id} className="transition hover:bg-white/[0.025]">
+                    <tr
+                      key={skill.id}
+                      className="transition hover:bg-white/[0.025]"
+                    >
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
                           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#111C30]">
-                            <SkillIcon iconName={skill.iconName} skillName={skill.name} size={22} />
+                            <SkillIcon
+                              iconName={skill.iconName}
+                              skillName={skill.name}
+                              size={22}
+                            />
                           </div>
-                          <span className="text-sm font-semibold text-white">{skill.name}</span>
+                          <span className="text-sm font-semibold text-white">
+                            {skill.name}
+                          </span>
                         </div>
                       </td>
                       <td className="px-5 py-4">
@@ -788,8 +948,13 @@ export default function SkillsAdminPage() {
           >
             <header className="sticky top-0 z-10 flex shrink-0 items-start justify-between gap-4 border-b border-white/10 bg-[#0F172A] px-5 py-5 sm:px-7">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-300">Skills workspace</p>
-                <h2 id="skill-modal-title" className="mt-1 text-xl font-semibold text-white">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-300">
+                  Skills workspace
+                </p>
+                <h2
+                  id="skill-modal-title"
+                  className="mt-1 text-xl font-semibold text-white"
+                >
                   {editingSkill ? 'Edit Skill' : 'Add New Skill'}
                 </h2>
                 <p className="mt-1 text-sm text-slate-400">
@@ -809,24 +974,38 @@ export default function SkillsAdminPage() {
               </button>
             </header>
 
-            <form noValidate onSubmit={handleSaveSkill} className="flex min-h-0 flex-1 flex-col">
+            <form
+              noValidate
+              onSubmit={handleSaveSkill}
+              className="flex min-h-0 flex-1 flex-col"
+            >
               <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-5 py-5 sm:px-7">
                 {formError && (
-                  <div role="alert" className="rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+                  <div
+                    role="alert"
+                    className="rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+                  >
                     {formError}
                   </div>
                 )}
 
                 <section className="space-y-4">
                   <div className="border-b border-white/10 pb-3">
-                    <h3 className={sectionTitleClassName}>01 / Skill Details</h3>
-                    <p className="mt-1 text-sm text-slate-400">Assign a category and display name.</p>
+                    <h3 className={sectionTitleClassName}>
+                      01 / Skill Details
+                    </h3>
+                    <p className="mt-1 text-sm text-slate-400">
+                      Assign a category and display name.
+                    </p>
                   </div>
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                       <div className="flex items-center justify-between gap-2">
-                        <label htmlFor="skill-category" className={labelClassName}>
+                        <label
+                          htmlFor="skill-category"
+                          className={labelClassName}
+                        >
                           Category <span className="text-violet-300">*</span>
                         </label>
                         <button
@@ -848,16 +1027,26 @@ export default function SkillsAdminPage() {
                         required
                         disabled={savingSkill}
                         aria-invalid={Boolean(fieldErrors.categoryId)}
-                        aria-describedby={fieldErrors.categoryId ? 'categoryId-error' : undefined}
+                        aria-describedby={
+                          fieldErrors.categoryId
+                            ? 'categoryId-error'
+                            : undefined
+                        }
                         value={formValues.categoryId}
-                        onChange={(event) => setSkillField('categoryId', event.target.value)}
+                        onChange={(event) =>
+                          setSkillField('categoryId', event.target.value)
+                        }
                         className={fieldClassName}
                       >
                         <option value="" className="bg-slate-900">
                           Select category
                         </option>
                         {categories.map((category) => (
-                          <option key={category.id} value={category.id} className="bg-slate-900">
+                          <option
+                            key={category.id}
+                            value={category.id}
+                            className="bg-slate-900"
+                          >
                             {category.name}
                           </option>
                         ))}
@@ -885,9 +1074,13 @@ export default function SkillsAdminPage() {
                         maxLength={100}
                         disabled={savingSkill}
                         aria-invalid={Boolean(fieldErrors.name)}
-                        aria-describedby={fieldErrors.name ? 'name-error' : undefined}
+                        aria-describedby={
+                          fieldErrors.name ? 'name-error' : undefined
+                        }
                         value={formValues.name}
-                        onChange={(event) => setSkillField('name', event.target.value)}
+                        onChange={(event) =>
+                          setSkillField('name', event.target.value)
+                        }
                         placeholder="e.g. TypeScript"
                         className={fieldClassName}
                       />
@@ -898,9 +1091,12 @@ export default function SkillsAdminPage() {
 
                 <section className="space-y-4">
                   <div className="border-b border-white/10 pb-3">
-                    <h3 className={sectionTitleClassName}>02 / Icon Representation</h3>
+                    <h3 className={sectionTitleClassName}>
+                      02 / Icon Representation
+                    </h3>
                     <p className="mt-1 text-sm text-slate-400">
-                      Choose a built-in brand icon or enter a Simple Icons key / `/icons/...` path.
+                      Choose a built-in brand icon or enter a Simple Icons key /
+                      `/icons/...` path.
                     </p>
                   </div>
 
@@ -913,8 +1109,12 @@ export default function SkillsAdminPage() {
                       />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <label htmlFor="skill-icon-name" className={labelClassName}>
-                        Icon Identifier <span className="text-violet-300">*</span>
+                      <label
+                        htmlFor="skill-icon-name"
+                        className={labelClassName}
+                      >
+                        Icon Identifier{' '}
+                        <span className="text-violet-300">*</span>
                       </label>
                       <input
                         ref={(element) => {
@@ -927,9 +1127,13 @@ export default function SkillsAdminPage() {
                         maxLength={100}
                         disabled={savingSkill}
                         aria-invalid={Boolean(fieldErrors.iconName)}
-                        aria-describedby={fieldErrors.iconName ? 'iconName-error' : undefined}
+                        aria-describedby={
+                          fieldErrors.iconName ? 'iconName-error' : undefined
+                        }
                         value={formValues.iconName}
-                        onChange={(event) => setSkillField('iconName', event.target.value)}
+                        onChange={(event) =>
+                          setSkillField('iconName', event.target.value)
+                        }
                         placeholder="e.g. typescript, nextdotjs, react"
                         className={fieldClassName}
                       />
@@ -942,6 +1146,17 @@ export default function SkillsAdminPage() {
                       <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">
                         Quick icon picker
                       </span>
+                      <select
+                        aria-label="Icon category"
+                        value={iconCategory}
+                        onChange={(e) => setIconCategory(e.target.value)}
+                        className="min-w-0 rounded-lg bg-[#0F172A] p-2 text-xs text-slate-100"
+                      >
+                        <option value="">All categories</option>
+                        {Object.keys(iconCategories).map((c) => (
+                          <option key={c}>{c}</option>
+                        ))}
+                      </select>
                       <div className="relative w-full sm:w-56">
                         <Search
                           className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500"
@@ -961,11 +1176,12 @@ export default function SkillsAdminPage() {
                     <div className="mt-3 grid max-h-48 grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3 lg:grid-cols-4">
                       {filteredIconOptions.map((option) => {
                         const isSelected =
-                          formValues.iconName.trim().toLowerCase() === option.key ||
-                          formValues.iconName.trim().toLowerCase() === `si${option.key}`;
+                          resolveOption(formValues.iconName)?.key ===
+                          option.key;
                         return (
                           <button
                             key={option.key}
+                            aria-pressed={isSelected}
                             type="button"
                             disabled={savingSkill}
                             onClick={() => {
@@ -974,20 +1190,30 @@ export default function SkillsAdminPage() {
                                 setSkillField('name', option.label);
                               }
                             }}
-                            className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs transition ${
+                            className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs transition focus-visible:ring-2 focus-visible:ring-violet-300 ${
                               isSelected
                                 ? 'border-violet-400/60 bg-violet-400/15 text-violet-100'
                                 : 'border-white/10 bg-[#0F172A] text-slate-300 hover:border-white/20 hover:bg-white/5'
                             }`}
                           >
-                            <SkillIcon iconName={option.key} skillName={option.label} size={16} />
-                            <span className="truncate">{option.label}</span>
+                            <SkillIcon
+                              iconName={option.key}
+                              skillName={option.label}
+                              size={16}
+                            />
+                            <span className="break-words min-w-0">
+                              {option.label}
+                              {option.concept && (
+                                <small className="block">Concept</small>
+                              )}
+                            </span>
                           </button>
                         );
                       })}
                       {filteredIconOptions.length === 0 && (
                         <p className="col-span-full py-4 text-center text-xs text-slate-500">
-                          No built-in icons match “{iconQuery}”. You can still type a custom identifier above.
+                          No built-in icons match “{iconQuery}”. You can still
+                          type a custom identifier above.
                         </p>
                       )}
                     </div>
@@ -1009,7 +1235,11 @@ export default function SkillsAdminPage() {
                   disabled={savingSkill}
                   className="rounded-lg bg-violet-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-950/30 transition hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {savingSkill ? 'Saving...' : editingSkill ? 'Save Changes' : 'Create Skill'}
+                  {savingSkill
+                    ? 'Saving...'
+                    : editingSkill
+                      ? 'Save Changes'
+                      : 'Create Skill'}
                 </button>
               </footer>
             </form>
@@ -1034,8 +1264,13 @@ export default function SkillsAdminPage() {
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-red-300">Confirm deletion</p>
-                <h2 id="delete-skill-title" className="mt-1 text-lg font-semibold text-white">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-red-300">
+                  Confirm deletion
+                </p>
+                <h2
+                  id="delete-skill-title"
+                  className="mt-1 text-lg font-semibold text-white"
+                >
                   Delete Skill?
                 </h2>
               </div>
@@ -1050,20 +1285,31 @@ export default function SkillsAdminPage() {
               </button>
             </div>
 
-            <p id="delete-skill-description" className="mt-3 text-sm leading-relaxed text-slate-300">
+            <p
+              id="delete-skill-description"
+              className="mt-3 text-sm leading-relaxed text-slate-300"
+            >
               Are you sure you want to delete{' '}
-              <span className="font-semibold text-white">{deletingSkill.name}</span>
+              <span className="font-semibold text-white">
+                {deletingSkill.name}
+              </span>
               {deletingSkill.category?.name ? (
                 <>
                   {' '}
-                  from <span className="font-semibold text-violet-200">{deletingSkill.category.name}</span>
+                  from{' '}
+                  <span className="font-semibold text-violet-200">
+                    {deletingSkill.category.name}
+                  </span>
                 </>
               ) : null}
               ? It will be removed from your public homepage Skills section.
             </p>
 
             {deleteError && (
-              <div role="alert" className="mt-4 rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+              <div
+                role="alert"
+                className="mt-4 rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+              >
                 {deleteError}
               </div>
             )}
@@ -1107,8 +1353,13 @@ export default function SkillsAdminPage() {
           >
             <header className="flex shrink-0 items-start justify-between gap-4 border-b border-white/10 px-5 py-5 sm:px-6">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-300">Skill categories</p>
-                <h2 id="category-modal-title" className="mt-1 text-xl font-semibold text-white">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-300">
+                  Skill categories
+                </p>
+                <h2
+                  id="category-modal-title"
+                  className="mt-1 text-xl font-semibold text-white"
+                >
                   Manage Categories
                 </h2>
                 <p className="mt-1 text-sm text-slate-400">
@@ -1118,7 +1369,11 @@ export default function SkillsAdminPage() {
               <button
                 type="button"
                 onClick={closeCategoryModal}
-                disabled={creatingCategory || savingCategoryEdit || Boolean(deletingCategoryId)}
+                disabled={
+                  creatingCategory ||
+                  savingCategoryEdit ||
+                  Boolean(deletingCategoryId)
+                }
                 aria-label="Close category manager"
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-slate-300 transition hover:bg-white/10 disabled:opacity-50"
               >
@@ -1127,7 +1382,11 @@ export default function SkillsAdminPage() {
             </header>
 
             <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
-              <form noValidate onSubmit={handleCreateCategory} className="space-y-3">
+              <form
+                noValidate
+                onSubmit={handleCreateCategory}
+                className="space-y-3"
+              >
                 <label htmlFor="new-skill-category" className={labelClassName}>
                   Add New Category
                 </label>
@@ -1158,7 +1417,10 @@ export default function SkillsAdminPage() {
               </form>
 
               {categoryError && (
-                <div role="alert" className="rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+                <div
+                  role="alert"
+                  className="rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+                >
                   {categoryError}
                 </div>
               )}
@@ -1174,9 +1436,12 @@ export default function SkillsAdminPage() {
                 ) : (
                   <ul className="divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-[#111C30]/60">
                     {categories.map((category) => {
-                      const assignedCount = skills.filter((s) => s.categoryId === category.id).length;
+                      const assignedCount = skills.filter(
+                        (s) => s.categoryId === category.id,
+                      ).length;
                       const isEditing = editingCategoryId === category.id;
-                      const isConfirmingDelete = confirmDeleteCategoryId === category.id;
+                      const isConfirmingDelete =
+                        confirmDeleteCategoryId === category.id;
 
                       return (
                         <li key={category.id} className="p-3.5">
@@ -1185,7 +1450,9 @@ export default function SkillsAdminPage() {
                               <input
                                 type="text"
                                 value={editingCategoryName}
-                                onChange={(event) => setEditingCategoryName(event.target.value)}
+                                onChange={(event) =>
+                                  setEditingCategoryName(event.target.value)
+                                }
                                 disabled={savingCategoryEdit}
                                 aria-label="Edit category name"
                                 className="flex-1 rounded-lg border border-white/10 bg-[#0F172A] px-3 py-2 text-sm text-slate-100 outline-none focus:border-violet-400"
@@ -1193,7 +1460,9 @@ export default function SkillsAdminPage() {
                               <div className="flex gap-2">
                                 <button
                                   type="button"
-                                  onClick={() => void handleSaveCategoryEdit(category.id)}
+                                  onClick={() =>
+                                    void handleSaveCategoryEdit(category.id)
+                                  }
                                   disabled={savingCategoryEdit}
                                   className="rounded-lg bg-violet-500 px-3 py-2 text-xs font-semibold text-white hover:bg-violet-400 disabled:opacity-60"
                                 >
@@ -1216,9 +1485,12 @@ export default function SkillsAdminPage() {
                           ) : (
                             <div className="flex flex-wrap items-center justify-between gap-3">
                               <div>
-                                <p className="text-sm font-medium text-white">{category.name}</p>
+                                <p className="text-sm font-medium text-white">
+                                  {category.name}
+                                </p>
                                 <p className="text-xs text-slate-400">
-                                  {assignedCount} {assignedCount === 1 ? 'skill' : 'skills'}
+                                  {assignedCount}{' '}
+                                  {assignedCount === 1 ? 'skill' : 'skills'}
                                 </p>
                               </div>
 
@@ -1226,16 +1498,26 @@ export default function SkillsAdminPage() {
                                 <div className="flex items-center gap-2">
                                   <button
                                     type="button"
-                                    onClick={() => void handleDeleteCategory(category.id)}
-                                    disabled={deletingCategoryId === category.id}
+                                    onClick={() =>
+                                      void handleDeleteCategory(category.id)
+                                    }
+                                    disabled={
+                                      deletingCategoryId === category.id
+                                    }
                                     className="rounded-lg bg-red-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-400 disabled:opacity-60"
                                   >
-                                    {deletingCategoryId === category.id ? 'Deleting...' : 'Confirm'}
+                                    {deletingCategoryId === category.id
+                                      ? 'Deleting...'
+                                      : 'Confirm'}
                                   </button>
                                   <button
                                     type="button"
-                                    onClick={() => setConfirmDeleteCategoryId(null)}
-                                    disabled={deletingCategoryId === category.id}
+                                    onClick={() =>
+                                      setConfirmDeleteCategoryId(null)
+                                    }
+                                    disabled={
+                                      deletingCategoryId === category.id
+                                    }
                                     className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-white/10"
                                   >
                                     Cancel
