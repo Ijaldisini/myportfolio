@@ -1,6 +1,7 @@
 import { Recess } from '@/components/glass/Recess';
 import { GlassAction } from '@/components/glass/PublicGlass';
 import { notFound } from 'next/navigation';
+import { siteOpenGraph } from '../../../openGraph';
 import Link from 'next/link';
 import { Metadata } from 'next';
 import { connection } from 'next/server';
@@ -24,17 +25,22 @@ export async function generateMetadata({ params }: ProjectDetailPageProps): Prom
 
   if (!project) {
     return {
-      title: 'Project Not Found | Portfolio',
+      title: 'Project Not Found',
+      robots: { index: false },
       description: 'The requested project could not be found.',
     };
   }
 
   const desc = project.shortDescription || 'Project details and case study.';
 
+  const path = `/projects/${encodeURIComponent(project.slug)}`;
   return {
-    title: `${project.title} | Project Details`,
+    title: project.title,
     description: desc,
+    alternates: { canonical: path },
     openGraph: {
+      siteName: siteOpenGraph.siteName,
+      url: path,
       title: project.title,
       description: desc,
       images: project.thumbnailUrl ? [project.thumbnailUrl] : [],

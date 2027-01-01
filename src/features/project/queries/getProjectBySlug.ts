@@ -36,8 +36,7 @@ export async function getProjectBySlug(slug: string) {
       })),
     };
   } catch (error) {
-    console.error(`Failed to fetch project with slug ${slug}:`, error);
-    return null;
+    throw error;
   }
 }
 

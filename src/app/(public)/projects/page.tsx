@@ -3,12 +3,17 @@ import { ProjectGallery } from '@/features/project/components/ProjectGallery';
 import { FloatingNavbar } from '@/components/navigation/FloatingNavbar';
 import { Metadata } from 'next';
 import { connection } from 'next/server';
+import { siteOpenGraph } from '../../openGraph';
 
 export const dynamic = 'force-dynamic';
 
+const description = 'Explore a comprehensive collection of production-ready applications, architectural showcases, and innovative software solutions.';
+
 export const metadata: Metadata = {
-  title: 'Project Gallery | MyPortfolio',
-  description: 'Explore a comprehensive collection of production-ready applications, architectural showcases, and innovative software solutions.',
+  title: 'Project Gallery',
+  alternates: { canonical: '/projects' },
+  openGraph: { ...siteOpenGraph, title: 'Project Gallery', description, url: '/projects' },
+  description,
 };
 
 export default async function ProjectsPage() {

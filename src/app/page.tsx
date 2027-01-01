@@ -13,6 +13,12 @@ import { ContactSection } from '@/features/contact/components/ContactSection';
 import { Footer } from '@/features/footer/components/Footer';
 import { getHero } from '@/services/hero.service';
 import { getContact } from '@/features/contact/queries/getContact';
+import { siteOpenGraph } from './openGraph';
+
+export const metadata = {
+  alternates: { canonical: '/' },
+  openGraph: { ...siteOpenGraph, url: '/' },
+};
 
 export default async function HomePage() {
   let heroData = null;
