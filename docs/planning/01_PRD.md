@@ -1958,4 +1958,30 @@ Auth identity and managed-service recovery, hosted Storage restoration and an en
 
 All hosted gates remain: packaging, canonical HTTPS and ingress, Preview isolation, runtime TLS and pooling, authentication and session lifecycle, non-admin denial, uploads, contact delivery and shared rate limiting. The next owner decision is domain acquisition, followed by PR.4 Provider and Environment Configuration. Neither deployment nor public launch is authorized.
 
+# 31. PR.6A — Hosted public and SEO verification
+
+**CONDITIONALLY COMPLETE — not final production launch approval.** This status supersedes the public verification portion of the §30 readiness snapshot only.
+
+## 31.1 Production and public checks
+
+The owner confirmed `https://rdtyazall.bandit.my.id` as the production origin. `rdtyazall.vercel.app` permanently redirects there (HTTP 308), and HTTP redirects to HTTPS. The detached apex `bandit.my.id` is reserved for future projects. Resend continues to use `mail.bandit.my.id`.
+
+- Initial checks on the former origin returned HTTP 200 for the homepage, project gallery and project detail. `/about`, `/certificates` and `/contact` redirected to their homepage sections. The final origin returned 200 for all three main pages. Owner browser QA on the final hostname passed 6/6.
+- All eight sampled public APIs returned 200 JSON: settings, hero, about, projects, certificates, skills, experience and CV. Both CV records exposed only `id`, `fileName`, `fileUrl` and `fileSize`. Both PDF downloads, a project image and a certificate image returned 200 on HEAD.
+- Initial homepage headers included HSTS (`max-age=63072000`), CSP Report-Only, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, Referrer-Policy and Permissions-Policy. HTML used private/no-store caching; sampled APIs required revalidation. These checks do not establish authenticated access controls or runtime TLS.
+
+## 31.2 SEO and verification evidence
+
+`4ac072e` corrected titles, added page-specific canonicals and preserved Open Graph previews. Database lookup failures propagate rather than becoming missing records. Hosted HTML showed one canonical and matching `og:url` per valid page: `/` (origin without trailing slash accepted), `/projects` and `/projects/portfolio-cms`. Titles were `MyPortfolio`, `Project Gallery | MyPortfolio` and `Portfolio CMS | MyPortfolio`. Browser and Twitterbot requests agreed on descriptions, site name and indexing directives.
+
+Before the asset correction, full regression passed 205/205. The guarded isolated Webpack build generated 37/37 static pages. Loopback rendering used mocked Prisma records, not live services. After `a7e6b6f` added the dedicated preview, focused SEO tests passed 7/7, TypeScript and scoped lint passed, and whitespace checks passed.
+
+On **2027-01-01 at 11:17 UTC**, hosted GET `/og/portfolio.png` returned HTTP 200, `image/png`, a valid PNG signature, 1200 × 630 pixels and 105698 bytes. Homepage and gallery Open Graph and Twitter images matched this URL and declared dimensions. The detail retained its project-specific Open Graph thumbnail, previously verified as 200 `image/png`. No obsolete `/images/hero.png` social references remained.
+
+## 31.3 Remaining launch gates
+
+Missing projects still return streamed HTTP 200, temporarily accepted. Hosted responses contained the not-found payload and `noindex` without a canonical or conflicting robots or Googlebot directives. The missing `/images/hero.png` fallback in `HeroSection` remains a separate latent issue. Third-party social cache refresh remains unverified.
+
+Outstanding gates remain: hosted dependency packaging and §29 risk review, Preview isolation, runtime TLS, pooling and least privilege, authentication and session lifecycle, non-admin denial, Storage and uploads, contact delivery and shared rate limiting, and §30 recovery requirements. No additional risk acceptance or launch approval follows from PR.6A.
+
 # End of Document
