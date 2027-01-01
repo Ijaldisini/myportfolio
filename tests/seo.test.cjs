@@ -35,6 +35,16 @@ test('home and gallery use distinct canonical URLs and one brand', () => {
   check(home, '/', 'MyPortfolio');
   check(listing, '/projects', 'Project Gallery | MyPortfolio');
 });
+test('shared social previews reference a local PNG matching the declared dimensions', async () => {
+  const [image] = root.openGraph.images;
+  assert.equal(root.twitter.images[0], image.url);
+  assert.match(image.url, /^\/og\/[\w-]+\.png$/);
+  assert.ok(image.alt);
+  const file = require('node:path').join(__dirname, '../public', image.url);
+  const { format, width, height } = await require('sharp')(file).metadata();
+  assert.equal(format, 'png');
+  assert.deepEqual([width, height], [image.width, image.height]);
+});
 test('home and gallery retain social preview fields', () => {
   assert.deepEqual(home.openGraph, { ...root.openGraph, url: '/' });
   assert.deepEqual(listing.openGraph, {

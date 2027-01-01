@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'MyPortfolio',
     description: 'Personal portfolio website for Raditya Fahrizal.',
-    images: ['/images/hero.png'],
+    images: [siteOpenGraph.images[0].url],
   },
 };
 

@@ -4,7 +4,7 @@ export const siteOpenGraph = {
   siteName: 'MyPortfolio',
   images: [
     {
-      url: '/images/hero.png',
+      url: '/og/portfolio.png',
       width: 1200,
       height: 630,
       alt: 'MyPortfolio cover image',
