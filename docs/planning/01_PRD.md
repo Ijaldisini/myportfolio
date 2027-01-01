@@ -1984,4 +1984,34 @@ Missing projects still return streamed HTTP 200, temporarily accepted. Hosted re
 
 Outstanding gates remain: hosted dependency packaging and §29 risk review, Preview isolation, runtime TLS, pooling and least privilege, authentication and session lifecycle, non-admin denial, Storage and uploads, contact delivery and shared rate limiting, and §30 recovery requirements. No additional risk acceptance or launch approval follows from PR.6A.
 
+# 32. PR.6B - Hosted authentication and authorization verification
+
+**Status: CONDITIONALLY COMPLETE.** Production origin: `https://rdtyazall.bandit.my.id`. PR.6B.1 is **COMPLETE**: local authentication architecture and the controlled verification plan were reviewed.
+
+## Hosted anonymous and administrator authentication
+
+- **PR.6B.2 — CONDITIONALLY COMPLETE.** Anonymous dashboard and About CMS requests returned 307 to `/myadmin/login` with `private, no-store`. The exact About redirect body remains unconfirmed. Login returned 200 with a generic form. Public revalidation of that page was not evidence of sensitive caching. `GET /api/dashboard` returned generic 401. No unexpected session cookies or sensitive markers were detected. Owner browser QA passed 5/5.
+- **PR.6B.3 — CONDITIONALLY COMPLETE.** The owner confirmed the intended Ready production deployment; the exact revision was not recorded. Invalid login passed 5/5 checks. Administrator login returned 200 with a minimal response. Session cookies used Secure, mixed HttpOnly, SameSite Lax, path `/`, production-host scope and valid persistent expiry.
+- Authenticated login, dashboard document and API used `private, no-store`. The API returned 200, Age 0 and Vercel MISS. Initial document status and cache indicator transcription errors were resolved by the owner's refresh checklist. Session persistence and independent anonymous isolation passed 8/8 checks. At 2027-01-01 14:52:49 UTC, an independent anonymous dashboard API request returned generic 401, Age 0 and Vercel MISS. One cross-client check does not establish isolation across all cache locations.
+
+## CSRF and logout verification
+
+- **PR.6B.5 — CONDITIONALLY COMPLETE.** Six credential-free malformed JSON requests to `POST /api/auth/login` passed on 2027-01-01 between 14:56:53 and 14:56:57 UTC. Trusted Origin and trusted Referer fallback each returned 400. Untrusted Origin, conflicting Origin and Referer, both headers absent, and literal `Origin: null` each returned 403. All responses used `private, no-store`, with no unexpected session cookies, redirects or sensitive disclosures. No Supabase authentication was attempted.
+- **PR.6B.6 — CONDITIONALLY COMPLETE.** Installed Supabase SDK source confirmed the default global sign-out scope. The owner explicitly approved its account-wide impact, signed in privately and accessed the dashboard. `POST /api/auth/logout` returned 200 at 2027-01-01 15:04:03 UTC with `private, no-cache, no-store, must-revalidate, max-age=0`. The owner confirmed a minimal success response, navigation to login, protected CMS denial and generic dashboard API 401, then closed the isolated browser.
+- The server instructed the browser to expire a session cookie with `Max-Age=0`. Actual browser removal was not independently inspected. Neither logout success nor the subsequent 401 independently proves server-side revocation.
+
+## Deferred and unverified checks
+
+- **PR.6B.4 — BLOCKED / DEFERRED.** Source-level membership enforcement was reviewed and mocked non-admin authorization tests previously passed. No supported same-origin non-admin sign-in path was identified. The owner deferred additional test infrastructure. No disposable identity or temporary administrator membership was created. Hosted authenticated non-admin 403, non-admin mutation denial and live membership-removal enforcement remain **UNVERIFIED**. Anonymous 401 does not establish authenticated 403.
+- **UNVERIFIED:** Browser cross-site behavior and authenticated mutation CSRF protection. The six login cases tested server-side origin enforcement only.
+- **UNVERIFIED:** Actual token refresh and rotation, browser session-cookie removal, independent server-side revocation and hosted logout failure. Session persistence does not prove rotation. Prior mocked logout failure coverage remains in place.
+
+## Sanitized security-handling incident
+
+An administrator session credential was inadvertently included in shared request-header evidence during manual logout verification. Global logout had returned success. The owner was advised not to reuse or share the exposed credential and to wait for the existing access token to expire before further authenticated testing. Actual expiry, independent revocation and absence of misuse were not verified.
+
+## Conditional closeout and remaining launch gates
+
+PR.6B records bounded evidence only. Deferred checks are not passes or final launch risk acceptance. Previous risk decisions remain unchanged. PR.6C, PR.6D, PR.6E, PR.6F and PR.7 remain open. No launch approval follows from this closeout.
+
 # End of Document
