@@ -99,17 +99,17 @@ export function CertificateCard({ certificate }: CertificateCardProps) {
         {/* Content Container */}
         <div className="flex flex-col flex-grow p-6 sm:p-7 justify-between">
           {/* Certificate Title */}
-          <h3 className="text-xl sm:text-2xl font-bold text-[#F8FAFC] tracking-tight group-hover:text-[#DCCEFF] transition-colors line-clamp-2 mb-4">
+          <h3 className="text-[#F8FAFC] tracking-tight group-hover:text-[#DCCEFF] transition-colors mb-4">
             {certificate.title}
           </h3>
 
           {/* Bottom Row: Issuer (Left), Issue Date (Right) */}
           <div className="flex items-center justify-between gap-4 text-xs sm:text-sm pt-2 border-t border-[rgba(220,206,255,0.1)]">
-            <span className="font-medium text-[#B8C3D3] truncate max-w-[60%]">
+            <span className="text-[#B8C3D3] wrap-anywhere">
               {certificate.issuer}
             </span>
             {formattedDate && (
-              <span className="font-semibold text-[#DCCEFF] whitespace-nowrap">
+              <span className="text-[#DCCEFF]">
                 {formattedDate}
               </span>
             )}
@@ -120,7 +120,7 @@ export function CertificateCard({ certificate }: CertificateCardProps) {
       {/* Image Preview Modal / Lightbox */}
       {isPreviewOpen && imageUrl && (
         <div 
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 sm:p-6 animate-fadeIn"
+          className="certificate-preview fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 sm:p-6 animate-fadeIn"
           onClick={() => setIsPreviewOpen(false)}
         >
           <div 
@@ -130,7 +130,7 @@ export function CertificateCard({ certificate }: CertificateCardProps) {
             {/* Modal Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-[rgba(220,206,255,0.1)] bg-[rgba(15,23,42,0.9)]">
               <div>
-                <h4 className="text-lg font-bold text-[#F8FAFC] line-clamp-1">{certificate.title}</h4>
+                <h4 className="text-[#F8FAFC]">{certificate.title}</h4>
                 <p className="text-xs text-[#B8C3D3]">{certificate.issuer} {formattedDate ? `• ${formattedDate}` : ''}</p>
               </div>
               <button

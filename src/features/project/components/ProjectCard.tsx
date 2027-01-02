@@ -61,12 +61,12 @@ export function ProjectCard({ project }: ProjectCardProps) {
       {/* Content Container */}
       <div className="flex flex-col flex-grow p-6 sm:p-7">
         {/* Project Title */}
-        <h3 className="text-xl sm:text-2xl font-bold text-[#F8FAFC] tracking-tight group-hover:text-[#DCCEFF] transition-colors line-clamp-1 mb-2.5">
+        <h3 className="text-[#F8FAFC] tracking-tight group-hover:text-[#DCCEFF] transition-colors mb-2.5">
           {project.title}
         </h3>
 
         {/* Short Description */}
-        <p className="text-[#B8C3D3] text-sm sm:text-base leading-relaxed line-clamp-2 mb-6 flex-grow">
+        <p className="text-[#B8C3D3] whitespace-pre-line mb-6 flex-grow">
           {project.shortDescription}
         </p>
 
@@ -78,7 +78,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
           {/* View Details Link */}
           <Link
             href={`/projects/${project.slug}`}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#DCCEFF] hover:text-white transition-colors group/link"
+            className="inline-flex items-center gap-1.5 text-[#DCCEFF] hover:text-white transition-colors group/link"
           >
             <span>View Details</span>
             <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />

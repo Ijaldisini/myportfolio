@@ -16,6 +16,7 @@ import { getContact } from '@/features/contact/queries/getContact';
 import { siteOpenGraph } from './openGraph';
 
 export const metadata = {
+  description: siteOpenGraph.description,
   alternates: { canonical: '/' },
   openGraph: { ...siteOpenGraph, url: '/' },
 };

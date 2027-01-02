@@ -2,15 +2,15 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { siteOpenGraph } from './openGraph';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://myportfolio.example.com';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://rdtyazall.bandit.my.id';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'MyPortfolio',
-    template: '%s | MyPortfolio',
+    default: siteOpenGraph.title,
+    template: `%s | ${siteOpenGraph.title}`,
   },
-  description: 'Personal portfolio website for Raditya Fahrizal.',
+  description: siteOpenGraph.description,
   keywords: ['portfolio', 'raditya', 'fahrizal'],
   authors: [{ name: 'Raditya Fahrizal' }],
   openGraph: {
@@ -19,8 +19,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'MyPortfolio',
-    description: 'Personal portfolio website for Raditya Fahrizal.',
+    title: siteOpenGraph.title,
+    description: siteOpenGraph.description,
     images: [siteOpenGraph.images[0].url],
   },
 };

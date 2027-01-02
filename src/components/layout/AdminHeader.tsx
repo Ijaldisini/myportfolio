@@ -24,7 +24,7 @@ export function AdminHeader({ onOpenMobileMenu }: AdminHeaderProps) {
             <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
         )}
-        <span className="hidden font-semibold sm:block">MyPortfolio CMS</span>
+        <span className="hidden font-semibold sm:block">Raditya Fahrizal - Portfolio&apos;s</span>
       </div>
 
       <div className="flex items-center gap-3 text-xs sm:text-sm">

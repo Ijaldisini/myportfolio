@@ -108,18 +108,18 @@ export function HeroSection({ initialData }: HeroSectionProps) {
         >
           {/* Title & Subtitle */}
           <div data-hero="title" className="space-y-2">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight">
+            <h1 className="tracking-tight">
               {data.title}
             </h1>
             {data.subtitle && (
-              <p className="text-xl sm:text-2xl font-medium text-primary/90">
+              <p className="text-primary/90">
                 {data.subtitle}
               </p>
             )}
           </div>
 
           {/* Description */}
-          <p data-hero="bio" className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+          <p data-hero="bio" className="text-muted-foreground mx-auto lg:mx-0">
             {data.description}
           </p>
 
@@ -260,14 +260,14 @@ export function HeroSection({ initialData }: HeroSectionProps) {
                     {cvs.map((cv) => (
                       <li
                         key={cv.id}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-white/5 bg-[#111C30]/70 p-3"
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/5 bg-[#111C30]/70 p-3"
                       >
                         <div className="flex min-w-0 items-center gap-2.5">
                           <FileText className="h-4 w-4 shrink-0 text-violet-300" aria-hidden="true" />
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-medium text-white">{cv.fileName}</p>
+                            <p className="text-white wrap-anywhere">{cv.fileName}</p>
                             {formatBytes(cv.fileSize) && (
-                              <p className="text-xs text-slate-400">{formatBytes(cv.fileSize)}</p>
+                              <p className="cv-size text-slate-400">{formatBytes(cv.fileSize)}</p>
                             )}
                           </div>
                         </div>

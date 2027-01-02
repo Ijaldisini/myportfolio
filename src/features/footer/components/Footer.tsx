@@ -68,24 +68,24 @@ export async function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="w-full bg-[#091A2F] border-t border-[rgba(203,213,225,0.08)] pt-16 pb-16 text-[#94A3B8] font-sans">
+    <footer className="w-full bg-[#091A2F] border-t border-[rgba(203,213,225,0.08)] py-6 lg:py-10 text-[#94A3B8] font-sans">
       <div className="max-w-7xl mx-auto px-6 lg:px-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 pb-16">
+        <div className="grid grid-cols-2 lg:grid-cols-12 gap-5 lg:gap-8 pb-5">
           {/* Column 1 — Brand & Bio (span 4.5 -> lg:col-span-5) */}
-          <div className="lg:col-span-5 space-y-5">
+          <div className="col-span-2 lg:col-span-5 space-y-2">
             <Link
               href="/#home"
-              className="inline-block text-4xl font-extrabold tracking-tight text-white hover:text-[#DCCEFF] transition-colors font-sans"
+              className="inline-block footer-brand tracking-tight text-white hover:text-[#DCCEFF] transition-colors font-sans"
             >
               {settings.brandName}
             </Link>
             {settings.tagline && (
-              <p className="text-lg text-[#94A3B8] leading-relaxed max-w-md font-sans">
+              <p className="text-[#94A3B8] max-w-md font-sans">
                 {settings.tagline}
               </p>
             )}
             {settings.description && (
-              <p className="text-lg text-[#94A3B8] leading-relaxed max-w-md font-sans">
+              <p className="text-[#94A3B8] max-w-md font-sans">
                 {settings.description}
               </p>
             )}
@@ -93,26 +93,26 @@ export async function Footer() {
               {settings.email && (
                 <a
                   href={`mailto:${settings.email}`}
-                  className="inline-flex items-center gap-3 text-lg text-[#E2E8F0] hover:text-[#DCCEFF] transition-colors font-medium"
+                  className="inline-flex items-center gap-3 text-[#E2E8F0] hover:text-[#DCCEFF] transition-colors"
                 >
-                  <Mail className="w-5 h-5 text-[#DCCEFF]" />
-                  <span>{settings.email}</span>
+                  <Mail className="size-[18px] shrink-0 text-[#DCCEFF]" />
+                  <span className="min-w-0">{settings.email}</span>
                 </a>
               )}
             </div>
           </div>
 
           {/* Column 2 — Navigation Links (span 3 -> lg:col-span-3 lg:col-start-6) */}
-          <div className="lg:col-span-3 lg:col-start-6 space-y-5">
-            <h3 className="text-lg font-bold tracking-wider uppercase text-white font-sans">
+          <div className="lg:col-span-3 lg:col-start-6 space-y-2">
+            <h3 className="tracking-wider uppercase text-white font-sans">
               NAVIGATION
             </h3>
-            <ul className="space-y-2.5">
+            <ul className="space-y-1">
               {navLinks.map((link) => (
                 <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="text-lg text-[#94A3B8] hover:text-white transition-colors block py-0.5"
+                    className="text-[#94A3B8] hover:text-white transition-colors block py-0.5"
                   >
                     {link.label}
                   </Link>
@@ -122,11 +122,11 @@ export async function Footer() {
           </div>
 
           {/* Column 3 — Social Connections / Connect (span 4 -> lg:col-span-4 lg:col-start-9) */}
-          <div className="lg:col-span-4 lg:col-start-9 space-y-5">
-            <h3 className="text-lg font-bold tracking-wider uppercase text-white font-sans">
+          <div className="lg:col-span-4 lg:col-start-9 space-y-2">
+            <h3 className="tracking-wider uppercase text-white font-sans">
               CONNECT
             </h3>
-            <div className="space-y-4 pt-1">
+            <div className="space-y-1">
               {socialLinks.map((social) => (
                 <a
                   key={social.label}
@@ -134,19 +134,19 @@ export async function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={social.ariaLabel}
-                  className="flex items-center gap-3 text-lg text-[#DCCEFF] hover:text-white transition-colors group w-fit lg:whitespace-nowrap"
+                  className="flex items-center gap-3 text-[#DCCEFF] hover:text-white transition-colors group w-fit max-w-full"
                 >
-                  <span className="w-5 h-5 flex items-center justify-center text-[#DCCEFF] group-hover:scale-110 transition-transform">
+                  <span className="size-[18px] shrink-0 flex items-center justify-center text-[#DCCEFF] group-hover:scale-110 transition-transform">
                     <svg
                       role="img"
                       viewBox="0 0 24 24"
-                      className="w-5 h-5 fill-current"
+                      className="size-[18px] shrink-0 fill-current"
                       xmlns="http://www.w3.org/2000/svg"
                     >
                       <path d={social.iconPath} />
                     </svg>
                   </span>
-                  <span className="font-medium underline-offset-4 hover:underline">{social.label}</span>
+                  <span className="min-w-0 underline-offset-4 hover:underline">{social.label}</span>
                 </a>
               ))}
             </div>
@@ -154,7 +154,7 @@ export async function Footer() {
         </div>
 
         {/* Bottom Copyright Row */}
-        <div className="pt-8 border-t border-[rgba(203,213,225,0.08)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-[#64748B] font-sans">
+        <div className="pt-3 border-t border-[rgba(203,213,225,0.08)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 copyright text-[#94A3B8] font-sans">
           <p>© {currentYear} {settings.brandName}</p>
         </div>
       </div>

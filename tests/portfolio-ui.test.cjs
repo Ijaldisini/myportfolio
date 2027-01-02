@@ -37,7 +37,7 @@ test('homepage navigation uses native smooth scrolling only when motion is allow
   assert.match(readFileSync('src/features/hero/components/HeroSection.tsx', 'utf8'), /href="\/projects"/);
 });
 test('marquee tiles have a definite basis independent of group width', () => {
-  assert.match(css, /\.skill-track li \{[^}]*flex: 0 0 80px/);
+  assert.match(css, /\.skill-track li \{[^}]*flex: 0 0 72px/);
 });
 test('timeline connects centered highlights across card gaps', () => {
   assert.match(css, /\.portfolio-timeline::before[^}]*inset-block: 0/);

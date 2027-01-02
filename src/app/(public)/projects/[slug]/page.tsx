@@ -66,7 +66,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
   const heading = 'text-xl sm:text-2xl font-semibold leading-tight';
   const badge = 'inline-flex items-center gap-2 rounded-xl border border-(--portfolio-edge) bg-(--portfolio-glass) text-(--portfolio-accent) px-3 py-1 text-[13px]';
   return (
-    <div className="portfolio-grid min-h-screen bg-(--portfolio-navy) text-white">
+    <div className="portfolio-detail portfolio-grid min-h-screen bg-(--portfolio-navy) text-white">
       <FloatingNavbar />
       <main className="mx-auto max-w-[1080px] px-5 pt-36 pb-24 wrap-anywhere">
         <Link href="/projects" className="portfolio-action rounded-[25px] text-sm">

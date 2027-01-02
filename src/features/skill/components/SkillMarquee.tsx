@@ -1,5 +1,6 @@
 'use client';
 
+import { flushSync } from 'react-dom';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 export function SkillMarquee({ children }: { children: ReactNode }) {
@@ -18,7 +19,7 @@ export function SkillMarquee({ children }: { children: ReactNode }) {
       box.style.setProperty('--duration', `${width / 25}s`);
       setCopies(Math.ceil(box.clientWidth / width) + 1);
     };
-    const observer = new ResizeObserver(measure);
+    const observer = new ResizeObserver(() => flushSync(measure));
     observer.observe(box);
     observer.observe(list);
     measure();

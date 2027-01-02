@@ -7,7 +7,7 @@ export async function ExperienceSection() {
   return (
     <section id="experience" className="py-24 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto scroll-mt-28">
       <div className="text-center mb-16">
-        <h2 data-reveal="up" className="text-3xl sm:text-4xl font-bold tracking-tight text-[#F8FAFC] font-['General_Sans',sans-serif]">
+        <h2 data-reveal="up" className="text-[#F8FAFC]">
           Experience
         </h2>
         <p className="mt-3 text-base text-[#B8C3D3] max-w-2xl mx-auto font-['Inter',sans-serif]">
@@ -51,7 +51,7 @@ export async function ExperienceSection() {
                     {dateRange && <span className="ml-auto">{dateRange}</span>}
                   </div>
                   {exp.description && (
-                    <div className="text-sm sm:text-base text-[#E2E8F0] font-['Inter',sans-serif] leading-relaxed whitespace-pre-line mt-4 pt-4 border-t border-[rgba(203,213,225,0.15)]">
+                    <div className="experience-description text-[#E2E8F0] whitespace-pre-line mt-4 pt-4 border-t border-[rgba(203,213,225,0.15)]">
                       {exp.description}
                     </div>
                   )}

@@ -32,8 +32,17 @@ function check(metadata, path, title) {
   assert.equal(metadata.title ? root.title.template.replace('%s', metadata.title) : root.title.default, title);
 }
 test('home and gallery use distinct canonical URLs and one brand', () => {
-  check(home, '/', 'MyPortfolio');
-  check(listing, '/projects', 'Project Gallery | MyPortfolio');
+  const title = "Raditya Fahrizal - Portfolio's";
+  const description = "Raditya's Personal Portfolio Website";
+  check(home, '/', title);
+  check(listing, '/projects', `Project Gallery | ${title}`);
+  assert.equal(root.openGraph.siteName, title);
+  for (const social of [root.openGraph, root.twitter, home.openGraph]) {
+    assert.equal(social.title, title);
+    assert.equal(social.description, description);
+  }
+  assert.equal(root.description, description);
+  assert.equal(home.description, description);
 });
 test('shared social previews reference a local PNG matching the declared dimensions', async () => {
   const [image] = root.openGraph.images;
@@ -61,7 +70,7 @@ test('detail retains project preview and site name', async () => {
 });
 test('detail uses stored slug', async () => {
   lookup = () => ({ title: 'Portfolio CMS', slug: 'portfolio-cms', images: [] });
-  check(await detail.generateMetadata(props), '/projects/portfolio-cms', 'Portfolio CMS | MyPortfolio');
+  check(await detail.generateMetadata(props), '/projects/portfolio-cms', "Portfolio CMS | Raditya Fahrizal - Portfolio's");
 });
 test('missing project is not indexed or canonicalized', async () => {
   lookup = () => null;

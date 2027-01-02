@@ -1,3 +1,4 @@
+import { APP_NAME } from '@/lib/constants';
 import * as siteSettingsRepository from '@/repositories/site-settings.repository';
 import type {
   PublicSiteSettings,
@@ -6,7 +7,7 @@ import type {
 } from '@/types/site-settings';
 
 export const DEFAULT_SITE_SETTINGS: SiteSettingsRecord = {
-  brandName: 'Rdtyazall.',
+  brandName: APP_NAME,
   tagline: 'Selalu belajar untuk menjadi lebih baik lagi.',
   description: null,
   email: 'radityafd07@gmail.com',

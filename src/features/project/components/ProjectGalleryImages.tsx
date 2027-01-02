@@ -54,7 +54,7 @@ export function ProjectGalleryImages({ thumbnail, images, projectTitle, children
         className="m-auto w-[calc(100%-2rem)] max-w-5xl overflow-hidden rounded-2xl border border-[#DCCEFF]/20 bg-[#0F172A] text-[#F8FAFC] shadow-2xl backdrop:bg-black/80 backdrop:backdrop-blur-md motion-safe:animate-fadeIn">
         {selected && <>
           <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
-            <h3 className="line-clamp-1 text-lg font-bold">{selected.alt}</h3>
+            <h3 className="min-w-0 wrap-anywhere">{selected.alt}</h3>
             <button type="button" aria-label="Close preview" onClick={() => dialog.current?.close()}
               className="grid size-11 shrink-0 place-items-center rounded-xl border border-[#DCCEFF]/20 text-[#DCCEFF] hover:bg-[#DCCEFF]/20">
               <X aria-hidden="true" />
