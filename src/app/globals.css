@@ -176,18 +176,24 @@
 
 .portfolio-about-layout h3, .portfolio-about-layout .about-headline, .portfolio .skill-subtitle { font: var(--type-subtitle); }
 .portfolio :is(.portfolio-timeline, .portfolio-skill-card, .portfolio-listing, #projects, #certificates) h3,
-.portfolio .portfolio-contact-row div > span:first-child, .portfolio [role='dialog'] :is(h2,h4), .portfolio .certificate-preview h4,
+.portfolio [role='dialog'] :is(h2,h4), .portfolio .certificate-preview h4,
 .portfolio dialog h3, .portfolio-detail .portfolio-card h2 { font: var(--type-card); }
 .portfolio :is(.portfolio-timeline, .portfolio-project-card, .portfolio-listing, #contact, #projects, #certificates, .portfolio-detail) p,
 .portfolio .portfolio-timeline .experience-description, .portfolio #contact form :is(input,textarea),
 .portfolio [role='dialog'] p, .portfolio-detail main { font: var(--type-body); }
 .portfolio .portfolio-timeline :is(span,p), .portfolio .portfolio-certificate-card h3 + div span,
-.portfolio .portfolio-contact-row span + span, .portfolio #contact form label,
+.portfolio #contact form label,
 .portfolio .portfolio-detail dd, .portfolio [role='dialog'] .cv-size, .portfolio .certificate-preview h4 + p, .portfolio #contact form p { font: var(--type-meta); }
 .portfolio .portfolio-detail main > h1, .portfolio-detail main h2 { font: var(--type-section); }
 .portfolio .portfolio-detail .portfolio-card span { font: var(--type-label); }
 .portfolio .skill-marquee button, .portfolio .portfolio-contact-row > span { font: var(--type-action); }
-.portfolio .portfolio-contact-row > div { min-width: 0; }
+.portfolio .portfolio-contact-row:has(> .contact-value) { gap: 8px; padding-inline: 8px; }
+.portfolio .portfolio-contact-row > .contact-value { font: 400 .8125rem/1.45 var(--font-sans); min-width: 0; overflow-wrap: anywhere; }
+.portfolio #skills .portfolio-skill-card h3 { font: 600 .875rem/1.35 var(--font-sans); overflow-wrap: anywhere; }
+@media (min-width: 1024px) {
+  .portfolio #skills .portfolio-skill-card { padding-inline: clamp(8px, 1vw, 16px); }
+  .portfolio #skills .portfolio-skill-card h3 { font-size: clamp(.8125rem, 1.05vw, .875rem); letter-spacing: -.015em; }
+}
 .portfolio .portfolio-project-card a, .portfolio .portfolio-certificate-card h3, .portfolio .portfolio-project-card h3 { overflow-wrap: anywhere; }
 .portfolio .portfolio-project-card a { min-width: 0; }
 .portfolio .portfolio-project-card a + div { flex-shrink: 0; }

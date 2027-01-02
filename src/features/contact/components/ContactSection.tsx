@@ -137,29 +137,23 @@ export function ContactSection({ contactInfo }: ContactSectionProps) {
                     href={`mailto:${contactInfo.email}`}
                     className="portfolio-contact-row group"
                   >
-                    <div className="w-12 h-12 rounded-xl bg-[rgba(220,206,255,0.1)] flex items-center justify-center text-[#DCCEFF] group-hover:scale-110 transition-transform">
+                    <div className="size-9 shrink-0 rounded-xl bg-[rgba(220,206,255,0.1)] flex items-center justify-center text-[#DCCEFF] group-hover:scale-110 transition-transform">
                       <Mail className="w-5 h-5" />
                     </div>
-                    <div>
-                      <span className="block text-xs uppercase tracking-wider text-[#94A3B8] font-medium">Email Me</span>
-                      <span className="text-sm font-semibold text-[#E2E8F0] group-hover:text-[#DCCEFF] transition-colors">
-                        {contactInfo.email}
-                      </span>
-                    </div>
+                    <span className="contact-value text-[#E2E8F0] group-hover:text-[#DCCEFF] transition-colors">
+                      {contactInfo.email}
+                    </span>
                   </a>
                 )}
 
                 {contactInfo.location && (
                   <div className="portfolio-contact-row">
-                    <div className="w-12 h-12 rounded-xl bg-[rgba(220,206,255,0.1)] flex items-center justify-center text-[#DCCEFF]">
+                    <div className="size-9 shrink-0 rounded-xl bg-[rgba(220,206,255,0.1)] flex items-center justify-center text-[#DCCEFF]">
                       <MapPin className="w-5 h-5" />
                     </div>
-                    <div>
-                      <span className="block text-xs uppercase tracking-wider text-[#94A3B8] font-medium">Location</span>
-                      <span className="text-sm font-normal text-[#E2E8F0]">
-                        {contactInfo.location}
-                      </span>
-                    </div>
+                    <span className="contact-value text-[#E2E8F0]">
+                      <span className="sr-only">Location: </span>{contactInfo.location}
+                    </span>
                   </div>
                 )}
               </div>
